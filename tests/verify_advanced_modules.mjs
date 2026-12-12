@@ -73,10 +73,10 @@ const alphaR400 = xiR400 * (1 - 0.5 * xiR400);    // = 0.391111
 // --- MÔ-ĐUN A4: Tổ hợp ULS/SLS + Envelope (TCVN 2737:2023) — đối chiếu tính tay độc lập ---
 {
   const G = 10, Q = 5, W = 2;
-  const gG = 1.15, gQ = 1.3, gW = 1.25, pDom = 1.0, pAcc = 0.9, pLow = 0.7; // hệ số đã khóa Chapter 3
+  const gG = 1.15, gQ = 1.3, gW = 2.1, pDom = 1.0, pAcc = 0.9, pLow = 0.7; // TCVN 2737:2023 Điều 10.1.6 (γ_W = 2.1)
   const ulsG = gG * G + pLow * gQ * Q;              // 11.5 + 4.55 = 16.05
-  const ulsQ = gG * G + gQ * Q + pAcc * gW * W;      // 11.5 + 6.5 + 2.25 = 20.25
-  const ulsW = gG * G + gW * W + pAcc * gQ * Q;       // 11.5 + 2.5 + 5.85 = 19.85
+  const ulsQ = gG * G + gQ * Q + pAcc * gW * W;      // 11.5 + 6.5 + 3.78 = 21.78
+  const ulsW = gG * G + gW * W + pAcc * gQ * Q;       // 11.5 + 4.2 + 5.85 = 21.55
   const sls = G + Q + 0.5 * W;                       // 10 + 5 + 1 = 16.0
 
   const r = calculateLoadCombination({ Gk: G, Qk: Q, Wk: W, capacity: 18, material: 'btct' });
@@ -86,23 +86,23 @@ const alphaR400 = xiR400 * (1 - 0.5 * xiR400);    // = 0.391111
   assert.equal(r.combinations[1].value, +ulsQ.toFixed(2), 'ULS_Q khớp tính tay');
   assert.equal(r.combinations[2].value, +ulsW.toFixed(2), 'ULS_W khớp tính tay');
   assert.equal(r.combinations[3].value, +sls.toFixed(2), 'SLS khớp tính tay');
-  assert.equal(r.envelope.max, 20.25, 'Envelope = max(16.05, 20.25, 19.85, 16.0) = 20.25');
+  assert.equal(r.envelope.max, 21.78, 'Envelope = max(16.05, 21.78, 21.55, 16.0) = 21.78');
   assert.equal(r.envelope.governing, 'ULS_Q', 'Tổ hợp chi phối = ULS_Q');
-  assert.equal(r.utilization.eta, +(20.25 / 18).toFixed(3), 'η = M_env / [M_d] = 20.25/18');
-  assert.equal(r.utilization.passed, false, 'η = 1.125 > 1 → KHÔNG ĐẠT (vượt khả năng chịu tải)');
+  assert.equal(r.utilization.eta, +(21.78 / 18).toFixed(3), 'η = M_env / [M_d] = 21.78/18');
+  assert.equal(r.utilization.passed, false, 'η = 1.21 > 1 → KHÔNG ĐẠT (vượt khả năng chịu tải)');
   console.log(`[PASS] A4-A (Tổ hợp ULS/SLS): 4 tổ hợp khớp tính tay, M_env=${r.envelope.max} (ULS_Q), η=${r.utilization.eta} → ${r.utilization.icon} KHÔNG ĐẠT.`);
 
   // A4-B: có động đất (tổ hợp đặc biệt) + capacity đủ
   const r2 = calculateLoadCombination({ Gk: G, Qk: Q, Wk: W, Ek: 8, capacity: 40, includeSeismic: true });
-  const ulsE = gG * G + 8 + 0.5 * gQ * Q + 0.3 * gW * W; // 11.5+8+3.25+0.75 = 23.5
+  const ulsE = gG * G + 8 + 0.5 * gQ * Q + 0.3 * gW * W; // 11.5+8+3.25+1.26 = 24.01
   const eCombo = r2.combinations.find((c) => c.id === 'ULS_E');
   assert.equal(r2.combinations.length, 5, 'Thêm ULS_E (đặc biệt)');
   assert.ok(eCombo, 'Tổ hợp ULS_E phải tồn tại');
   assert.equal(eCombo.value, +ulsE.toFixed(2), 'ULS_E khớp tính tay (ψ_L=0.5, ψ_t=0.3)');
-  assert.equal(r2.envelope.governing, 'ULS_E', 'Envelope chi phối = ULS_E = 23.5');
+  assert.equal(r2.envelope.governing, 'ULS_E', 'Envelope chi phối = ULS_E = 24.01');
   assert.equal(r2.envelope.max, +ulsE.toFixed(2));
-  assert.equal(r2.utilization.eta, 0.5875, 'η = M_env/[M_d] = 23.5/40 = 0.5875 (engine giữ 4 số)');
-  assert.equal(r2.utilization.level, 'SAFE', 'η = 0.5875 ≤ 0.70 → SAFE (dư, có thể VE)');
+  assert.equal(r2.utilization.eta, 24.01 / 40, 'η = M_env/[M_d] = 24.01/40 = 0.60025');
+  assert.equal(r2.utilization.level, 'SAFE', 'η = 0.60025 ≤ 0.70 → SAFE (dư, có thể VE)');
   console.log(`[PASS] A4-B (Tổ hợp đặc biệt E): ULS_E=${eCombo.value} kN (tính tay ${ulsE}), M_env=${r2.envelope.max}, η=${r2.utilization.eta} → ${r2.utilization.icon}.`);
 
   // A4-C: chưa nhập capacity → η = null (không kết luận khống)

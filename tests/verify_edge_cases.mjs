@@ -19,7 +19,7 @@ const windEdge = calculateWindTCVN2737({
   z: 3.5,
   c: 0.8,
   gf: 0.85,
-  gammaF: 1.25,
+  gammaF: 2.1,
   allowableWd: 1.5,
 });
 

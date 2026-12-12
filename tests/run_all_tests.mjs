@@ -7,6 +7,7 @@ const testSuites = [
   'tests/verify_cross_js_python.mjs',
   'tests/verify_phase2_modules.mjs',
   'tests/verify_rebar_selection.mjs',
+  'tests/verify_phase2_dr_modules.mjs',
 ];
 
 console.log(`\n🚀 [STRUCTURE-HUB MASTER TEST RUNNER] Bắt đầu chạy ${testSuites.length} bộ kiểm thử độc lập...\n`);
@@ -25,4 +26,4 @@ for (const suite of testSuites) {
   }
 }
 
-console.log(`\n🎉 HOÀN THÀNH TUYỆT ĐỐI: ${passed}/${testSuites.length} BỘ KIỂM THỬ ĐẠT 100% (40/40 CHECKS PASS).\n`);
+console.log(`\n🎉 HOÀN THÀNH TUYỆT ĐỐI: ${passed}/${testSuites.length} BỘ KIỂM THỬ ĐẠT 100% (40/40 CHECKS CŨ PASS + PHASE 2 DR PASS).\n`);

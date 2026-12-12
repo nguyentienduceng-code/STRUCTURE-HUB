@@ -1,4 +1,7 @@
+import ChapterSections from '../components/ChapterSections';
 import { useState } from 'react';
+import TechnicalFigure from '../components/TechnicalFigure';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import { 
   ShieldAlert, 
@@ -19,7 +22,8 @@ export default function GlobalStability() {
   const stabilityChecks = [
     {
       id: 'chong-lat',
-      title: '6.1. Ổn định Chống Lật Công trình',
+      figure: '6-01',
+      title: '6.1. Chống lật',
       ref: 'TCVN 2737:2023, Mục 7.3',
       limitState: 'TTGH1 (Trạng thái giới hạn cực hạn)',
       badgeClass: 'badge-uls',
@@ -34,18 +38,19 @@ export default function GlobalStability() {
       formula: 'M_{cl} \\ge M_{gl}',
       parameters: [
         { name: 'M_cl (Mô men chống lật)', desc: 'Xác định từ phần tĩnh tải có lợi và hoạt tải dài hạn: 0.9 × Tĩnh tải + η × Hoạt tải dài hạn (trong đó η là hệ số kể đến phần dài hạn của hoạt tải). Hệ số 0.9 cho tĩnh tải nhằm đề phòng trường hợp tĩnh tải thực tế nhẹ hơn tính toán.' },
-        { name: 'M_gl (Mô men gây lật)', desc: 'Tổng mô men do các tải trọng ngang gây lật gây ra. Theo TCVN 2737:2023 (Điều 10.2.1), áp lực gió cơ sở W₀ đã tính theo chu kỳ lặp 50 năm nên hệ số tin cậy tính toán thiết kế ULS là γ_f = 1.25.' }
+        { name: 'M_gl (Mô men gây lật)', desc: 'Tổng mô men do các tải trọng ngang gây lật gây ra. Theo TCVN 2737:2023 (Điều 10.1.6), W₃ₛ,₁₀ = 0,852 W₀ với W₀ chu kỳ 20 năm và γf = 2,1 cho gió chính ULS.' }
       ],
-      notes: '⚠️ LƯU Ý HỆ SỐ GIÓ γ_f: Theo TCVN 2737:2023 (Điều 10.2.1), tải trọng gió ULS sử dụng hệ số độ tin cậy chuẩn γ_f = 1.25 (do W₀ đã ở chu kỳ 50 năm). Hệ số γ_f = 2.1 chỉ là cách quy đổi tạm thời từ TCVN 2737:1995 cũ (khi số liệu gió ở chu kỳ 20 năm); kỹ sư tuyệt đối không áp dụng hệ số 2.1 lên gió TCVN 2737:2023 để tránh nhân đôi hệ số an toàn. Khi tính chống lật, tĩnh tải giữ ổn định lấy hệ số giảm 0.9.',
+      notes: 'Gió chính ULS dùng γf = 2,1 trên W₃ₛ,₁₀ theo Điều 10.1.6 và 10.2.2 TCVN 2737:2023. Tĩnh tải giữ ổn định lấy hệ số 0,9.',
       tableData: [
-        { type: 'Tải gây lật (Gió tính toán ULS)', coef: 'γ_f = 1.25', desc: 'Hệ số độ tin cậy tải trọng gió chính thức theo TCVN 2737:2023 (Điều 10.2.1).' },
+        { type: 'Tải gây lật (Gió tính toán ULS)', coef: 'γf = 2,1', desc: 'Hệ số độ tin cậy tải trọng gió chính thức theo TCVN 2737:2023 (Điều 10.1.6).' },
         { type: 'Tải chống lật (Tĩnh tải có lợi)', coef: 'γ_f = 0.9', desc: 'Hệ số an toàn giảm tải trọng thường xuyên khi có tác dụng giữ ổn định.' },
         { type: 'Tải chống lật (Hoạt tải dài hạn)', coef: 'η', desc: 'Hệ số hoạt tải dài hạn có lợi cho chống lật.' }
       ]
     },
     {
       id: 'chong-truot',
-      title: '6.2. Ổn định Chống Trượt Công trình',
+      figure: '6-01',
+      title: '6.2. Chống trượt',
       ref: 'TCVN 2737:2023, Mục 7.3',
       limitState: 'TTGH1 (Trạng thái giới hạn cực hạn)',
       badgeClass: 'badge-uls',
@@ -59,19 +64,20 @@ export default function GlobalStability() {
       criterion: 'F_ct >= F_gt',
       formula: 'F_{ct} \\ge F_{gt}',
       parameters: [
-        { name: 'F_gt (Lực gây trượt)', desc: 'Tổng lực ngang tính toán, ví dụ như thành phần ngang của tải trọng gió tính toán (γ_f = 1.25 theo TCVN 2737:2023) hoặc tải trọng động đất thiết kế (A_Ed theo TCVN 9386).' },
+        { name: 'F_gt (Lực gây trượt)', desc: 'Tổng lực ngang tính toán, ví dụ như thành phần ngang của tải trọng gió tính toán (γf = 2,1 theo TCVN 2737:2023) hoặc tải trọng động đất thiết kế (A_Ed theo TCVN 9386).' },
         { name: 'F_ct (Lực chống trượt)', desc: 'Sức kháng ma sát đáy móng tính bằng: (0.9 × Tổng tĩnh tải đứng có lợi) × μ (μ là hệ số ma sát giữa móng và nền) cộng các lực kháng ngang của cọc, áp lực đất bị động (nếu có).' }
       ],
       notes: 'Hệ số ma sát μ phụ thuộc vào loại đất nền dưới đáy móng (thường dao động từ 0.30 - 0.45). Cần đặc biệt lưu ý giảm tĩnh tải đứng thẳng xuống hệ số 0.9 để đảm bảo an toàn.',
       tableData: [
-        { type: 'Lực gây trượt do Gió', coef: 'γ_f = 1.25', desc: 'Thành phần ngang tính toán của tải trọng gió ở TTGH1 theo TCVN 2737:2023.' },
+        { type: 'Lực gây trượt do Gió', coef: 'γf = 2,1', desc: 'Thành phần ngang tính toán của tải trọng gió ở TTGH1 theo TCVN 2737:2023.' },
         { type: 'Lực gây trượt do Động đất', coef: 'γ_f = 1.0', desc: 'Lực ngang động đất thiết kế A_Ed theo TCVN 9386.' },
         { type: 'Lực chống trượt ma sát', coef: 'γ_f = 0.9', desc: 'Hệ số tĩnh tải đứng có lợi khi tính ma sát kháng trượt.' }
       ]
     },
     {
       id: 'chuyen-vi-dinh-tinh',
-      title: '6.3. Chuyển vị Đỉnh do Gió tĩnh',
+      figure: '6-02',
+      title: '6.3. Chuyển vị đỉnh do gió tĩnh',
       ref: 'TCVN 2737:2023, Phụ lục G',
       limitState: 'TTGH2 (Trạng thái giới hạn sử dụng)',
       badgeClass: 'badge-sls',
@@ -97,7 +103,8 @@ export default function GlobalStability() {
     },
     {
       id: 'chuyen-vi-dinh-dong',
-      title: '6.4. Chuyển vị Đỉnh do Gió động',
+      figure: 'rev93-6-4-gio',
+      title: '6.4. Chuyển vị đỉnh do gió động',
       ref: 'TCVN 2737:2023, Phụ lục G & Mục 10.2.7',
       limitState: 'TTGH2 (Trạng thái giới hạn sử dụng)',
       badgeClass: 'badge-sls',
@@ -122,7 +129,8 @@ export default function GlobalStability() {
     },
     {
       id: 'lech-tang-gio',
-      title: '6.5. Chuyển vị Lệch tầng do Gió',
+      figure: '6-03',
+      title: '6.5. Lệch tầng do gió',
       ref: 'TCVN 2737:2023, Phụ lục G.2.3.5',
       limitState: 'TTGH2 (Trạng thái giới hạn sử dụng)',
       badgeClass: 'badge-sls',
@@ -148,7 +156,8 @@ export default function GlobalStability() {
     },
     {
       id: 'lech-tang-dong-dat',
-      title: '6.6. Chuyển vị Lệch tầng do Động đất',
+      figure: 'rev93-6-6-lech-tang',
+      title: '6.6. Lệch tầng do động đất',
       ref: 'TCVN 9386:2025 — Mục 4.4.3.2 (số điều mục theo văn bản 9386:2012, cần đối chiếu lại với bản 2025)',
       limitState: 'Trạng thái hạn chế hư hỏng (Damage Limitation)',
       badgeClass: 'badge-sls',
@@ -175,7 +184,9 @@ export default function GlobalStability() {
     },
     {
       id: 'gia-toc-dao-dong',
-      title: '6.7. Gia tốc Dao động do Gió',
+      detailFigure: 'floor-acceleration.svg',
+      reading: 'Trục đứng là gia tốc, trục ngang là thời gian. Khi đọc kết quả gió, kiểm tra đại lượng xuất là gia tốc đỉnh hay giá trị hiệu dụng trước khi so với giới hạn tiện nghi.',
+      title: '6.7. Gia tốc do gió',
       ref: 'Tham khảo ISO 10137:2007 (TCVN 2737:2023 chưa quy định cụ thể)',
       limitState: 'Trạng thái giới hạn sử dụng (Độ tiện nghi của con người)',
       badgeClass: 'badge-sls',
@@ -201,7 +212,8 @@ export default function GlobalStability() {
     },
     {
       id: 'hieu-ung-p-delta',
-      title: '6.8. Hiệu ứng P-Delta do Động đất',
+      figure: '6-04',
+      title: '6.8. Hiệu ứng P–Δ',
       ref: 'TCVN 9386:2025 — Mục 4.4.2.2 (số điều mục theo văn bản 9386:2012, cần đối chiếu lại với bản 2025)',
       limitState: 'TTGH1 (Phân tích phi tuyến bậc 2)',
       badgeClass: 'badge-uls',
@@ -230,7 +242,8 @@ export default function GlobalStability() {
     },
     {
       id: 'dieu-kien-deo',
-      title: '6.9. Điều kiện dẻo kết cấu (Cột khỏe - Dầm yếu)',
+      figure: 'rev93-6-9-nut',
+      title: '6.9. Cột khỏe, dầm yếu',
       ref: 'TCVN 9386:2025 — Mục 4.4.2.3 (số điều mục theo văn bản 9386:2012, cần đối chiếu lại với bản 2025)',
       limitState: 'Độ dẻo kháng chấn kết cấu',
       badgeClass: 'badge-uls',
@@ -257,7 +270,9 @@ export default function GlobalStability() {
     },
     {
       id: 'ud-column-wall',
-      title: '6.10. Kiểm tra Khả năng Chịu lực Cột/Vách (ud)',
+      detailFigure: 'column-force-pair.svg',
+      reading: 'Chọn mặt cắt A và một tổ hợp trong bảng nội lực. Với bài toán uốn hai phương, lấy đồng thời N, Mx và My từ chính hàng đó.',
+      title: '6.10. Khả năng chịu lực cột, vách',
       ref: 'TCVN 5574:2018 (BTCT) & TCVN 5575:2024 (Thép)',
       limitState: 'TTGH1 (Sức bền cấu kiện chịu lực chính)',
       badgeClass: 'badge-uls',
@@ -289,74 +304,6 @@ export default function GlobalStability() {
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-
-        .check-header {
-          margin-bottom: 24px;
-        }
-        .badge {
-          display: inline-block;
-          padding: 4px 10px;
-          border-radius: 20px;
-          font-size: 0.75rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-        .badge-uls {
-          background: rgba(239, 68, 68, 0.15);
-          color: var(--red);
-          border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-        .badge-sls {
-          background: rgba(79, 70, 229, 0.12);
-          color: var(--accent-primary);
-          border: 1px solid rgba(79, 70, 229, 0.3);
-        }
-        [data-theme="dark"] .badge-sls {
-          background: rgba(96, 165, 250, 0.15);
-          color: #60a5fa;
-          border: 1px solid rgba(96, 165, 250, 0.35);
-        }
-        .parameter-list {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          margin-top: 16px;
-        }
-        .parameter-item {
-          background: var(--overlay-very-light);
-          border: 1px solid var(--overlay-light);
-          border-radius: var(--radius-sm);
-          padding: 14px 18px;
-        }
-        .parameter-name {
-          font-weight: 600;
-          color: var(--text-primary);
-          margin-bottom: 4px;
-          font-family: var(--font-mono);
-        }
-        .parameter-desc {
-          color: var(--text-secondary);
-          font-size: 0.95rem;
-          line-height: 1.5;
-        }
-        .stability-list {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-      `}</style>
-
       <PageHeader 
         title="Ổn định Tổng thể Công trình"
         breadcrumbText="Ổn định Tổng thể Công trình"
@@ -365,21 +312,10 @@ export default function GlobalStability() {
         description={<>Tổng hợp chi tiết 09 hạng mục kiểm tra ổn định tổng thể, chuyển vị lệch tầng, hiệu ứng bậc hai và sức bền cấu kiện cốt lõi của công trình dựa trên <strong>TCVN 2737:2023</strong>, <strong>TCVN 9386:2025</strong>, <strong>TCVN 5574:2018</strong>, <strong>TCVN 5575:2024</strong> và <strong>ISO 10137:2007</strong>.</>}
       />
 
-      <div className="tab-nav" style={{ flexWrap: 'wrap' }}>
-        {stabilityChecks.map((check, idx) => (
-          <button 
-            key={check.id}
-            className={`tab-btn ${activeTab === idx ? 'active' : ''}`} 
-            onClick={() => setActiveTab(idx)}
-          >
-            {check.icon}
-            {check.title}
-          </button>
-        ))}
-      </div>
+      <ChapterSections items={stabilityChecks.map((check, index) => [index, check.title])} value={activeTab} onChange={setActiveTab} />
 
-      <div className="stability-list">
-        <div key={activeCheck.id} className="collapsible-card" style={{ padding: '24px' }}>
+      <div className="chapter-content">
+        <div key={activeCheck.id} className="card">
           <div className="check-header">
             <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '16px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '12px' }}>
               <span>Tiêu chuẩn tham chiếu: <span style={{ color: 'var(--text-primary)' }}>{activeCheck.ref}</span></span>
@@ -410,6 +346,12 @@ export default function GlobalStability() {
               </div>
             </div>
           </div>
+
+          {activeCheck.detailFigure ? (
+            <TechnicalFigure filename={activeCheck.detailFigure} width={380} height={246} alt={activeCheck.title}>
+              {activeCheck.reading}
+            </TechnicalFigure>
+          ) : <IllustrationSet codes={[activeCheck.figure]} />}
 
           {activeCheck.tableData && (
             <div className="card" style={{ marginTop: '24px' }}>

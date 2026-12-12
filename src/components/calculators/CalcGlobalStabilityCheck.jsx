@@ -126,22 +126,22 @@ export default function CalcGlobalStabilityCheck() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', margin: '14px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px', margin: '14px 0' }}>
         {/* Tier 1: Tải trọng đứng & ngang */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Tải trọng tác dụng toàn nhà</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Tổng trọng lượng G (kN):</span>
-              <input type="number" step="1000" value={totalWeightG} onChange={(e) => setTotalWeightG(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcGlobalStabilityCheck-totalWeightG" style={{ color: 'var(--text-muted)' }}>Tổng trọng lượng G (kN):</label>
+              <input id="CalcGlobalStabilityCheck-totalWeightG" name="totalWeightG" type="number" step="1000" value={totalWeightG} onChange={(e) => setTotalWeightG(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Lực cắt ngang đáy V (kN):</span>
-              <input type="number" step="100" value={lateralWindV} onChange={(e) => setLateralWindV(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcGlobalStabilityCheck-lateralWindV" style={{ color: 'var(--text-muted)' }}>Lực cắt ngang đáy V (kN):</label>
+              <input id="CalcGlobalStabilityCheck-lateralWindV" name="lateralWindV" type="number" step="100" value={lateralWindV} onChange={(e) => setLateralWindV(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Mômen gây lật Mw (kNm):</span>
-              <input type="number" step="1000" value={overturningMw} onChange={(e) => setOverturningMw(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcGlobalStabilityCheck-overturningMw" style={{ color: 'var(--text-muted)' }}>Mômen gây lật Mw (kN·m):</label>
+              <input id="CalcGlobalStabilityCheck-overturningMw" name="overturningMw" type="number" step="1000" value={overturningMw} onChange={(e) => setOverturningMw(Number(e.target.value))} style={{ width: '120px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
           </div>
         </div>
@@ -151,20 +151,20 @@ export default function CalcGlobalStabilityCheck() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Kích thước Móng &amp; Hình học</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Bề rộng móng B (m):</label>
-              <input type="number" step="1" value={foundationB} onChange={(e) => setFoundationB(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcGlobalStabilityCheck-foundationB">Bề rộng móng B (m):</label>
+              <input id="CalcGlobalStabilityCheck-foundationB" name="foundationB" type="number" step="1" value={foundationB} onChange={(e) => setFoundationB(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Chiều cao nhà H (m):</label>
-              <input type="number" step="1" value={totalHeightH} onChange={(e) => setTotalHeightH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcGlobalStabilityCheck-totalHeightH">Chiều cao nhà H (m):</label>
+              <input id="CalcGlobalStabilityCheck-totalHeightH" name="totalHeightH" type="number" step="1" value={totalHeightH} onChange={(e) => setTotalHeightH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Số tầng:</label>
-              <input type="number" step="1" value={storyCount} onChange={(e) => setStoryCount(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcGlobalStabilityCheck-storyCount">Số tầng:</label>
+              <input id="CalcGlobalStabilityCheck-storyCount" name="storyCount" type="number" step="1" value={storyCount} onChange={(e) => setStoryCount(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Hệ số ma sát f:</label>
-              <input type="number" step="0.05" value={frictionCoeff} onChange={(e) => setFrictionCoeff(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcGlobalStabilityCheck-frictionCoeff">Hệ số ma sát f:</label>
+              <input id="CalcGlobalStabilityCheck-frictionCoeff" name="frictionCoeff" type="number" step="0.05" value={frictionCoeff} onChange={(e) => setFrictionCoeff(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
           </div>
         </div>
@@ -174,12 +174,12 @@ export default function CalcGlobalStabilityCheck() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Chuyển vị tầng (Từ ETABS)</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Chuyển vị tầng max Δ (mm):</span>
-              <input type="number" step="0.5" value={maxStoryDrift} onChange={(e) => setMaxStoryDrift(Number(e.target.value))} style={{ width: '100px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcGlobalStabilityCheck-maxStoryDrift" style={{ color: 'var(--text-muted)' }}>Chuyển vị tầng max Δ (mm):</label>
+              <input id="CalcGlobalStabilityCheck-maxStoryDrift" name="maxStoryDrift" type="number" step="0.5" value={maxStoryDrift} onChange={(e) => setMaxStoryDrift(Number(e.target.value))} style={{ width: '100px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Chiều cao tầng điển hình h (m):</span>
-              <input type="number" step="0.1" value={storyHeight} onChange={(e) => setStoryHeight(Number(e.target.value))} style={{ width: '100px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcGlobalStabilityCheck-storyHeight" style={{ color: 'var(--text-muted)' }}>Chiều cao tầng điển hình h (m):</label>
+              <input id="CalcGlobalStabilityCheck-storyHeight" name="storyHeight" type="number" step="0.1" value={storyHeight} onChange={(e) => setStoryHeight(Number(e.target.value))} style={{ width: '100px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '6px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
               Độ nhạy P-Delta θ: <strong style={{ color: result.theta <= 0.1 ? 'var(--accent-green)' : result.theta <= 0.2 ? 'var(--accent-gold)' : 'var(--accent-red)' }}>{result.theta}</strong>
@@ -190,7 +190,7 @@ export default function CalcGlobalStabilityCheck() {
 
       {result.valid ? (
         <div style={{ padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Ổn định Chống Lật K_lật</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.passLat ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: '4px' }}>

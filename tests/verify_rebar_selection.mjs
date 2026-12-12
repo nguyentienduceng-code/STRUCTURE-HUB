@@ -161,3 +161,4 @@ assert(colRes.remarks.length > 0, 'calculateRCColumnBiaxial phải có remarks')
 console.log('[PASS] Test 6: Tích hợp trọn vẹn vào cả 4 Engine kết cấu (Dầm đơn, Dầm nâng cao, Sàn Marcus, Cột Bresler).');
 
 console.log('=== TẤT CẢ 6 BỘ KIỂM THỬ GỢI Ý & CHỌN THÉP ĐẠT 100% TUYỆT ĐỐI ===');
+

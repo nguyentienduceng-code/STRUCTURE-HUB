@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="246" viewBox="0 0 380 246" role="img">
+<title>Đọc cặp lực dọc và mô men</title><desc>Hai nội lực lấy tại cùng mặt cắt, cùng tổ hợp. Sơ đồ định tính.</desc>
+<style>text{font:15px Arial,sans-serif;fill:#183148}.axis{fill:none;stroke:#526579;stroke-width:2}.curve{fill:none;stroke:#076b85;stroke-width:3}</style>
+<rect width="380" height="246" fill="#fcfcfd"/><text x="16" y="27" style="font-weight:bold">Đọc cặp lực dọc và mô men</text>
+<rect x="63" y="85" width="34" height="99" fill="#e2ecf5" stroke="#334155" stroke-width="2"/>
+<path d="M80 54V81m-6 -8 6 8 6 -8 M48 114Q24 86 51 76m-10 0 10 0 -3 10" class="curve"/>
+<text x="94" y="65">N</text><text x="14" y="112">M</text>
+<path d="M45 158H116" stroke="#ae5519" stroke-width="3" stroke-dasharray="5 3"/><text x="25" y="210">Mặt cắt A</text>
+<rect x="150" y="76" width="194" height="105" rx="7" fill="#edf5f8" stroke="#536981"/><text x="164" y="103">Tổ hợp đang xét</text><path d="M161 114H331" class="axis"/><text x="164" y="137">N tại A</text><text x="164" y="162">M tại A</text>
+<text x="16" y="233" style="font-size:12px">Sơ đồ định tính</text></svg>

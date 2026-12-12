@@ -139,11 +139,11 @@ export default function CalcAnchorageLap() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Cấp độ bền Bê tông (TCVN 5574:2018 Bảng 6)</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-concrete">Cấp độ bền Bê tông (TCVN 5574:2018 Bảng 6)</label>
+            <select id="CalcAnchorageLap-concrete" name="concrete"
               value={concrete}
               onChange={(e) => setConcrete(e.target.value)}
               className="calc-select"
@@ -157,8 +157,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Nhóm cốt thép (TCVN 5574:2018 Bảng 13)</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-rebarGrade">Nhóm cốt thép (TCVN 5574:2018 Bảng 13)</label>
+            <select id="CalcAnchorageLap-rebarGrade" name="rebarGrade"
               value={rebarGrade}
               onChange={(e) => setRebarGrade(e.target.value)}
               className="calc-select"
@@ -172,8 +172,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Đường kính thanh cốt thép <var>d</var> (mm)</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-d">Đường kính thanh cốt thép <var>d</var> (mm)</label>
+            <select id="CalcAnchorageLap-d" name="d"
               value={d}
               onChange={(e) => setD(Number(e.target.value))}
               className="calc-select"
@@ -187,8 +187,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Trạng thái chịu lực cốt thép</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-stressState">Trạng thái chịu lực cốt thép</label>
+            <select id="CalcAnchorageLap-stressState" name="stressState"
               value={stressState}
               onChange={(e) => setStressState(e.target.value)}
               className="calc-select"
@@ -199,8 +199,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Dạng hình học đoạn neo</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-anchorageType">Dạng hình học đoạn neo</label>
+            <select id="CalcAnchorageLap-anchorageType" name="anchorageType"
               value={anchorageType}
               onChange={(e) => setAnchorageType(e.target.value)}
               className="calc-select"
@@ -212,8 +212,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Tỷ lệ nối chồng tại 1 mặt cắt (%)</label>
-            <select
+            <label htmlFor="CalcAnchorageLap-lapRatio">Tỷ lệ nối chồng tại 1 mặt cắt (%)</label>
+            <select id="CalcAnchorageLap-lapRatio" name="lapRatio"
               value={lapRatio}
               onChange={(e) => setLapRatio(Number(e.target.value))}
               className="calc-select"
@@ -225,8 +225,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Diện tích yêu cầu <var>A<sub>s,req</sub></var> (mm²)</label>
-            <input
+            <label htmlFor="CalcAnchorageLap-asReq">Diện tích yêu cầu <var>A<sub>s,req</sub></var> (mm²)</label>
+            <input id="CalcAnchorageLap-asReq" name="asReq"
               type="number"
               min="10"
               max="20000"
@@ -238,8 +238,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Diện tích thực tế <var>A<sub>s,prov</sub></var> (mm² &ge; A<sub>s,req</sub>)</label>
-            <input
+            <label htmlFor="CalcAnchorageLap-asProv">Diện tích thực tế <var>A<sub>s,prov</sub></var> (mm² &ge; A<sub>s,req</sub>)</label>
+            <input id="CalcAnchorageLap-asProv" name="asProv"
               type="number"
               min={asReq || 10}
               max="30000"
@@ -251,8 +251,8 @@ export default function CalcAnchorageLap() {
           </div>
 
           <div className="calc-field">
-            <label>Chiều dài thực tế bố trí <var>L<sub>actual</sub></var> (mm)</label>
-            <input
+            <label htmlFor="CalcAnchorageLap-actualLength">Chiều dài thực tế bố trí <var>L<sub>actual</sub></var> (mm)</label>
+            <input id="CalcAnchorageLap-actualLength" name="actualLength"
               type="number"
               min="100"
               max="5000"
@@ -498,7 +498,7 @@ export default function CalcAnchorageLap() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Rbond} MPa</td>
                         <td style={{ textAlign: 'right' }}>η₁·η₂·R_bt</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr>
                         <td>Chiều dài neo cơ sở</td>
@@ -506,7 +506,7 @@ export default function CalcAnchorageLap() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.L0an} mm</td>
                         <td style={{ textAlign: 'right' }}>{result.L0anD}d</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr>
                         <td>Chiều dài nối chồng</td>
@@ -514,7 +514,7 @@ export default function CalcAnchorageLap() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Llap} mm</td>
                         <td style={{ textAlign: 'right' }}>{result.LlapD}d</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr style={{ background: 'rgba(255, 242, 204, 0.25)' }}>
                         <td style={{ fontWeight: 700 }}>Chiều dài neo yêu cầu</td>

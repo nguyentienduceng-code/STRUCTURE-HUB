@@ -124,22 +124,22 @@ export default function CalcSteelBeam() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', margin: '14px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px', margin: '14px 0' }}>
         {/* Tier 1: Tiết diện & Mác thép */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Tiết diện Định hình &amp; Mác thép</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Quy cách dầm I:</label>
-              <select value={profile} onChange={(e) => setProfile(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-profile">Quy cách dầm I:</label>
+              <select id="CalcSteelBeam-profile" name="profile" value={profile} onChange={(e) => setProfile(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 {Object.entries(STEEL_PROFILES_I).map(([k, v]) => (
                   <option key={k} value={k}>{v.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Mác thép kết cấu:</label>
-              <select value={steelGrade} onChange={(e) => setSteelGrade(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-steelGrade">Mác thép kết cấu:</label>
+              <select id="CalcSteelBeam-steelGrade" name="steelGrade" value={steelGrade} onChange={(e) => setSteelGrade(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="SS400">SS400 / Q235 (fy = 235 MPa)</option>
                 <option value="Q345">Q345 / S355 (fy = 345 MPa)</option>
               </select>
@@ -152,15 +152,15 @@ export default function CalcSteelBeam() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Chiều dài nhịp &amp; Giằng ổn định</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Nhịp dầm L (m):</label>
-              <input type="number" step="0.5" value={L} onChange={(e) => setL(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-L">Nhịp dầm L (m):</label>
+              <input id="CalcSteelBeam-L" name="L" type="number" step="0.5" value={L} onChange={(e) => setL(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Khoảng cách giằng L_cr (m):</label>
-              <input type="number" step="0.5" value={Lcr} onChange={(e) => setLcr(Number(e.target.value))} disabled={hasDeckBracing} style={{ width: '100%', padding: '5px 8px', background: hasDeckBracing ? 'rgba(255,255,255,0.05)' : 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-Lcr">Khoảng cách giằng L_cr (m):</label>
+              <input id="CalcSteelBeam-Lcr" name="Lcr" type="number" step="0.5" value={Lcr} onChange={(e) => setLcr(Number(e.target.value))} disabled={hasDeckBracing} style={{ width: '100%', padding: '5px 8px', background: hasDeckBracing ? 'rgba(255,255,255,0.05)' : 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-              <input type="checkbox" id="deckBracing" checked={hasDeckBracing} onChange={(e) => setHasDeckBracing(e.target.checked)} />
+              <input type="checkbox" id="deckBracing" name="deckBracing" checked={hasDeckBracing} onChange={(e) => setHasDeckBracing(e.target.checked)} />
               <label htmlFor="deckBracing" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 Bản sàn BTCT / tôn deck giằng liên tục cánh nén (Không mất ổn định LTB)
               </label>
@@ -173,8 +173,8 @@ export default function CalcSteelBeam() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Tải trọng tác dụng ULS</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Tải phân bố q (kN/m):</span>
-              <input type="number" step="2" value={q} onChange={(e) => setQ(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcSteelBeam-q" style={{ color: 'var(--text-muted)' }}>Tải phân bố q (kN/m):</label>
+              <input id="CalcSteelBeam-q" name="q" type="number" step="2" value={q} onChange={(e) => setQ(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '6px' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Mômen uốn M_Ed:</span>
@@ -190,7 +190,7 @@ export default function CalcSteelBeam() {
 
       {result.valid ? (
         <div style={{ padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Kháng uốn dầm M_b,Rd</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>

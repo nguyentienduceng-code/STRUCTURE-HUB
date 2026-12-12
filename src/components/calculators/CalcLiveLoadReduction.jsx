@@ -120,11 +120,11 @@ export default function CalcLiveLoadReduction() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Loại phòng / Công năng sử dụng (Bảng 4)</label>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="calc-select">
+            <label htmlFor="CalcLiveLoadReduction-category">Loại phòng / Công năng sử dụng (Bảng 4)</label>
+            <select id="CalcLiveLoadReduction-category" name="category" value={category} onChange={(e) => setCategory(e.target.value)} className="calc-select">
               {Object.keys(LIVE_LOAD_CATEGORIES).map((catKey) => (
                 <option key={catKey} value={catKey}>
                   {LIVE_LOAD_CATEGORIES[catKey].name} — p_k = {LIVE_LOAD_CATEGORIES[catKey].pk} kN/m²
@@ -134,8 +134,8 @@ export default function CalcLiveLoadReduction() {
           </div>
 
           <div className="calc-field">
-            <label>Diện tích truyền tải của bản sàn / dầm <var>A</var> (m²) [1 – 1000]</label>
-            <input
+            <label htmlFor="CalcLiveLoadReduction-area">Diện tích truyền tải của bản sàn / dầm <var>A</var> (m²) [1 – 1000]</label>
+            <input id="CalcLiveLoadReduction-area" name="area"
               type="number"
               min="1"
               max="1000"
@@ -147,8 +147,8 @@ export default function CalcLiveLoadReduction() {
           </div>
 
           <div className="calc-field">
-            <label>Số tầng truyền tải lên cột/móng <var>n</var> [1 – 100]</label>
-            <input
+            <label htmlFor="CalcLiveLoadReduction-floors">Số tầng truyền tải lên cột/móng <var>n</var> [1 – 100]</label>
+            <input id="CalcLiveLoadReduction-floors" name="floors"
               type="number"
               min="1"
               max="100"
@@ -160,8 +160,8 @@ export default function CalcLiveLoadReduction() {
           </div>
 
           <div className="calc-field">
-            <label>Sức chịu tải thiết kế kiểm tra <var>p<sub>d,allow</sub></var> (kN/m²)</label>
-            <input
+            <label htmlFor="CalcLiveLoadReduction-designCapacityPd">Sức chịu tải thiết kế kiểm tra <var>p<sub>d,allow</sub></var> (kN/m²)</label>
+            <input id="CalcLiveLoadReduction-designCapacityPd" name="designCapacityPd"
               type="number"
               min="0.5"
               max="50"
@@ -174,7 +174,7 @@ export default function CalcLiveLoadReduction() {
 
           <div className="calc-field" style={{ gridColumn: 'span 2' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '4px' }}>
-              <input
+              <input id="clampLowerBound" name="clampLowerBound"
                 type="checkbox"
                 checked={clampLowerBound}
                 onChange={(e) => setClampLowerBound(e.target.checked)}
@@ -383,7 +383,7 @@ export default function CalcLiveLoadReduction() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.alphaA}</td>
                         <td style={{ textAlign: 'right' }}>≥ 0.60</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT (Giảm {result.reductionPercentArea}%)</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT (Giảm {result.reductionPercentArea}%)</td>
                       </tr>
                       <tr>
                         <td>Hệ số giảm theo số tầng</td>
@@ -391,7 +391,7 @@ export default function CalcLiveLoadReduction() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.alphaN}</td>
                         <td style={{ textAlign: 'right' }}>≥ 0.50</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT (Giảm {result.reductionPercentColumn}%)</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT (Giảm {result.reductionPercentColumn}%)</td>
                       </tr>
                       <tr style={{ background: 'rgba(255, 242, 204, 0.25)' }}>
                         <td style={{ fontWeight: 700 }}>Hoạt tải tính toán sau giảm</td>

@@ -185,36 +185,36 @@ export default function CalcRCBeamAdvanced() {
         <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Bề rộng b (mm)</label>
-            <input type="number" min="100" max="2500" value={b} onChange={(e) => setB(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcRCBeamAdvanced-b">Bề rộng b (mm)</label>
+            <input id="CalcRCBeamAdvanced-b" name="b" type="number" min="100" max="2500" value={b} onChange={(e) => setB(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Chiều cao h (mm)</label>
-            <input type="number" min="150" max="4000" value={h} onChange={(e) => setH(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcRCBeamAdvanced-h">Chiều cao h (mm)</label>
+            <input id="CalcRCBeamAdvanced-h" name="h" type="number" min="150" max="4000" value={h} onChange={(e) => setH(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Lớp bảo vệ a / a&apos; (mm)</label>
+            <label htmlFor="CalcRCBeamAdvanced-a">Lớp bảo vệ a / a&apos; (mm)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <input type="number" min="15" value={a} onChange={(e) => setA(e.target.value)} className="calc-input" placeholder="a (kéo)" />
-              <input type="number" min="15" value={aPrime} onChange={(e) => setAPrime(e.target.value)} className="calc-input" placeholder="a' (nén)" />
+              <input id="CalcRCBeamAdvanced-a" name="a" type="number" min="15" value={a} onChange={(e) => setA(e.target.value)} className="calc-input" placeholder="a (kéo)" />
+              <input id="CalcRCBeamAdvanced-aPrime" name="aPrime" aria-label="Lớp bảo vệ thép nén" type="number" min="15" value={aPrime} onChange={(e) => setAPrime(e.target.value)} className="calc-input" placeholder="a' (nén)" />
             </div>
           </div>
           <div className="calc-field">
-            <label>Mômen M (kNm) &amp; Lực cắt V (kN)</label>
+            <label htmlFor="CalcRCBeamAdvanced-M">Mômen M (kN·m) &amp; Lực cắt V (kN)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <input type="number" min="1" value={M} onChange={(e) => setM(e.target.value)} className="calc-input" />
-              <input type="number" min="0" value={V} onChange={(e) => setV(e.target.value)} className="calc-input" />
+              <input id="CalcRCBeamAdvanced-M" name="M" type="number" min="1" value={M} onChange={(e) => setM(e.target.value)} className="calc-input" />
+              <input id="CalcRCBeamAdvanced-V" name="V" aria-label="Lực cắt" type="number" min="0" value={V} onChange={(e) => setV(e.target.value)} className="calc-input" />
             </div>
           </div>
           <div className="calc-field">
-            <label>Bê tông &amp; Thép dọc</label>
+            <label htmlFor="CalcRCBeamAdvanced-concrete">Bê tông &amp; Thép dọc</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '8px' }}>
-              <select value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
+              <select id="CalcRCBeamAdvanced-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
                 {Object.values(CONCRETE_GRADES_TCVN5574).map((c) => (
                   <option key={c.code} value={c.code}>{c.code} (R_b = {c.Rb} MPa)</option>
                 ))}
               </select>
-              <select value={rebar} onChange={(e) => setRebar(e.target.value)} className="calc-select">
+              <select id="CalcRCBeamAdvanced-rebar" name="rebar" aria-label="Loại cốt thép" value={rebar} onChange={(e) => setRebar(e.target.value)} className="calc-select">
                 {Object.values(REBAR_GRADES_TCVN5574).map((r) => (
                   <option key={r.code} value={r.code}>{r.code} (R_s = {r.Rs} MPa)</option>
                 ))}
@@ -222,17 +222,17 @@ export default function CalcRCBeamAdvanced() {
             </div>
           </div>
           <div className="calc-field">
-            <label>Cốt đai (TCVN 5574:2018 Điều 8.1.3 &amp; 10.3.2)</label>
+            <label htmlFor="CalcRCBeamAdvanced-stirrupRebar">Cốt đai (TCVN 5574:2018 Điều 8.1.3 &amp; 10.3.2)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.6fr 1fr', gap: '8px' }}>
-              <select value={stirrupRebar} onChange={(e) => setStirrupRebar(e.target.value)} className="calc-select">
+              <select id="CalcRCBeamAdvanced-stirrupRebar" name="stirrupRebar" value={stirrupRebar} onChange={(e) => setStirrupRebar(e.target.value)} className="calc-select">
                 {Object.values(REBAR_GRADES_TCVN5574).map((r) => (
                   <option key={r.code} value={r.code}>{r.code} (R_sw = {r.Rsw} MPa)</option>
                 ))}
               </select>
-              <input type="number" min="4" max="25" placeholder="Ø (mm)" value={stirrupDia} onChange={(e) => setStirrupDia(e.target.value)} className="calc-input" />
+              <input id="CalcRCBeamAdvanced-stirrupDia" name="stirrupDia" aria-label="Đường kính đai" type="number" min="4" max="25" placeholder="Ø (mm)" value={stirrupDia} onChange={(e) => setStirrupDia(e.target.value)} className="calc-input" />
               <div style={{ display: 'grid', gridTemplateColumns: '0.6fr 1fr', gap: '8px' }}>
-                <input type="number" min="1" max="4" value={stirrupLegs} onChange={(e) => setStirrupLegs(e.target.value)} className="calc-input" title="Số nhánh đai (1-4)" />
-                <input type="number" min="50" max="300" placeholder="Bước s (mm)" value={stirrupSpacing} onChange={(e) => setStirrupSpacing(e.target.value)} className="calc-input" />
+                <input id="CalcRCBeamAdvanced-stirrupLegs" name="stirrupLegs" aria-label="Số nhánh đai" type="number" min="1" max="4" value={stirrupLegs} onChange={(e) => setStirrupLegs(e.target.value)} className="calc-input" title="Số nhánh đai (1-4)" />
+                <input id="CalcRCBeamAdvanced-stirrupSpacing" name="stirrupSpacing" aria-label="Khoảng cách đai" type="number" min="50" max="300" placeholder="Bước s (mm)" value={stirrupSpacing} onChange={(e) => setStirrupSpacing(e.target.value)} className="calc-input" />
               </div>
             </div>
           </div>
@@ -312,7 +312,7 @@ export default function CalcRCBeamAdvanced() {
                   <span
                     className="spec-badge"
                     style={{
-                      color: result.providedTension.clearanceOk ? '#10b981' : '#ef4444',
+                      color: result.providedTension.clearanceOk ? 'var(--text-success)' : 'var(--text-danger)',
                       borderColor: result.providedTension.clearanceOk ? '#10b981' : '#ef4444',
                     }}
                   >
@@ -349,10 +349,10 @@ export default function CalcRCBeamAdvanced() {
 
               {/* Bộ chọn thép kéo */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '10px', maxWidth: '380px' }}>
-                <select value={tensionCount} onChange={(e) => setTensionCount(Number(e.target.value))} className="calc-select">
+                <select id="CalcRCBeamAdvanced-tensionCount" name="tensionCount" aria-label="Số thanh chịu kéo" value={tensionCount} onChange={(e) => setTensionCount(Number(e.target.value))} className="calc-select">
                   {[2, 3, 4, 5, 6, 7, 8].map((n) => (<option key={n} value={n}>{n} thanh</option>))}
                 </select>
-                <select value={tensionDia} onChange={(e) => setTensionDia(Number(e.target.value))} className="calc-select">
+                <select id="CalcRCBeamAdvanced-tensionDia" name="tensionDia" aria-label="Đường kính thanh kéo" value={tensionDia} onChange={(e) => setTensionDia(Number(e.target.value))} className="calc-select">
                   {COMMERCIAL_BEAM_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>&Phi;{d} (Thanh A₁ = {((Math.PI * d * d) / 4).toFixed(0)} mm²)</option>))}
                 </select>
               </div>
@@ -369,7 +369,7 @@ export default function CalcRCBeamAdvanced() {
                     <span
                       className="spec-badge"
                       style={{
-                        color: result.providedComp.clearanceOk ? '#10b981' : '#ef4444',
+                        color: result.providedComp.clearanceOk ? 'var(--text-success)' : 'var(--text-danger)',
                         borderColor: result.providedComp.clearanceOk ? '#10b981' : '#ef4444',
                       }}
                     >
@@ -406,10 +406,10 @@ export default function CalcRCBeamAdvanced() {
 
                 {/* Bộ chọn thép nén */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '10px', maxWidth: '380px' }}>
-                  <select value={compCount} onChange={(e) => setCompCount(Number(e.target.value))} className="calc-select">
+                  <select id="CalcRCBeamAdvanced-compCount" name="compCount" aria-label="Số thanh chịu nén" value={compCount} onChange={(e) => setCompCount(Number(e.target.value))} className="calc-select">
                     {[2, 3, 4, 5, 6].map((n) => (<option key={n} value={n}>{n} thanh</option>))}
                   </select>
-                  <select value={compDia} onChange={(e) => setCompDia(Number(e.target.value))} className="calc-select">
+                  <select id="CalcRCBeamAdvanced-compDia" name="compDia" aria-label="Đường kính thanh nén" value={compDia} onChange={(e) => setCompDia(Number(e.target.value))} className="calc-select">
                     {COMMERCIAL_BEAM_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>&Phi;{d} (Thanh A₁ = {((Math.PI * d * d) / 4).toFixed(0)} mm²)</option>))}
                   </select>
                 </div>
@@ -522,7 +522,7 @@ export default function CalcRCBeamAdvanced() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{M} / {result.MRd} kNm</td>
                         <td style={{ textAlign: 'right' }}>M ≤ M_Rd</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.etaFlex}</td>
-                        <td style={{ textAlign: 'center', color: result.etaFlex <= 1 ? '#10b981' : '#ef4444', fontWeight: 700 }}>{result.etaFlex <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
+                        <td style={{ textAlign: 'center', color: result.etaFlex <= 1 ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>{result.etaFlex <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
                       </tr>
                       {result.providedTension && (
                         <tr style={{ background: 'rgba(59, 130, 246, 0.08)' }}>
@@ -531,7 +531,7 @@ export default function CalcRCBeamAdvanced() {
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.providedTension.label} ({result.providedTension.AsProvCm2} cm²)</td>
                           <td style={{ textAlign: 'right' }}>≥ {result.AsDesignCm2} cm²</td>
                           <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.providedTension.deltaPct > 0 ? `+${result.providedTension.deltaPct}%` : `${result.providedTension.deltaPct}%`}</td>
-                          <td style={{ textAlign: 'center', color: result.providedTension.status === 'PASS' ? '#10b981' : '#ef4444', fontWeight: 700 }}>{result.providedTension.status === 'PASS' ? 'ĐẠT' : 'CẢNH BÁO'}</td>
+                          <td style={{ textAlign: 'center', color: result.providedTension.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>{result.providedTension.status === 'PASS' ? 'ĐẠT' : 'CẢNH BÁO'}</td>
                         </tr>
                       )}
                       <tr>
@@ -540,7 +540,7 @@ export default function CalcRCBeamAdvanced() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{V} / {result.VRd ?? '—'} kN</td>
                         <td style={{ textAlign: 'right' }}>V ≤ V_Rd</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.etaShear ?? '—'}</td>
-                        <td style={{ textAlign: 'center', color: result.etaShear == null ? '#f59e0b' : result.etaShear <= 1 ? '#10b981' : '#ef4444', fontWeight: 700 }}>{result.etaShear == null ? 'CHƯA KL' : result.etaShear <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
+                        <td style={{ textAlign: 'center', color: result.etaShear == null ? 'var(--text-warning)' : result.etaShear <= 1 ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>{result.etaShear == null ? 'CHƯA KL' : result.etaShear <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
                       </tr>
                       <tr>
                         <td>Dải bê tông nghiêng</td>
@@ -548,7 +548,7 @@ export default function CalcRCBeamAdvanced() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{V} / {result.VStrut} kN</td>
                         <td style={{ textAlign: 'right' }}>V ≤ 0.3·R_b·b·h₀</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.etaStrut}</td>
-                        <td style={{ textAlign: 'center', color: result.etaStrut <= 1 ? '#10b981' : '#ef4444', fontWeight: 700 }}>{result.etaStrut <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
+                        <td style={{ textAlign: 'center', color: result.etaStrut <= 1 ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>{result.etaStrut <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT'}</td>
                       </tr>
                     </tbody>
                   </table>

@@ -110,35 +110,35 @@ export default function CalcLoadCombination() {
         <div className="calc-tier-title">1. Tầng Nhập liệu (nội lực chuẩn tại tiết diện kiểm tra)</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Tĩnh tải chuẩn G<sub>k</sub> (kN)</label>
-            <input type="number" min="0" value={Gk} onChange={(e) => setGk(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcLoadCombination-Gk">Tĩnh tải chuẩn G<sub>k</sub> (kN)</label>
+            <input id="CalcLoadCombination-Gk" name="Gk" type="number" min="0" value={Gk} onChange={(e) => setGk(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Hoạt tải chuẩn Q<sub>k</sub> (kN)</label>
-            <input type="number" min="0" value={Qk} onChange={(e) => setQk(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcLoadCombination-Qk">Hoạt tải chuẩn Q<sub>k</sub> (kN)</label>
+            <input id="CalcLoadCombination-Qk" name="Qk" type="number" min="0" value={Qk} onChange={(e) => setQk(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Gió chuẩn W<sub>k</sub> (kN)</label>
-            <input type="number" min="0" value={Wk} onChange={(e) => setWk(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcLoadCombination-Wk">Gió chuẩn W<sub>k</sub> (kN)</label>
+            <input id="CalcLoadCombination-Wk" name="Wk" type="number" min="0" value={Wk} onChange={(e) => setWk(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Động đất E (kN, tùy chọn)</label>
-            <input type="number" min="0" value={Ek} onChange={(e) => setEk(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcLoadCombination-Ek">Động đất E (kN, tùy chọn)</label>
+            <input id="CalcLoadCombination-Ek" name="Ek" type="number" min="0" value={Ek} onChange={(e) => setEk(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field">
-            <label>Nhóm vật liệu (γ<sub>G</sub>)</label>
-            <select value={material} onChange={(e) => setMaterial(e.target.value)} className="calc-select">
+            <label htmlFor="CalcLoadCombination-material">Nhóm vật liệu (γ<sub>G</sub>)</label>
+            <select id="CalcLoadCombination-material" name="material" value={material} onChange={(e) => setMaterial(e.target.value)} className="calc-select">
               <option value="btct">BTCT (γ_G = {LOAD_COMBINATION_FACTORS_TCVN2737.gammaG_btct})</option>
               <option value="thep">Thép (γ_G = 1.05)</option>
             </select>
           </div>
           <div className="calc-field">
-            <label>Khả năng chịu tải [M<sub>d</sub>] (kN) — bỏ trống = chưa kết luận η</label>
-            <input type="number" min="0" placeholder="vd: 18" value={capacity} onChange={(e) => setCapacity(e.target.value)} className="calc-input" />
+            <label htmlFor="CalcLoadCombination-capacity">Khả năng chịu tải [M<sub>d</sub>] (kN) — bỏ trống = chưa kết luận η</label>
+            <input id="CalcLoadCombination-capacity" name="capacity" type="number" min="0" placeholder="vd: 18" value={capacity} onChange={(e) => setCapacity(e.target.value)} className="calc-input" />
           </div>
           <div className="calc-field" style={{ gridColumn: 'span 2' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-              <input type="checkbox" checked={includeSeismic} onChange={(e) => setIncludeSeismic(e.target.checked)} />
+              <input id="includeSeismic" name="includeSeismic" type="checkbox" checked={includeSeismic} onChange={(e) => setIncludeSeismic(e.target.checked)} />
               <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>Thêm tổ hợp đặc biệt (Động đất E)</span>
             </label>
           </div>

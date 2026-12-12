@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="246" viewBox="0 0 380 246" role="img">
+<title>Gia tốc ngang tại một sàn</title><desc>Đọc biên độ theo trục đứng và thời gian theo trục ngang. Sơ đồ định tính.</desc>
+<style>text{font:15px Arial,sans-serif;fill:#183148}.axis{fill:none;stroke:#526579;stroke-width:2}.curve{fill:none;stroke:#076b85;stroke-width:3}</style>
+<rect width="380" height="246" fill="#fcfcfd"/><text x="16" y="27" style="font-weight:bold">Gia tốc ngang tại một sàn</text>
+<path d="M55 65V209M55 140H358" class="axis"/><path d="M56 140 C65 140 73 101 84 101 S104 176 117 176 S139 110 151 110 S173 162 185 162 S207 124 220 124 S242 151 254 151 S278 134 291 134 S315 145 335 140" class="curve"/>
+<path d="M55 101H84" stroke="#ae5519" stroke-dasharray="4 3"/><circle cx="84" cy="101" r="4" fill="#ae5519"/>
+<text x="60" y="83">Một đỉnh gia tốc</text><text x="17" y="58">a (m/s²)</text><text x="311" y="166">t (s)</text>
+<text x="16" y="233" style="font-size:12px">Sơ đồ định tính</text></svg>

@@ -25,7 +25,7 @@ export default function CalcWindTCVN2737() {
   const [z, setZ] = useState(25);
   const [c, setC] = useState(0.8);
   const [gf, setGf] = useState(0.85);
-  const [gammaF, setGammaF] = useState(1.25);
+  const [gammaF, setGammaF] = useState(2.1);
   const [allowableWd, setAllowableWd] = useState(1.50);
   const [copied, setCopied] = useState(false);
   const [showSummaryModal, setShowSummaryModal] = useState(false);
@@ -110,7 +110,7 @@ export default function CalcWindTCVN2737() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span className="spec-badge">Chu kỳ lặp 50 năm</span>
+          <span className="spec-badge">W₀ (20 năm) → W₃ₛ,₁₀ (10 năm)</span>
           <button
             type="button"
             className="calc-action-btn phuluc-btn"
@@ -124,11 +124,11 @@ export default function CalcWindTCVN2737() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Vùng áp lực gió (Bảng F.1)</label>
-            <select value={zone} onChange={(e) => setZone(e.target.value)} className="calc-select">
+            <label htmlFor="CalcWindTCVN2737-zone">Vùng áp lực gió (Bảng F.1)</label>
+            <select id="CalcWindTCVN2737-zone" name="zone" value={zone} onChange={(e) => setZone(e.target.value)} className="calc-select">
               {Object.keys(WIND_ZONES_TCVN2737).map((zKey) => (
                 <option key={zKey} value={zKey}>
                   {WIND_ZONES_TCVN2737[zKey].name} — W₀ = {WIND_ZONES_TCVN2737[zKey].W0} kN/m²
@@ -138,8 +138,8 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Dạng địa hình (Bảng 7)</label>
-            <select value={terrain} onChange={(e) => setTerrain(e.target.value)} className="calc-select">
+            <label htmlFor="CalcWindTCVN2737-terrain">Dạng địa hình (Bảng 7)</label>
+            <select id="CalcWindTCVN2737-terrain" name="terrain" value={terrain} onChange={(e) => setTerrain(e.target.value)} className="calc-select">
               {Object.keys(TERRAIN_TYPES_TCVN2737).map((tKey) => (
                 <option key={tKey} value={tKey}>
                   Dạng {tKey}: {TERRAIN_TYPES_TCVN2737[tKey].name}
@@ -149,8 +149,8 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Cao độ điểm tính toán <var>z</var> (m) [1 – 500]</label>
-            <input
+            <label htmlFor="CalcWindTCVN2737-z">Cao độ điểm tính toán <var>z</var> (m) [1 – 500]</label>
+            <input id="CalcWindTCVN2737-z" name="z"
               type="number"
               min="1"
               max="500"
@@ -162,8 +162,8 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Hệ số khí động <var>c</var> [-2.0 đến +2.0]</label>
-            <input
+            <label htmlFor="CalcWindTCVN2737-c">Hệ số khí động <var>c</var> [-2.0 đến +2.0]</label>
+            <input id="CalcWindTCVN2737-c" name="c"
               type="number"
               min="-2.0"
               max="2.0"
@@ -175,8 +175,8 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Hệ số phản ứng giật <var>G<sub>f</sub></var> [0.80 – 1.60]</label>
-            <input
+            <label htmlFor="CalcWindTCVN2737-gf">Hệ số phản ứng giật <var>G<sub>f</sub></var> [0.80 – 1.60]</label>
+            <input id="CalcWindTCVN2737-gf" name="gf"
               type="number"
               min="0.8"
               max="1.6"
@@ -188,11 +188,11 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Hệ số tin cậy tải gió <var>&gamma;<sub>f</sub></var> (Mặc định 1.25)</label>
-            <input
+            <label htmlFor="CalcWindTCVN2737-gammaF">Hệ số tin cậy tải gió <var>&gamma;<sub>f</sub></var> (Mặc định 2.1 — Điều 10.1.6)</label>
+            <input id="CalcWindTCVN2737-gammaF" name="gammaF"
               type="number"
               min="1.0"
-              max="1.5"
+              max="2.5"
               step="0.05"
               value={gammaF}
               onChange={(e) => setGammaF(e.target.value)}
@@ -201,8 +201,8 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label>Tải gió cho phép / thiết kế kết cấu <var>W<sub>d,allow</sub></var> (kN/m²)</label>
-            <input
+            <label htmlFor="CalcWindTCVN2737-allowableWd">Tải gió cho phép / thiết kế kết cấu <var>W<sub>d,allow</sub></var> (kN/m²)</label>
+            <input id="CalcWindTCVN2737-allowableWd" name="allowableWd"
               type="number"
               min="0.1"
               max="10"
@@ -233,9 +233,9 @@ export default function CalcWindTCVN2737() {
             <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
-                <span className="calc-metric-label">Áp lực gió cơ sở <var>W₀</var></span>
-                <strong className="calc-metric-value">{result.W0} <small>kN/m²</small></strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{WIND_ZONES_TCVN2737[zone].name}</small>
+                <span className="calc-metric-label">Gió cơ sở <var>W₀</var> &rarr; <var>W<sub>3s,10</sub></var></span>
+                <strong className="calc-metric-value">{result.W3s10} <small>kN/m²</small></strong>
+                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>0.852 × {result.W0} ({WIND_ZONES_TCVN2737[zone].name})</small>
               </div>
 
               <div className="calc-metric-box">
@@ -407,7 +407,7 @@ export default function CalcWindTCVN2737() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.W0} kN/m²</td>
                         <td style={{ textAlign: 'right' }}>{WIND_ZONES_TCVN2737[zone].name}</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr>
                         <td>Áp lực gió tiêu chuẩn</td>
@@ -415,7 +415,7 @@ export default function CalcWindTCVN2737() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Wk} kN/m²</td>
                         <td style={{ textAlign: 'right' }}>k(z) = {result.kz}</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr style={{ background: 'rgba(255, 242, 204, 0.25)' }}>
                         <td style={{ fontWeight: 700 }}>Áp lực gió tính toán ULS</td>

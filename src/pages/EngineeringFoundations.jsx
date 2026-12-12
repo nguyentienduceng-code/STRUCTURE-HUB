@@ -1,4 +1,6 @@
+import ChapterSections from '../components/ChapterSections';
 import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { 
@@ -6,71 +8,20 @@ import {
    
   Cpu } from 'lucide-react';
 
+const chapterSections = [
+  ["properties", "1.1. Đặc trưng vật liệu"],
+  ["basics", "1.2. Cơ sở & tải trọng"],
+  ["internal", "1.3. Nội lực & biểu đồ"],
+  ["stress", "1.4. Vòng tròn Mohr"],
+  ["strain", "1.5. Biến dạng & Hooke"],
+  ["buckling", "1.6. Ổn định dọc"],
+];
+
 export default function EngineeringFoundations() {
   const [activeTab, setActiveTab] = useState('properties');
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-        .theory-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-
-        .app-box {
-          background: rgba(16, 185, 129, 0.05);
-          border: 1px solid rgba(16, 185, 129, 0.2);
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 16px;
-        }
-        .app-box-title {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #10b981;
-          font-weight: 700;
-          margin-bottom: 8px;
-          font-size: 0.95rem;
-        }
-        .grid-half {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        @media (max-width: 900px) {
-          .grid-half {
-            grid-template-columns: 1fr;
-          }
-        }
-        .highlight-text {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-        .spec-badge {
-          background: rgba(139, 92, 246, 0.1);
-          color: var(--accent-primary);
-          padding: 2px 8px;
-          border-radius: 4px;
-          font-size: 0.95rem;
-          font-weight: 600;
-          border: 1px solid rgba(139, 92, 246, 0.2);
-        }
-        .bullet-purple {
-          color: var(--accent-primary);
-          font-weight: bold;
-          margin-right: 6px;
-        }
-      `}</style>
-
       <PageHeader 
         title="1. Nền tảng Kỹ thuật & Sức bền Vật liệu"
         breadcrumbText="1. Nền tảng Kỹ thuật & Sức bền Vật liệu"
@@ -80,30 +31,11 @@ export default function EngineeringFoundations() {
       />
 
       {/* Tabs Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'properties' ? 'active' : ''}`} onClick={() => setActiveTab('properties')}>
-          1.1. Đặc trưng Vật liệu
-        </button>
-        <button className={`tab-btn ${activeTab === 'basics' ? 'active' : ''}`} onClick={() => setActiveTab('basics')}>
-          1.2. Cơ sở & Tải trọng
-        </button>
-        <button className={`tab-btn ${activeTab === 'internal' ? 'active' : ''}`} onClick={() => setActiveTab('internal')}>
-          1.3. Nội lực & Biểu đồ
-        </button>
-        <button className={`tab-btn ${activeTab === 'stress' ? 'active' : ''}`} onClick={() => setActiveTab('stress')}>
-          1.4. Ứng suất & Vòng tròn Mohr
-        </button>
-        <button className={`tab-btn ${activeTab === 'strain' ? 'active' : ''}`} onClick={() => setActiveTab('strain')}>
-          1.5. Biến dạng & Hooke
-        </button>
-        <button className={`tab-btn ${activeTab === 'buckling' ? 'active' : ''}`} onClick={() => setActiveTab('buckling')}>
-          1.6. Ổn định dọc (Buckling)
-        </button>
-      </div>
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
       {/* TAB 1: ĐẶC TRƯNG VẬT LIỆU & TIẾT DIỆN */}
       {activeTab === 'properties' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="1. Đặc trưng Hình học Tiết diện (Sức bền Vật liệu)">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -232,12 +164,14 @@ export default function EngineeringFoundations() {
               <li><strong>Thiết kế chống động đất & gió động:</strong> Mô-đun trượt <var>G</var><sub>s</sub> của thép hình kết cấu và <var>G</var><sub>b</sub> của bê tông quyết định độ cứng chống xoắn của toàn công trình khi phân tích dao động không gian.</li>
             </ul>
           </div>
+          <IllustrationSet codes={['1-01']} />
+
         </div>
       )}
 
       {/* TAB 2: CƠ SỞ & TẢI TRỌNG */}
       {activeTab === 'basics' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="3 Trụ cột của Sức bền Vật liệu">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -332,12 +266,14 @@ export default function EngineeringFoundations() {
               </ul>
             </div>
           </div>
+          <IllustrationSet codes={['1-02']} />
+
         </div>
       )}
 
       {/* TAB 2: NỘI LỰC & BIỂU ĐỒ */}
       {activeTab === 'internal' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Phương pháp Mặt cắt & Bộc lộ Nội lực">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -407,12 +343,14 @@ export default function EngineeringFoundations() {
               </ul>
             </div>
           </div>
+          <IllustrationSet codes={['1-03']} />
+
         </div>
       )}
 
       {/* TAB 3: ỨNG SUẤT & VÒNG TRÒN MOHR */}
       {activeTab === 'stress' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Ứng suất Pháp (σ) & Ứng suất Tiếp (τ)">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -494,12 +432,14 @@ export default function EngineeringFoundations() {
               </ul>
             </div>
           </div>
+          <IllustrationSet codes={['1-04']} />
+
         </div>
       )}
 
       {/* TAB 4: BIẾN DẠNG & ĐỊNH LUẬT HOOKE */}
       {activeTab === 'strain' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Biến dạng dài (ε) & Biến dạng trượt (γ)">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -567,12 +507,14 @@ export default function EngineeringFoundations() {
               </ul>
             </div>
           </div>
+          <IllustrationSet codes={['1-05']} />
+
         </div>
       )}
 
       {/* TAB 5: ỔN ĐỊNH DỌC (BUCKLING) */}
       {activeTab === 'buckling' && (
-        <div className="theory-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Hiện tượng Uốn dọc & Lực tới hạn Euler">
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -670,6 +612,8 @@ export default function EngineeringFoundations() {
               </ul>
             </div>
           </div>
+          <IllustrationSet codes={['1-06']} />
+
         </div>
       )}
     </div>

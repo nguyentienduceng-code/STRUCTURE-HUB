@@ -186,11 +186,11 @@ export default function CalcBeamRebar() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Bề rộng dầm <var>b</var> (mm) [100 – 2500]</label>
-            <input
+            <label htmlFor="CalcBeamRebar-b">Bề rộng dầm <var>b</var> (mm) [100 – 2500]</label>
+            <input id="CalcBeamRebar-b" name="b"
               type="number"
               min="100"
               max="2500"
@@ -202,8 +202,8 @@ export default function CalcBeamRebar() {
           </div>
 
           <div className="calc-field">
-            <label>Chiều cao dầm <var>h</var> (mm) [150 – 4000]</label>
-            <input
+            <label htmlFor="CalcBeamRebar-h">Chiều cao dầm <var>h</var> (mm) [150 – 4000]</label>
+            <input id="CalcBeamRebar-h" name="h"
               type="number"
               min="150"
               max="4000"
@@ -215,8 +215,8 @@ export default function CalcBeamRebar() {
           </div>
 
           <div className="calc-field">
-            <label>Lớp bảo vệ trọng tâm thép <var>a</var> (mm) [15 – 300]</label>
-            <input
+            <label htmlFor="CalcBeamRebar-a">Lớp bảo vệ trọng tâm thép <var>a</var> (mm) [15 – 300]</label>
+            <input id="CalcBeamRebar-a" name="a"
               type="number"
               min="15"
               max="300"
@@ -228,8 +228,8 @@ export default function CalcBeamRebar() {
           </div>
 
           <div className="calc-field">
-            <label>Mômen uốn tính toán <var>M</var> (kNm)</label>
-            <input
+            <label htmlFor="CalcBeamRebar-M">Mômen uốn tính toán <var>M</var> (kN·m)</label>
+            <input id="CalcBeamRebar-M" name="M"
               type="number"
               min="1"
               max="50000"
@@ -241,8 +241,8 @@ export default function CalcBeamRebar() {
           </div>
 
           <div className="calc-field">
-            <label>Cấp độ bền Bê tông (Bảng 6 — TCVN 5574:2018)</label>
-            <select value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
+            <label htmlFor="CalcBeamRebar-concrete">Cấp độ bền Bê tông (Bảng 6 — TCVN 5574:2018)</label>
+            <select id="CalcBeamRebar-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
               {Object.values(CONCRETE_GRADES_TCVN5574).map((cItem) => (
                 <option key={cItem.code} value={cItem.code}>
                   {cItem.code} (≈ {cItem.macEquiv}) — R_b = {cItem.Rb} MPa, R_bt = {cItem.Rbt} MPa
@@ -252,16 +252,16 @@ export default function CalcBeamRebar() {
           </div>
 
           <div className="calc-field">
-            <label>Nhóm cốt thép dọc &amp; Hệ số <var>&gamma;<sub>b</sub></var></label>
+            <label htmlFor="CalcBeamRebar-rebar">Nhóm cốt thép dọc &amp; Hệ số <var>&gamma;<sub>b</sub></var></label>
             <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '8px' }}>
-              <select value={rebar} onChange={(e) => setRebar(e.target.value)} className="calc-select">
+              <select id="CalcBeamRebar-rebar" name="rebar" value={rebar} onChange={(e) => setRebar(e.target.value)} className="calc-select">
                 {Object.values(REBAR_GRADES_TCVN5574).map((rItem) => (
                   <option key={rItem.code} value={rItem.code}>
                     {rItem.code} (R_s = {rItem.Rs} MPa)
                   </option>
                 ))}
               </select>
-              <select
+              <select id="CalcBeamRebar-gammaB" name="gammaB" aria-label="Hệ số điều kiện làm việc"
                 value={String(gammaB)}
                 onChange={(e) => setGammaB(parseFloat(e.target.value))}
                 className="calc-select"
@@ -289,7 +289,7 @@ export default function CalcBeamRebar() {
         <>
           {result.isOverReinforced && (
             <div className="alert-box" style={{ borderColor: '#ef4444', background: 'rgba(239, 68, 68, 0.16)' }}>
-              <div className="alert-box-title" style={{ color: '#ef4444' }}>
+              <div className="alert-box-title" style={{ color: 'var(--text-danger)' }}>
                 <AlertTriangle size={18} /> CẢNH BÁO ĐỎ — VƯỢT GIỚI HẠN VÙNG NÉN (&xi; = {result.xi} &gt; &xi;<sub>R</sub> = {result.xiR}):
               </div>
               <div className="alert-box-content" style={{ color: 'var(--text-danger)', fontWeight: 600 }}>
@@ -304,7 +304,7 @@ export default function CalcBeamRebar() {
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Vùng nén <var>x</var> &amp; Tỷ số <var>&xi;</var></span>
-                <strong className="calc-metric-value" style={{ color: result.isOverReinforced ? '#ef4444' : '#60a5fa' }}>
+                <strong className="calc-metric-value" style={{ color: result.isOverReinforced ? 'var(--text-danger)' : '#60a5fa' }}>
                   &xi; = {result.xi} <small>(x = {result.x} mm)</small>
                 </strong>
                 <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
@@ -406,8 +406,8 @@ export default function CalcBeamRebar() {
                 }}
               >
                 <div className="calc-field" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.8rem' }}>Số thanh chính <var>n₁</var></label>
-                  <select
+                  <label style={{ fontSize: '0.8rem' }} htmlFor="CalcBeamRebar-selectedCount">Số thanh chính <var>n₁</var></label>
+                  <select id="CalcBeamRebar-selectedCount" name="selectedCount"
                     value={selectedCount}
                     onChange={(e) => setSelectedCount(Number(e.target.value))}
                     className="calc-select"
@@ -419,8 +419,8 @@ export default function CalcBeamRebar() {
                 </div>
 
                 <div className="calc-field" style={{ margin: 0 }}>
-                  <label style={{ fontSize: '0.8rem' }}>Đường kính <var>&Phi; d₁</var> (mm)</label>
-                  <select
+                  <label style={{ fontSize: '0.8rem' }} htmlFor="CalcBeamRebar-selectedDia">Đường kính <var>&Phi; d₁</var> (mm)</label>
+                  <select id="CalcBeamRebar-selectedDia" name="selectedDia"
                     value={selectedDia}
                     onChange={(e) => setSelectedDia(Number(e.target.value))}
                     className="calc-select"
@@ -434,8 +434,8 @@ export default function CalcBeamRebar() {
                 {isCombined && (
                   <>
                     <div className="calc-field" style={{ margin: 0 }}>
-                      <label style={{ fontSize: '0.8rem' }}>Số thanh phụ <var>n₂</var></label>
-                      <select
+                      <label style={{ fontSize: '0.8rem' }} htmlFor="CalcBeamRebar-secondCount">Số thanh phụ <var>n₂</var></label>
+                      <select id="CalcBeamRebar-secondCount" name="secondCount"
                         value={secondCount}
                         onChange={(e) => setSecondCount(Number(e.target.value))}
                         className="calc-select"
@@ -447,8 +447,8 @@ export default function CalcBeamRebar() {
                     </div>
 
                     <div className="calc-field" style={{ margin: 0 }}>
-                      <label style={{ fontSize: '0.8rem' }}>Đường kính phụ <var>&Phi; d₂</var></label>
-                      <select
+                      <label style={{ fontSize: '0.8rem' }} htmlFor="CalcBeamRebar-secondDia">Đường kính phụ <var>&Phi; d₂</var></label>
+                      <select id="CalcBeamRebar-secondDia" name="secondDia"
                         value={secondDia}
                         onChange={(e) => setSecondDia(Number(e.target.value))}
                         className="calc-select"
@@ -525,7 +525,7 @@ export default function CalcBeamRebar() {
                       <span className="calc-metric-label">Khoảng hở thông thủy <var>s<sub>clear</sub></var></span>
                       <strong
                         className="calc-metric-value"
-                        style={{ color: result.providedRebar.clearanceOk ? '#10b981' : '#ef4444' }}
+                        style={{ color: result.providedRebar.clearanceOk ? 'var(--text-success)' : 'var(--text-danger)' }}
                       >
                         {result.providedRebar.sClear} mm <small>({result.providedRebar.clearanceOk ? 'ĐẠT' : 'KHÔNG ĐẠT'})</small>
                       </strong>
@@ -727,7 +727,7 @@ export default function CalcBeamRebar() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.xi}</td>
                         <td style={{ textAlign: 'right' }}>≤ {result.xiR}</td>
                         <td style={{ textAlign: 'center' }}>{(result.xi / result.xiR).toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: !result.isOverReinforced ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: !result.isOverReinforced ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>
                           {!result.isOverReinforced ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>
@@ -737,7 +737,7 @@ export default function CalcBeamRebar() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.muDesignPercent}%</td>
                         <td style={{ textAlign: 'right' }}>0.10% – {result.muMax}%</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>HỢP LÝ</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>HỢP LÝ</td>
                       </tr>
                       {result.providedRebar && (
                         <>
@@ -751,7 +751,7 @@ export default function CalcBeamRebar() {
                             <td style={{ textAlign: 'center', fontWeight: 600 }}>
                               {result.providedRebar.deltaPct > 0 ? `+${result.providedRebar.deltaPct}%` : `${result.providedRebar.deltaPct}%`}
                             </td>
-                            <td style={{ textAlign: 'center', color: result.providedRebar.status === 'PASS' ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                            <td style={{ textAlign: 'center', color: result.providedRebar.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>
                               {result.providedRebar.status === 'PASS' ? 'ĐẠT' : 'CẢNH BÁO'}
                             </td>
                           </tr>
@@ -761,7 +761,7 @@ export default function CalcBeamRebar() {
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.providedRebar.sClear} mm</td>
                             <td style={{ textAlign: 'right' }}>≥ {result.providedRebar.sMin} mm</td>
                             <td style={{ textAlign: 'center' }}>{(result.providedRebar.sMin / result.providedRebar.sClear).toFixed(2)}</td>
-                            <td style={{ textAlign: 'center', color: result.providedRebar.clearanceOk ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                            <td style={{ textAlign: 'center', color: result.providedRebar.clearanceOk ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>
                               {result.providedRebar.clearanceOk ? 'ĐẠT ĐIỀU 10.3.1' : 'QUÁ CHẬT'}
                             </td>
                           </tr>

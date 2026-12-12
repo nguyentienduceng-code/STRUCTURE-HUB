@@ -1,4 +1,7 @@
+import ChapterSections from '../components/ChapterSections';
+import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { 
@@ -11,71 +14,18 @@ import {
   Cpu
 } from 'lucide-react';
 
+const chapterSections = [
+  ["concrete", "2.1. Bê tông"],
+  ["steel", "2.2. Cốt thép & thép hình"],
+  ["bolts_welding", "2.3. Bu lông & hàn"],
+  ["geotechnical", "2.4. Đất nền & cọc"],
+];
+
 export default function ParametersDefinitions() {
   const [activeTab, setActiveTab] = useState('concrete');
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-        .material-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-
-        .app-box {
-          background: rgba(16, 185, 129, 0.05);
-          border: 1px solid rgba(16, 185, 129, 0.2);
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 16px;
-        }
-        .app-box-title {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #10b981;
-          font-weight: 700;
-          margin-bottom: 8px;
-          font-size: 0.95rem;
-        }
-        .grid-half {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        @media (max-width: 900px) {
-          .grid-half {
-            grid-template-columns: 1fr;
-          }
-        }
-        .highlight-text {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-        .spec-badge {
-          background: rgba(102, 126, 234, 0.1);
-          color: var(--accent-primary);
-          padding: 2px 8px;
-          border-radius: 4px;
-          font-size: 0.95rem;
-          font-weight: 600;
-          border: 1px solid rgba(102, 126, 234, 0.2);
-        }
-        .bullet-blue {
-          color: var(--accent-primary);
-          font-weight: bold;
-          margin-right: 6px;
-        }
-      `}</style>
-
       <PageHeader 
         title="2. Định nghĩa Thông số & Đối chiếu Tiêu chuẩn"
         breadcrumbText="2. Định nghĩa Thông số & Đối chiếu Tiêu chuẩn"
@@ -85,24 +35,11 @@ export default function ParametersDefinitions() {
       />
 
       {/* Tabs Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'concrete' ? 'active' : ''}`} onClick={() => setActiveTab('concrete')}>
-          2.1. Bê tông (TCVN vs ACI)
-        </button>
-        <button className={`tab-btn ${activeTab === 'steel' ? 'active' : ''}`} onClick={() => setActiveTab('steel')}>
-          2.2. Cốt thép & Thép hình
-        </button>
-        <button className={`tab-btn ${activeTab === 'bolts_welding' ? 'active' : ''}`} onClick={() => setActiveTab('bolts_welding')}>
-          2.3. Bu lông & Hàn kết cấu
-        </button>
-        <button className={`tab-btn ${activeTab === 'geotechnical' ? 'active' : ''}`} onClick={() => setActiveTab('geotechnical')}>
-          2.4. Đất nền & Móng cọc
-        </button>
-      </div>
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
       {/* TAB 1: BÊ TÔNG */}
       {activeTab === 'concrete' && (
-        <div className="material-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Phương pháp luận Xác định Cường độ Bê tông">
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -141,6 +78,8 @@ export default function ParametersDefinitions() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['2-01']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '16px', color: 'var(--text-primary)' }}>Bảng Quy đổi Tương đương Cấp Cường độ Bê tông (TCVN sang ACI)</h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '16px' }}>
@@ -161,70 +100,70 @@ export default function ParametersDefinitions() {
                 <tbody>
                   <tr>
                     <td><strong>B15</strong></td>
-                    <td>19.3</td>
+                    <td className="numeric">19.3</td>
                     <td>M200</td>
                     <td className="highlight-text">16.0</td>
                     <td>~ 2300 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B20</strong></td>
-                    <td>25.7</td>
+                    <td className="numeric">25.7</td>
                     <td>M250</td>
                     <td className="highlight-text">21.3</td>
                     <td>~ 3000 psi (ASTM 3000)</td>
                   </tr>
                   <tr>
                     <td><strong>B22.5</strong></td>
-                    <td>28.9</td>
+                    <td className="numeric">28.9</td>
                     <td>M300</td>
                     <td className="highlight-text">24.0</td>
                     <td>~ 3500 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B25</strong></td>
-                    <td>32.1</td>
+                    <td className="numeric">32.1</td>
                     <td>M350</td>
                     <td className="highlight-text">26.6</td>
                     <td>~ 4000 psi (ASTM 4000)</td>
                   </tr>
                   <tr>
                     <td><strong>B30</strong></td>
-                    <td>38.5</td>
+                    <td className="numeric">38.5</td>
                     <td>M400</td>
                     <td className="highlight-text">32.0</td>
                     <td>~ 4600 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B35</strong></td>
-                    <td>45.0</td>
+                    <td className="numeric">45.0</td>
                     <td>M450</td>
                     <td className="highlight-text">37.4</td>
                     <td>~ 5400 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B40</strong></td>
-                    <td>51.4</td>
+                    <td className="numeric">51.4</td>
                     <td>M500</td>
                     <td className="highlight-text">42.7</td>
                     <td>~ 6200 psi (ASTM 6000)</td>
                   </tr>
                   <tr>
                     <td><strong>B45</strong></td>
-                    <td>57.8</td>
+                    <td className="numeric">57.8</td>
                     <td>M600</td>
                     <td className="highlight-text">48.0</td>
                     <td>~ 7000 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B50</strong></td>
-                    <td>64.2</td>
+                    <td className="numeric">64.2</td>
                     <td>M700</td>
                     <td className="highlight-text">53.3</td>
                     <td>~ 7700 psi</td>
                   </tr>
                   <tr>
                     <td><strong>B60</strong></td>
-                    <td>77.1</td>
+                    <td className="numeric">77.1</td>
                     <td>M800</td>
                     <td className="highlight-text">64.0</td>
                     <td>~ 9300 psi</td>
@@ -248,7 +187,7 @@ export default function ParametersDefinitions() {
 
       {/* TAB 2: CỐT THÉP & THÉP HÌNH */}
       {activeTab === 'steel' && (
-        <div className="material-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Triết lý Thiết kế Thép: TCVN 5575 vs AISC 360">
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -286,6 +225,8 @@ export default function ParametersDefinitions() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['2-02']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '16px', color: 'var(--text-primary)' }}>Bảng Đối chiếu Đặc tính Cơ học Mác thép Kết cấu</h3>
             <div className="spec-table-container">
@@ -303,7 +244,7 @@ export default function ParametersDefinitions() {
                   <tr>
                     <td><strong>TCVN 1765-75</strong></td>
                     <td>CT34</td>
-                    <td>230</td>
+                    <td className="numeric">230</td>
                     <td>340 - 440</td>
                     <td>Thép carbon thấp cường độ thấp</td>
                   </tr>
@@ -312,12 +253,12 @@ export default function ParametersDefinitions() {
                     <td>CT38</td>
                     <td className="highlight-text">250</td>
                     <td>380 - 490</td>
-                    <td>Tương đương trực tiếp với mác **ASTM A36**</td>
+                    <td>Tương đương trực tiếp với mác <strong>ASTM A36</strong></td>
                   </tr>
                   <tr>
                     <td><strong>TCVN 1765-75</strong></td>
                     <td>CT42</td>
-                    <td>270</td>
+                    <td className="numeric">270</td>
                     <td>420 - 540</td>
                     <td>Thép carbon trung bình</td>
                   </tr>
@@ -326,7 +267,7 @@ export default function ParametersDefinitions() {
                     <td>CT51</td>
                     <td className="highlight-text">290</td>
                     <td>510 - 640</td>
-                    <td>Tương đương với mác **ASTM A572 Gr 42**</td>
+                    <td>Tương đương với mác <strong>ASTM A572 Gr 42</strong></td>
                   </tr>
                   <tr>
                     <td><strong>ASTM (Mỹ)</strong></td>
@@ -339,35 +280,35 @@ export default function ParametersDefinitions() {
                     <td><strong>ASTM (Mỹ)</strong></td>
                     <td>A572 Gr 42 (42 ksi)</td>
                     <td className="highlight-text">290</td>
-                    <td>415</td>
+                    <td className="numeric">415</td>
                     <td>Thép hợp kim thấp cường độ cao</td>
                   </tr>
                   <tr>
                     <td><strong>ASTM (Mỹ)</strong></td>
                     <td>A572 Gr 50 (50 ksi)</td>
                     <td className="highlight-text">345</td>
-                    <td>450</td>
+                    <td className="numeric">450</td>
                     <td>Cường độ cao, vượt trội các mác thép TCVN thường</td>
                   </tr>
                   <tr>
                     <td><strong>ASTM (Mỹ)</strong></td>
                     <td>A572 Gr 55 (55 ksi)</td>
-                    <td>380</td>
-                    <td>485</td>
+                    <td className="numeric">380</td>
+                    <td className="numeric">485</td>
                     <td>Thường dùng cho kết cấu nhịp lớn</td>
                   </tr>
                   <tr>
                     <td><strong>ASTM (Mỹ)</strong></td>
                     <td>A572 Gr 60 (60 ksi)</td>
-                    <td>415</td>
-                    <td>520</td>
+                    <td className="numeric">415</td>
+                    <td className="numeric">520</td>
                     <td>Kết cấu chịu tải trọng nặng</td>
                   </tr>
                   <tr>
                     <td><strong>ASTM (Mỹ)</strong></td>
                     <td>A572 Gr 65 (65 ksi)</td>
-                    <td>450</td>
-                    <td>550</td>
+                    <td className="numeric">450</td>
+                    <td className="numeric">550</td>
                     <td>Giới hạn cường độ cao nhất nhóm A572</td>
                   </tr>
                 </tbody>
@@ -396,38 +337,38 @@ export default function ParametersDefinitions() {
                 <tbody>
                   <tr>
                     <td><strong>CB240-T</strong> (thép tròn trơn)</td>
-                    <td>240</td>
+                    <td className="numeric">240</td>
                     <td className="highlight-text">210</td>
-                    <td>210</td>
+                    <td className="numeric">210</td>
                     <td className="highlight-text">170</td>
-                    <td>0.615</td>
+                    <td className="numeric">0.615</td>
                     <td>ASTM A615 Grade 40 (f<sub>y</sub> = 280 MPa)</td>
                   </tr>
                   <tr>
                     <td><strong>CB300-V</strong> (thép thanh vằn)</td>
-                    <td>300</td>
+                    <td className="numeric">300</td>
                     <td className="highlight-text">260</td>
-                    <td>260</td>
+                    <td className="numeric">260</td>
                     <td className="highlight-text">210</td>
-                    <td>0.583</td>
+                    <td className="numeric">0.583</td>
                     <td>ASTM A615 Grade 40/60</td>
                   </tr>
                   <tr>
                     <td><strong>CB400-V</strong> (thép thanh vằn)</td>
-                    <td>400</td>
+                    <td className="numeric">400</td>
                     <td className="highlight-text">350</td>
-                    <td>350</td>
+                    <td className="numeric">350</td>
                     <td className="highlight-text">280</td>
-                    <td>0.533</td>
+                    <td className="numeric">0.533</td>
                     <td>ASTM A615 Grade 60 (f<sub>y</sub> = 420 MPa)</td>
                   </tr>
                   <tr>
                     <td><strong>CB500-V</strong> (thép thanh vằn)</td>
-                    <td>500</td>
+                    <td className="numeric">500</td>
                     <td className="highlight-text">435</td>
-                    <td>400</td>
+                    <td className="numeric">400</td>
                     <td className="highlight-text">300</td>
-                    <td>0.493</td>
+                    <td className="numeric">0.493</td>
                     <td>ASTM A615 Grade 75/80, BS 4449 Gr 500</td>
                   </tr>
                 </tbody>
@@ -449,7 +390,7 @@ export default function ParametersDefinitions() {
 
       {/* TAB 3: BU LÔNG & HÀN KẾT CẤU */}
       {activeTab === 'bolts_welding' && (
-        <div className="material-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Bu lông Cường độ cao: Cấp bền ISO vs ASTM">
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -468,8 +409,8 @@ export default function ParametersDefinitions() {
                       <tr>
                         <th>Cấp TCVN / ISO</th>
                         <th>Cấp ASTM tương đương</th>
-                        <th>Giới hạn Bền (MPa)</th>
-                        <th>Giới hạn Chảy (MPa)</th>
+                        <th className="unit">Giới hạn Bền (MPa)</th>
+                        <th className="unit">Giới hạn Chảy (MPa)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -518,12 +459,14 @@ export default function ParametersDefinitions() {
               </div>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['2-03']} />
+
         </div>
       )}
 
       {/* TAB 4: ĐẤT NỀN & MỐNG CỌC */}
       {activeTab === 'geotechnical' && (
-        <div className="material-section">
+        <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Sức chịu tải Đất nền & Móng cọc">
               <ul style={{ paddingLeft: '16px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
@@ -539,7 +482,7 @@ export default function ParametersDefinitions() {
                   <div className="formula-card">
                     <var>Q</var><sub><var>a</var></sub> = <var>Q</var><sub><var>u</var></sub> / &gamma;<sub><var>g</var></sub>
                   </div>
-                  Với &gamma;<sub>g</sub> là hệ số tin cậy đất nền theo tiêu chuẩn mới TCVN 10304:2014 (vd: &gamma;<sub>g</sub> = 1.20 đối với trường hợp xác định từ thí nghiệm nén tĩnh cọc).
+                  Tra hệ số theo TCVN 10304:2025 cho móng cọc và TCVN 9362:2026 cho nền móng. Xác định riêng hệ số theo phương pháp thí nghiệm và điều kiện áp dụng. [UNVERIFIED — Cần đối chiếu PDF gốc]
                 </li>
               </ul>
             </CollapsibleSection>
@@ -564,6 +507,9 @@ export default function ParametersDefinitions() {
               </ul>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['2-04']} />
+          <Phase2Research sections={['3']} />
+
         </div>
       )}
     </div>

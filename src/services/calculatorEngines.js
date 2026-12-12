@@ -107,7 +107,7 @@ export function calculateWindTCVN2737({
   z = 20,
   c = 0.8,
   gf = 0.85,
-  gammaF = 1.25,
+  gammaF = 2.1,
   allowableWd = 2.0,
 }) {
   const errors = [];
@@ -131,8 +131,8 @@ export function calculateWindTCVN2737({
   if (!Number.isFinite(numAllowable) || numAllowable <= 0) {
     errors.push('Áp lực gió giới hạn cho phép [Wd] phải lớn hơn 0.');
   }
-  if (!Number.isFinite(numGammaF) || numGammaF < 1.0 || numGammaF > 2.1) {
-    errors.push('Hệ số tin cậy tải trọng gió γ_f phải nằm trong khoảng [1.00, 2.10] (1.25 = TCVN 2737:2023, 2.1 = quy đổi TCVN 2737:1995).');
+  if (!Number.isFinite(numGammaF) || numGammaF < 1.0 || numGammaF > 2.5) {
+    errors.push('Hệ số tin cậy tải trọng gió γ_f phải nằm trong khoảng [1.00, 2.50] (Mặc định γ_f = 2.1 theo Điều 10.1.6 & 10.2.2 TCVN 2737:2023 áp dụng lên W₃ₛ,₁₀ = 0.852·W₀).');
   }
 
   if (errors.length > 0) {
@@ -148,10 +148,13 @@ export function calculateWindTCVN2737({
   // k(z) = 2.01 * (z_eff / z_g)^(2 / alpha)
   const kz = 2.01 * Math.pow(zEff / terrainData.zg, 2 / terrainData.alpha);
 
-  // Áp lực gió tiêu chuẩn W_k = W_0 * k(z) * c * G_f
-  const Wk = W0 * kz * numC * numGf;
+  // Áp lực gió 3s chu kỳ 10 năm W_3s,10 = 0.852 * W_0 (Điều 10.2.2 TCVN 2737:2023)
+  const W3s10 = 0.852 * W0;
 
-  // Áp lực gió tính toán W_d = gamma_f * W_k
+  // Áp lực gió tiêu chuẩn W_k = W_3s,10 * k(z) * c * G_f
+  const Wk = W3s10 * kz * numC * numGf;
+
+  // Áp lực gió tính toán W_d = gamma_f * W_k (γ_f = 2.1 theo Điều 10.1.6 TCVN 2737:2023)
   const Wd = numGammaF * Wk;
 
   // Hệ số sử dụng η = |W_d| / [W_d]
@@ -160,11 +163,11 @@ export function calculateWindTCVN2737({
 
   const isClampedZ = numZ < terrainData.zmin;
   const steps = [
-    `Bước 1 [TCVN 2737:2023 — Bảng 9]: Tra áp lực gió cơ sở vùng ${zoneData.code}: W₀ = ${W0.toFixed(2)} kN/m² (${(W0 * 100).toFixed(0)} daN/m²).`,
+    `Bước 1 [TCVN 2737:2023 — Bảng 9 & Điều 10.2.2]: Tra áp lực gió cơ sở vùng ${zoneData.code} (chu kỳ 20 năm): W₀ = ${W0.toFixed(2)} kN/m² → Quy đổi chu kỳ 10 năm W₃ₛ,₁₀ = 0.852 × W₀ = ${W3s10.toFixed(4)} kN/m².`,
     `Bước 2 [TCVN 2737:2023 — Điều 10.2.5]: Địa hình dạng ${terrainData.code} có z_g = ${terrainData.zg} m, α = ${terrainData.alpha}, z_min = ${terrainData.zmin} m. Cao độ tính toán hiệu dụng z_eff = max(${numZ}, ${terrainData.zmin}) = ${zEff.toFixed(2)} m${isClampedZ ? ` (⚠️ Do z = ${numZ}m < z_min = ${terrainData.zmin}m, theo Điều 10.2.5 TCVN 2737:2023 lấy z_eff = z_min để không làm hụt áp lực gió tầng thấp)` : ''}.`,
     `Bước 3 [TCVN 2737:2023 — Bảng 10]: Hệ số kể đến sự thay đổi áp lực gió theo độ cao: k(z) = 2.01 × (${zEff.toFixed(2)} / ${terrainData.zg})^(2 / ${terrainData.alpha}) = ${kz.toFixed(4)}.`,
-    `Bước 4 [TCVN 2737:2023 — Công thức (35)]: Áp lực gió tiêu chuẩn: W_k = W₀ × k(z) × c × G_f = ${W0.toFixed(2)} × ${kz.toFixed(4)} × (${numC}) × ${numGf.toFixed(2)} = ${Wk.toFixed(3)} kN/m².`,
-    `Bước 5 [TCVN 2737:2023 — Điều 10.2.2]: Áp lực gió tính toán (γ_f = ${numGammaF.toFixed(2)}): W_d = ${numGammaF.toFixed(2)} × (${Wk.toFixed(3)}) = ${Wd.toFixed(3)} kN/m² (${(Wd * 100).toFixed(1)} daN/m²).`,
+    `Bước 4 [TCVN 2737:2023 — Điều 10.2.2]: Áp lực gió tiêu chuẩn: W_k = W₃ₛ,₁₀ × k(z) × c × G_f = ${W3s10.toFixed(4)} × ${kz.toFixed(4)} × (${numC}) × ${numGf.toFixed(2)} = ${Wk.toFixed(3)} kN/m².`,
+    `Bước 5 [TCVN 2737:2023 — Điều 10.1.6]: Áp lực gió tính toán (γ_f = ${numGammaF.toFixed(2)}): W_d = ${numGammaF.toFixed(2)} × (${Wk.toFixed(3)}) = ${Wd.toFixed(3)} kN/m² (${(Wd * 100).toFixed(1)} daN/m²).`,
     `Bước 6 [Đánh giá η]: η = |W_d| / [W_d] = ${Math.abs(Wd).toFixed(3)} / ${numAllowable.toFixed(2)} = ${eta.toFixed(3)} → ${utilization.icon} ${utilization.label}.`,
   ];
 
@@ -172,6 +175,7 @@ export function calculateWindTCVN2737({
     valid: true,
     errors: [],
     W0,
+    W3s10: +W3s10.toFixed(4),
     zEff,
     kz: +kz.toFixed(4),
     Wk: +Wk.toFixed(3),
@@ -184,7 +188,7 @@ export function calculateWindTCVN2737({
     allowableWd: numAllowable,
     utilization,
     steps,
-    standardRef: 'TCVN 2737:2023 — Điều 10, Bảng 9 & Bảng 10',
+    standardRef: 'TCVN 2737:2023 — Điều 10.1.6, 10.2.2, Bảng 9 & Bảng 10',
   };
 }
 
@@ -1097,11 +1101,14 @@ export function calculatePileCapacityTCVN10304({
     { id: 3, name: 'Lớp 3 — Cát hạt trung chặt', soilType: 'sand', length: 5.0, Ns: 30 },
   ],
   sandFrictionFormula = 'aij_10_3', // 'aij_10_3' (10/3 Ns kPa) | 'audit_1_3' (Ns/3 kPa)
+  standardVersion = '2014', // '2014' | '2025' (TCVN 10304:2025: q_b = 120*N_p cho cọc khoan nhồi, chia γ_k * γ_n)
+  gammaN = 1.0, // Hệ số tin cậy tầm quan trọng C1=1.00, C2=1.15, C3=1.20 (áp dụng khi standardVersion='2025')
 }) {
   const errors = [];
   const numD = Number(D);
   const numNp = Number(Np);
   const numGammaK = Number(gammaK);
+  const numGammaN = standardVersion === '2025' ? Number(gammaN) : 1.0;
   const numP = Number(designLoadP);
 
   if (!Number.isFinite(numD) || numD < 200 || numD > 2500) {
@@ -1138,9 +1145,10 @@ export function calculatePileCapacityTCVN10304({
   const u = isSquare ? 4 * dMeter : Math.PI * dMeter;
 
   // Sức kháng mũi đơn vị q_b (kPa):
-  // Cọc đóng/ép: q_b = 300 * N_p (kPa) [TCVN 10304:2014 Phụ lục G & Hồ sơ Kiểm toán Mục 2.4]
-  // Cọc khoan nhồi: q_b = 150 * N_p (kPa) [TCVN 10304:2014 Phụ lục G]
-  const qbFactor = isBored ? 150 : 300;
+  // TCVN 10304:2014 (Phụ lục G): Cọc đóng/ép 300*N_p; Cọc khoan nhồi 150*N_p
+  // TCVN 10304:2025 (Phụ lục D): Cọc đóng/ép 300*N_p; Cọc khoan nhồi 120*N_p
+  const is2025 = standardVersion === '2025';
+  const qbFactor = isBored ? (is2025 ? 120 : 150) : 300;
   const qb = qbFactor * numNp;
   const Qb = qb * Ap;
 
@@ -1175,16 +1183,16 @@ export function calculatePileCapacityTCVN10304({
 
   const Qs = u * sumFsLi;
   const Rcu = Qb + Qs;
-  const Rc = Rcu / numGammaK;
+  const Rc = Rcu / (numGammaK * numGammaN);
 
   const eta = numP / Rc;
   const utilization = evaluateUtilization(eta);
 
   const steps = [
     `Bước 1 [Đặc trưng hình học cọc]: Tiết diện ${isSquare ? 'vuông' : 'tròn'} D = ${numD} mm (${dMeter.toFixed(3)} m) → Diện tích mũi A_p = ${Ap.toFixed(4)} m², Chu vi thân cọc u = ${u.toFixed(3)} m, Tổng chiều dài ngàm đất L = ${totalLength.toFixed(1)} m.`,
-    `Bước 2 [TCVN 10304:2014 — Phụ lục G]: Sức kháng mũi đơn vị (${isBored ? 'Cọc khoan nhồi: q_b = 150×N_p' : 'Cọc đóng/ép: q_b = 300×N_p'}): q_b = ${qbFactor} × ${numNp} = ${qb.toFixed(1)} kPa → Tổng sức kháng mũi Q_b = q_b × A_p = ${qb.toFixed(1)} × ${Ap.toFixed(4)} = ${Qb.toFixed(2)} kN.`,
+    `Bước 2 [${is2025 ? 'TCVN 10304:2025 — Phụ lục D' : 'TCVN 10304:2014 — Phụ lục G'}]: Sức kháng mũi đơn vị (${isBored ? `Cọc khoan nhồi: q_b = ${qbFactor}×N_p` : 'Cọc đóng/ép: q_b = 300×N_p'}): q_b = ${qbFactor} × ${numNp} = ${qb.toFixed(1)} kPa → Tổng sức kháng mũi Q_b = q_b × A_p = ${qb.toFixed(1)} × ${Ap.toFixed(4)} = ${Qb.toFixed(2)} kN.`,
     `Bước 3 [Sức kháng ma sát thành bên Q_s]: Q_s = u × ∑(f_s,i × l_i) = ${u.toFixed(3)} × ${sumFsLi.toFixed(2)} = ${Qs.toFixed(2)} kN.`,
-    `Bước 4 [Sức chịu tải cực hạn & tính toán — Điều 7.1.11]: R_c,u = Q_b + Q_s = ${Qb.toFixed(2)} + ${Qs.toFixed(2)} = ${Rcu.toFixed(2)} kN → Sức chịu tải tính toán R_c = R_c,u / γ_k = ${Rcu.toFixed(2)} / ${numGammaK.toFixed(2)} = ${Rc.toFixed(2)} kN.`,
+    `Bước 4 [Sức chịu tải cực hạn & tính toán — ${is2025 ? 'Mục 7.1.6' : 'Điều 7.1.11'}]: R_c,u = Q_b + Q_s = ${Qb.toFixed(2)} + ${Qs.toFixed(2)} = ${Rcu.toFixed(2)} kN → Sức chịu tải tính toán R_c = R_c,u / ${is2025 ? '(γ_k × γ_n)' : 'γ_k'} = ${Rcu.toFixed(2)} / ${(numGammaK * numGammaN).toFixed(2)} = ${Rc.toFixed(2)} kN.`,
     `Bước 5 [Đánh giá η]: η = P_d / R_c = ${numP.toFixed(1)} / ${Rc.toFixed(2)} = ${eta.toFixed(3)} → ${utilization.icon} ${utilization.label}.`,
   ];
 
@@ -1207,11 +1215,15 @@ export function calculatePileCapacityTCVN10304({
     Rcu: +Rcu.toFixed(2),
     Rc: +Rc.toFixed(2),
     gammaK: numGammaK,
+    gammaN: numGammaN,
+    standardVersion: is2025 ? '2025' : '2014',
     designLoadP: numP,
     layerDetails,
     utilization,
     steps,
-    standardRef: 'TCVN 10304:2014 — Điều 7.1.11 & Phụ lục G (Phương pháp SPT)',
+    standardRef: is2025
+      ? 'TCVN 10304:2025 — Mục 7.1.6 & Phụ lục D (Phương pháp SPT)'
+      : 'TCVN 10304:2014 — Điều 7.1.11 & Phụ lục G (Phương pháp SPT)',
   };
 }
 
@@ -1618,11 +1630,11 @@ export function calculateRCBeamAdvanced({
 // Hệ số tổ hợp (ngắn hạn) & (đặc biệt) theo TCVN 2737:2023 — Chapter 3.3:
 //   ULS cơ bản: ψ_t,1 = 1.0 (chủ đạo), ψ_t,2 = 0.9 (đi kèm), ψ_t,3... = 0.7
 //   ULS đặc biệt (E): ψ_L = 0.5 (chủ đạo), ψ_t = 0.3 (các tải còn lại)
-// γ_f mặc định: G (BTCT) = 1.05/1.15, Q = 1.3, W = 1.25
+// γ_f mặc định: G (BTCT) = 1.05/1.15, Q = 1.3, W = 2.1 (TCVN 2737:2023 Điều 10.1.6 trên W_3s,10)
 export const LOAD_COMBINATION_FACTORS_TCVN2737 = {
   gammaG_btct: 1.15,
   gammaQ: 1.3,
-  gammaW: 1.25,
+  gammaW: 2.1,
   psi_t_dominant: 1.0,
   psi_t_accompanying: 0.9,
   psi_t_following: 0.7,
@@ -1657,12 +1669,18 @@ export function calculateLoadCombination({
 
   const combos = [];
 
+  const cQ_low = +(f.psi_t_following * f.gammaQ).toFixed(2);
+  const cW_acc = +(f.psi_t_accompanying * f.gammaW).toFixed(2);
+  const cQ_acc = +(f.psi_t_accompanying * f.gammaQ).toFixed(2);
+  const cQ_E = +(f.psi_L_accidental * f.gammaQ).toFixed(2);
+  const cW_E = +(f.psi_t_accidental * f.gammaW).toFixed(2);
+
   // ULS — Tĩnh tải chi phối
   combos.push({
     id: 'ULS_G',
     name: 'ULS — Tĩnh tải chi phối',
     type: 'ULS',
-    formula: `${gammaG}·G + ${f.psi_t_following * f.gammaQ}·Q`,
+    formula: `${gammaG}·G + ${cQ_low}·Q`,
     value: +(gammaG * numG + f.psi_t_following * f.gammaQ * numQ).toFixed(2),
   });
 
@@ -1671,7 +1689,7 @@ export function calculateLoadCombination({
     id: 'ULS_Q',
     name: 'ULS — Hoạt tải chi phối',
     type: 'ULS',
-    formula: `${gammaG}·G + ${f.gammaQ}·Q + ${f.psi_t_accompanying * f.gammaW}·W`,
+    formula: `${gammaG}·G + ${f.gammaQ}·Q + ${cW_acc}·W`,
     value: +(gammaG * numG + f.gammaQ * numQ + f.psi_t_accompanying * f.gammaW * numW).toFixed(2),
   });
 
@@ -1681,7 +1699,7 @@ export function calculateLoadCombination({
       id: 'ULS_W',
       name: 'ULS — Gió chi phối',
       type: 'ULS',
-      formula: `${gammaG}·G + ${f.gammaW}·W + ${f.psi_t_accompanying * f.gammaQ}·Q`,
+      formula: `${gammaG}·G + ${f.gammaW}·W + ${cQ_acc}·Q`,
       value: +(gammaG * numG + f.gammaW * numW + f.psi_t_accompanying * f.gammaQ * numQ).toFixed(2),
     });
   }
@@ -1692,7 +1710,7 @@ export function calculateLoadCombination({
       id: 'ULS_E',
       name: 'ULS — Đặc biệt (Động đất)',
       type: 'ULS_ACCIDENTAL',
-      formula: `${gammaG}·G + E + ${f.psi_L_accidental * f.gammaQ}·Q + ${f.psi_t_accidental * f.gammaW}·W`,
+      formula: `${gammaG}·G + E + ${cQ_E}·Q + ${cW_E}·W`,
       value: +(gammaG * numG + numE + f.psi_L_accidental * f.gammaQ * numQ + f.psi_t_accidental * f.gammaW * numW).toFixed(2),
     });
   }

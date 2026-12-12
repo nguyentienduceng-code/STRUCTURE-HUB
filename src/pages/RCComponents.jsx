@@ -1,4 +1,7 @@
+import ChapterSections from '../components/ChapterSections';
+import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { 
@@ -8,6 +11,15 @@ import {
   Activity, 
    
   Calculator } from 'lucide-react';
+
+const chapterSections = [
+  ["theory", "4.1. Cơ sở & phi tuyến"],
+  ["beam", "4.2. Dầm BTCT"],
+  ["column", "4.3. Cột & uốn dọc"],
+  ["slab", "4.4. Sàn & chọc thủng"],
+  ["wall", "4.5. Vách chịu cắt"],
+  ["seismic", "4.6. Thiết kế kháng chấn"],
+];
 
 export default function RCComponents() {
   const [activeTab, setActiveTab] = useState('theory');
@@ -54,67 +66,6 @@ export default function RCComponents() {
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-        .rc-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-        .formula-units {
-          font-size: 0.85rem;
-          color: var(--accent-secondary);
-          margin-top: 4px;
-          text-align: center;
-        }
-        .params-list {
-          list-style: none;
-          padding-left: 0;
-          margin: 12px 0 0 0;
-        }
-        .params-list li {
-          display: flex;
-          align-items: flex-start;
-          gap: 8px;
-          margin-bottom: 8px;
-          font-size: 0.92rem;
-        }
-        .bullet-blue {
-          color: var(--accent-primary);
-          font-weight: bold;
-          margin-top: -2px;
-        }
-        .grid-half {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        @media (max-width: 900px) {
-          .grid-half {
-            grid-template-columns: 1fr;
-          }
-        }
-        .spec-badge {
-          background: rgba(59, 130, 246, 0.1);
-          color: var(--accent-primary);
-          padding: 2px 8px;
-          border-radius: 4px;
-          font-size: 0.95rem;
-          font-weight: 600;
-          border: 1px solid rgba(59, 130, 246, 0.2);
-        }
-        .highlight-text {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-      `}</style>
-
       <PageHeader 
         title="BTCT Cấu kiện (TCVN 5574:2018)"
         breadcrumbText="BTCT Cấu kiện (TCVN 5574:2018)"
@@ -124,30 +75,11 @@ export default function RCComponents() {
       />
 
       {/* Tabs Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'theory' ? 'active' : ''}`} onClick={() => setActiveTab('theory')}>
-          4.1. Triết lý & Phi tuyến
-        </button>
-        <button className={`tab-btn ${activeTab === 'beam' ? 'active' : ''}`} onClick={() => setActiveTab('beam')}>
-          4.2. Dầm (Uốn - Cắt - Xoắn)
-        </button>
-        <button className={`tab-btn ${activeTab === 'column' ? 'active' : ''}`} onClick={() => setActiveTab('column')}>
-          4.3. Cột & Uốn dọc P-Δ
-        </button>
-        <button className={`tab-btn ${activeTab === 'slab' ? 'active' : ''}`} onClick={() => setActiveTab('slab')}>
-          4.4. Sàn phẳng (Chọc thủng)
-        </button>
-        <button className={`tab-btn ${activeTab === 'wall' ? 'active' : ''}`} onClick={() => setActiveTab('wall')}>
-          4.5. Vách cứng chịu cắt
-        </button>
-        <button className={`tab-btn ${activeTab === 'seismic' ? 'active' : ''}`} onClick={() => setActiveTab('seismic')}>
-          4.6. Thiết kế Kháng chấn (9386)
-        </button>
-      </div>
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
       {/* Tab 1: Triết lý & Phi tuyến */}
       {activeTab === 'theory' && (
-        <div className="rc-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.1.1. Triết lý cốt lõi & Giả thiết nền tảng">
               <p style={{ lineHeight: 1.6 }}>
@@ -200,19 +132,19 @@ export default function RCComponents() {
                   <tr>
                     <td><strong>γ_b1</strong></td>
                     <td>Ảnh hưởng của tác dụng dài hạn của tải trọng</td>
-                    <td>0.90</td>
+                    <td className="numeric">0.90</td>
                     <td>Áp dụng cho hầu hết các tổ hợp tải trọng có kể đến tải trọng dài hạn.</td>
                   </tr>
                   <tr>
                     <td><strong>γ_b2</strong></td>
                     <td>Ảnh hưởng của việc bê tông hóa hủy hoại giòn (tải trọng lặp)</td>
-                    <td>0.90</td>
+                    <td className="numeric">0.90</td>
                     <td>Áp dụng cho kết cấu chịu tải trọng lặp hoặc động lực học nhẹ.</td>
                   </tr>
                   <tr>
                     <td><strong>γ_b3</strong></td>
                     <td>Ảnh hưởng của phương đổ bê tông (hiệu ứng phân tầng nước)</td>
-                    <td>0.85</td>
+                    <td className="numeric">0.85</td>
                     <td>Bắt buộc đối với các cấu kiện đổ bê tông theo phương thẳng đứng từng lớp cao hơn 1.5m (Cột, vách).</td>
                   </tr>
                   <tr>
@@ -225,12 +157,15 @@ export default function RCComponents() {
               </table>
             </div>
           </CollapsibleSection>
+          <IllustrationSet codes={['4-01']} />
+          <Phase2Research sections={['4']} />
+
         </div>
       )}
 
       {/* Tab 2: Cấu kiện Dầm */}
       {activeTab === 'beam' && (
-        <div className="rc-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.2.1. Khả năng chịu Uốn (TTGH1)">
               <p style={{ lineHeight: 1.6 }}>
@@ -270,6 +205,7 @@ export default function RCComponents() {
                   </span>
                 </div>
               </div>
+              <IllustrationSet codes={['4-02']} />
             </CollapsibleSection>
 
             <CollapsibleSection title="4.2.2. Kiểm tra Vết nứt & Biến dạng (TTGH2)">
@@ -351,13 +287,18 @@ export default function RCComponents() {
                 </ul>
               </div>
             </div>
+            <IllustrationSet codes={['4-03']} />
           </CollapsibleSection>
+          <CollapsibleSection title="Sơ đồ neo cốt thép và nối chồng">
+            <IllustrationSet codes={['4-09']} />
+          </CollapsibleSection>
+
         </div>
       )}
 
       {/* Tab 3: Cấu kiện Cột */}
       {activeTab === 'column' && (
-        <div className="rc-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.3.1. Nén lệch tâm & Tích phân Không gian">
               <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>1. Độ lệch tâm ngẫu nhiên (e_0):</h4>
@@ -414,12 +355,15 @@ export default function RCComponents() {
               </ul>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['4-04']} />
+
         </div>
       )}
 
       {/* Tab 4: Sàn phẳng */}
       {activeTab === 'slab' && (
-        <div className="rc-section">
+        <div className="chapter-content">
+          <IllustrationSet codes={['4-05']} />
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.4.1. Kháng Chọc Thủng (Punching Shear)">
               <p style={{ lineHeight: 1.6 }}>
@@ -441,18 +385,19 @@ export default function RCComponents() {
               </ul>
 
               <div className="alert-box" style={{ marginTop: '16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
-                <div className="alert-box-title" style={{ color: '#ef4444' }}>
+                <div className="alert-box-title" style={{ color: 'var(--text-danger)' }}>
                   <ShieldAlert size={18} />
                   <span>SIẾT CHẶT GIỚI HẠN CỐT ĐAI CHỐNG CHỌC THỦNG</span>
                 </div>
                 <div className="alert-box-content" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                   Nghiên cứu chỉ ra nếu cốt thép đai quá dày, bê tông vùng nén chéo quanh cột sẽ bị nghiền nát trước khi thép đai đạt giới hạn chảy. Do đó TCVN 5574:2018 quy định giới hạn nghiêm ngặt:
-                  <div style={{ color: '#ef4444', fontWeight: 'bold', margin: '8px 0', textAlign: 'center', fontSize: '1.15rem', fontFamily: '\'Cambria Math\', \'Times New Roman\', Times, serif' }}>
+                  <div style={{ color: 'var(--text-danger)', fontWeight: 'bold', margin: '8px 0', textAlign: 'center', fontSize: '1.15rem', fontFamily: '\'Cambria Math\', \'Times New Roman\', Times, serif' }}>
                     <var>F<sub>sw</sub></var> &le; 1.0 &bull; <var>F<sub>b</sub></var> &nbsp; | &nbsp; <var>F</var> &le; 2.0 &bull; <var>F<sub>b</sub></var>
                   </div>
                   (Giảm đáng kể so với mức F_sw ≤ 1.5 * F_b ở tiêu chuẩn 2012 cũ để chống phá hoại giòn nén vỡ chéo).
                 </div>
               </div>
+              <IllustrationSet codes={['4-06']} />
             </CollapsibleSection>
 
             <CollapsibleSection title="4.4.2. Cấu tạo vùng biên mép sàn phẳng">
@@ -493,7 +438,7 @@ export default function RCComponents() {
                   Xu hướng thiết kế sàn nhịp lớn, siêu nhẹ và bê tông cường độ cao dễ dàng thỏa mãn Trạng thái giới hạn chịu lực (ULS), nhưng lại dẫn đến <strong>Tần số tự nhiên (<var>f</var><sub><var>n</var></sub>) thấp</strong> và <strong>Độ cản (&zeta;) kém</strong>. Hệ quả là sàn cực kỳ nhạy cảm với tải trọng động học từ bước chân người.
                 </p>
                 <div className="alert-yellow" style={{ marginTop: '12px', borderLeftColor: '#ef4444' }}>
-                  <div className="alert-yellow-title" style={{ color: '#ef4444' }}>
+                  <div className="alert-yellow-title" style={{ color: 'var(--text-danger)' }}>
                     <Activity size={18} />
                     <span>Sinh lý học: Dải tần số nguy hiểm</span>
                   </div>
@@ -561,12 +506,13 @@ export default function RCComponents() {
               </CollapsibleSection>
             </div>
           </div>
+
         </div>
       )}
 
       {/* Tab 5: Vách cứng */}
       {activeTab === 'wall' && (
-        <div className="rc-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.5.1. Phương pháp Vùng biên chịu Mô-men (Boundary Elements)">
               <p style={{ lineHeight: 1.6 }}>
@@ -602,12 +548,14 @@ export default function RCComponents() {
               </p>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['4-07']} />
+
         </div>
       )}
 
       {/* Tab 6: Thiết kế Kháng chấn (TCVN 9386:2025) */}
       {activeTab === 'seismic' && (
-        <div className="rc-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.6.1. Gia tốc nền thiết kế (a_g) & Ngưỡng Kháng chấn">
               <p style={{ lineHeight: 1.6, marginBottom: '16px' }}>
@@ -782,7 +730,7 @@ export default function RCComponents() {
                   <tr>
                     <td rowSpan={6} style={{ fontWeight: 'bold', color: 'var(--accent-primary)', verticalAlign: 'middle' }}>DẦM</td>
                     <td>Thép dọc tối thiểu (ρ_min)</td>
-                    <td>0.1%</td>
+                    <td className="numeric">0.1%</td>
                     <td>≥ max(0.5 f_yk / f_ctm, 0.0015) (DCM khoảng <strong>0.13%</strong>, DCH: <strong>0.15%</strong>)</td>
                   </tr>
                   <tr>
@@ -811,7 +759,7 @@ export default function RCComponents() {
                   <tr>
                     <td>Thiết kế chịu cắt (V_Ed)</td>
                     <td>Tính toán theo lực cắt từ biểu đồ nội lực đàn hồi</td>
-                    <td>Bắt buộc **Thiết kế theo khả năng (Capacity Design)**: V_Ed = (M_Rd,i + M_Rd,j)/L_cl ± V_Ed,G</td>
+                    <td>Bắt buộc <strong>Thiết kế theo khả năng (Capacity Design)</strong>: V_Ed = (M_Rd,i + M_Rd,j)/L_cl ± V_Ed,G</td>
                   </tr>
                   <tr>
                     <td>Vị trí nối & Chiều dài neo</td>
@@ -847,7 +795,7 @@ export default function RCComponents() {
                   <tr>
                     <td>Thiết kế chịu cắt (V_Ed)</td>
                     <td>Theo lực cắt đàn hồi kết hợp nén</td>
-                    <td>**Thiết kế theo khả năng (Capacity Design)** dựa trên mô-men kháng dẻo lớn nhất tại các đầu liên kết cột.</td>
+                    <td><strong>Thiết kế theo khả năng (Capacity Design)</strong> dựa trên mô-men kháng dẻo lớn nhất tại các đầu liên kết cột.</td>
                   </tr>
                   <tr>
                     <td>Nối chồng & Chiều dài neo</td>
@@ -860,7 +808,7 @@ export default function RCComponents() {
                     <td rowSpan={2} style={{ fontWeight: 'bold', color: 'var(--accent-primary)', verticalAlign: 'middle' }}>NÚT KHUNG</td>
                     <td>Đai cột chạy xuyên nút</td>
                     <td>Đặt cốt đai thưa hoặc không yêu cầu khắt khe</td>
-                    <td>**Bắt buộc chạy cốt đai cột liên tục xuyên qua nút khung** với mật độ đai dày để tránh phá hoại cắt nút giòn đột ngột. Bố trí đai bổ sung d_bw = 8-10mm, s_w = 70-100mm.</td>
+                    <td><strong>Bắt buộc chạy cốt đai cột liên tục xuyên qua nút khung</strong> với mật độ đai dày để tránh phá hoại cắt nút giòn đột ngột. Bố trí đai bổ sung d_bw = 8-10mm, s_w = 70-100mm.</td>
                   </tr>
                   <tr>
                     <td>Chiều dài neo dầm vào nút</td>
@@ -873,22 +821,22 @@ export default function RCComponents() {
                     <td rowSpan={4} style={{ fontWeight: 'bold', color: 'var(--accent-primary)', verticalAlign: 'middle' }}>VÁCH CỨNG</td>
                     <td>Thép thân vách tối thiểu</td>
                     <td>Thép đứng: 0.1% | Thép ngang: 0.05%</td>
-                    <td>Thép đứng (ρ_v,min) & Thép ngang (ρ_h,min) đều **≥ 0.2%** (Giáo trình khuyến nghị: Đứng ≥ 0.6%, Ngang ≤ 0.4% cho động đất trung bình/mạnh).</td>
+                    <td>Thép đứng (ρ_v,min) & Thép ngang (ρ_h,min) đều <strong>≥ 0.2%</strong> (Giáo trình khuyến nghị: Đứng ≥ 0.6%, Ngang ≤ 0.4% cho động đất trung bình/mạnh).</td>
                   </tr>
                   <tr>
                     <td>Bố trí cốt thép</td>
                     <td>Đặt 1 hoặc 2 lớp tùy chiều dày vách</td>
-                    <td>**Bắt buộc đan 2 lớp lưới thép** (Đứng và Ngang). Hai lưới phải được liên kết bằng các móc néo chữ C/S đường kính ≥ 6mm với mật độ **≥ 6 móc/m²** (khoảng cách ≤ 400mm).</td>
+                    <td><strong>Bắt buộc đan 2 lớp lưới thép</strong> (Đứng và Ngang). Hai lưới phải được liên kết bằng các móc néo chữ C/S đường kính ≥ 6mm với mật độ **≥ 6 móc/m²** (khoảng cách ≤ 400mm).</td>
                   </tr>
                   <tr>
                     <td>Vùng biên vách (Boundary)</td>
                     <td>Cấu tạo chữ U hoặc đai khép kín bo đầu mép</td>
-                    <td>Bắt buộc thiết kế cột chìm (vùng biên gia cường) khi **ν_d &gt; 0.15** (DCH) hoặc ứng suất nén lớn. Kích thước biên ≥ max(0.15l_w, 1.5t_w). Thép dọc biên ≥ 1.0%, đai biên s ≤ min(100mm, 6d_bL) với thép ngang ≥ 0.3%.</td>
+                    <td>Bắt buộc thiết kế cột chìm (vùng biên gia cường) khi <strong>ν_d &gt; 0.15</strong> (DCH) hoặc ứng suất nén lớn. Kích thước biên ≥ max(0.15l_w, 1.5t_w). Thép dọc biên ≥ 1.0%, đai biên s ≤ min(100mm, 6d_bL) với thép ngang ≥ 0.3%.</td>
                   </tr>
                   <tr>
                     <td>Cốt thép lanh tô cửa</td>
                     <td>Thép gia cường nằm ngang cơ bản</td>
-                    <td>Đối với vách có lỗ mở lớn, phần lanh tô cửa bắt buộc bố trí **cốt thép chéo dạng pseudo-frame** đặt trong đai dày s ≤ 100mm, chiều dài neo tăng thêm 50% (1.5 L_neo).</td>
+                    <td>Đối với vách có lỗ mở lớn, phần lanh tô cửa bắt buộc bố trí <strong>cốt thép chéo dạng pseudo-frame</strong> đặt trong đai dày s ≤ 100mm, chiều dài neo tăng thêm 50% (1.5 L_neo).</td>
                   </tr>
 
                   {/* Sàn */}
@@ -896,12 +844,12 @@ export default function RCComponents() {
                     <td rowSpan={2} style={{ fontWeight: 'bold', color: 'var(--accent-primary)', verticalAlign: 'middle' }}>SÀN PHẲNG</td>
                     <td>Vai trò chịu lực ngang</td>
                     <td>Hầu như không xét vai trò truyền lực ngang</td>
-                    <td>Làm việc như **Tấm cứng (Diaphragm)** truyền lực quán tính ngang về cột/vách. Yêu cầu liên kết neo cốt thép cực kỳ chặt chẽ với dầm/cột biên.</td>
+                    <td>Làm việc như <strong>Tấm cứng (Diaphragm)</strong> truyền lực quán tính ngang về cột/vách. Yêu cầu liên kết neo cốt thép cực kỳ chặt chẽ với dầm/cột biên.</td>
                   </tr>
                   <tr>
                     <td>Thép dọc tối thiểu sàn</td>
-                    <td>0.1%</td>
-                    <td>**0.2% mỗi phương** để đảm bảo độ cứng màng sàn diaphragm truyền tải địa chấn.</td>
+                    <td className="numeric">0.1%</td>
+                    <td><strong>0.2% mỗi phương</strong> để đảm bảo độ cứng màng sàn diaphragm truyền tải địa chấn.</td>
                   </tr>
 
                   {/* Móng */}
@@ -909,7 +857,7 @@ export default function RCComponents() {
                     <td rowSpan={2} style={{ fontWeight: 'bold', color: 'var(--accent-primary)', verticalAlign: 'middle' }}>MÓNG</td>
                     <td>Dầm móng (đà kiềng)</td>
                     <td>Chịu tường xây, lún lệch cơ bản</td>
-                    <td>**Giằng liên kết móng** chịu kéo/nén dọc trục lớn do chênh lệch chuyển vị động đất. Hàm lượng thép dọc tối thiểu **0.4%** độc lập cho cả mặt trên và dưới.</td>
+                    <td><strong>Giằng liên kết móng</strong> chịu kéo/nén dọc trục lớn do chênh lệch chuyển vị động đất. Hàm lượng thép dọc tối thiểu **0.4%** độc lập cho cả mặt trên và dưới.</td>
                   </tr>
                   <tr>
                     <td>Đài cọc & Liên kết cọc</td>
@@ -925,34 +873,37 @@ export default function RCComponents() {
           <div className="card" style={{ marginTop: '24px' }}>
             <h2 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <ShieldAlert size={22} color="var(--accent-primary)" />
-              <span>Các quy tắc vàng trong bố trí mặt bằng vách cứng (Giáo trình Nhà cao tầng)</span>
+              <span>Bố trí vách cứng trên mặt bằng (Giáo trình Nhà cao tầng)</span>
             </h2>
             <div style={{ color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: '0.95rem' }}>
               <p>
-                Để công trình nhà cao tầng ứng xử tốt dưới tải trọng ngang cực lớn của động đất và gió bão, giáo trình nhấn mạnh 3 quy tắc vàng khi thiết kế vách cứng:
+                Khi so hai phương án bố trí vách, hãy xét khả năng chịu tải theo hai phương và khả năng chống xoắn.
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginTop: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 13rem), 1fr))', gap: '16px', marginTop: '12px' }}>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-                  <strong style={{ color: 'var(--accent-primary)' }}>1. Quy tắc 3 vách cứng độc lập</strong>
+                  <strong style={{ color: 'var(--accent-primary)' }}>1. Phương và vị trí của vách</strong>
                   <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
-                    Mặt bằng phải bố trí ít nhất 3 vách cứng độc lập và các đường trục của các vách này **không được gặp nhau tại một điểm** để tránh hiện tượng mất ổn định xoắn tổng thể.
+                    Trên mặt bằng, tô các vách cùng phương. Xem hệ vách nào chịu lực ngang và cặp vách nào tạo được cánh tay đòn chống xoắn.
                   </p>
                 </div>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-                  <strong style={{ color: 'var(--accent-primary)' }}>2. Đồng tâm Cứng và khối lượng</strong>
+                  <strong style={{ color: 'var(--accent-primary)' }}>2. Tâm cứng và tâm khối lượng</strong>
                   <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
-                    Phải bố trí vách/lõi sao cho **tâm cứng (Center of Rigidity) trùng hoặc gần nhất với tâm khối lượng (Center of Mass)** để giảm thiểu mô-men xoắn ngẫu nhiên khi chịu gia tốc ngang.
+                    Khoảng cách giữa tâm cứng và tâm khối lượng giúp giải thích xu hướng xoắn của sàn. Phân biệt độ lệch tâm thực tế với độ lệch tâm ngẫu nhiên trong bài toán động đất.
                   </p>
                 </div>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-                  <strong style={{ color: 'var(--accent-primary)' }}>3. Nhiều vách nhỏ tốt hơn ít vách lớn</strong>
+                  <strong style={{ color: 'var(--accent-primary)' }}>3. So sánh phương án bố trí</strong>
                   <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
-                    Ưu tiên bố trí nhiều vách cứng kích thước vừa phải phân bố đều trên mặt bằng hơn là tập trung vào một vài vách siêu lớn, giúp kết cấu truyền lực đa hướng dẻo dai hơn.
+                    Giữ cùng tải trọng khi so hai phương án. Đọc chuyển vị ở hai mép sàn và nội lực từng vách để thấy ảnh hưởng của vị trí và độ cứng.
                   </p>
                 </div>
               </div>
             </div>
           </div>
+          <IllustrationSet codes={['rev93-4-6-vach']} />
+          <IllustrationSet codes={['4-08']} />
+
         </div>
       )}
     </div>

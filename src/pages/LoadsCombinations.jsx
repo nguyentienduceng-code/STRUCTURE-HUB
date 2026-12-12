@@ -1,4 +1,7 @@
+import ChapterSections from '../components/ChapterSections';
+import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { 
@@ -14,158 +17,21 @@ import {
   CheckCircle,
   TrendingUp } from 'lucide-react';
 
+const chapterSections = [
+  ["tcvn_philosophy", "3.1. Cơ sở & tĩnh tải"],
+  ["wind_aerodynamics", "3.2. Tải trọng gió"],
+  ["tcvn_combinations", "3.3. Tổ hợp TCVN"],
+  ["asce_combinations", "3.4. Tổ hợp ASCE"],
+  ["fea_modeling", "3.5. Mô hình phân tích"],
+  ["live_load_reduction", "3.6. Hoạt tải & giảm tải"],
+  ["earthquake_tcvn", "3.7. Động đất"],
+];
+
 export default function LoadsCombinations() {
   const [activeTab, setActiveTab] = useState('tcvn_philosophy');
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-        .loads-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-
-        .formula-line {
-          font-size: clamp(1rem, 2vw, 1.3rem);
-          color: var(--text-formula);
-          font-weight: 600;
-          margin-bottom: 8px;
-          text-align: center;
-          font-family: 'Cambria Math', 'Times New Roman', Times, serif;
-          letter-spacing: 0.5px;
-          padding: 6px 0;
-          flex-wrap: wrap;
-        }
-        .formula-desc {
-          font-size: 0.88rem;
-          color: var(--text-secondary);
-          margin-top: 8px;
-          text-align: center;
-        }
-        var {
-          font-family: 'Cambria Math', 'Times New Roman', Times, serif;
-          font-style: italic;
-          font-weight: 600;
-          color: inherit;
-        }
-        sub, sup {
-          font-size: 70%;
-          line-height: 0;
-          position: relative;
-          vertical-align: baseline;
-        }
-        sub {
-          bottom: -0.3em;
-        }
-        sup {
-          top: -0.55em;
-        }
-        sub sub, sup sup, sub sup, sup sub {
-          font-size: 80%;
-          vertical-align: bottom;
-        }
-        .app-box {
-          background: rgba(16, 185, 129, 0.05);
-          border: 1px solid rgba(16, 185, 129, 0.2);
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 16px;
-        }
-        .app-box-title {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #10b981;
-          font-weight: 700;
-          margin-bottom: 8px;
-          font-size: 0.95rem;
-        }
-        .grid-half {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        @media (max-width: 900px) {
-          .grid-half {
-            grid-template-columns: 1fr;
-          }
-        }
-        .highlight-text {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-        .spec-badge {
-          background: rgba(102, 126, 234, 0.1);
-          color: var(--accent-primary);
-          padding: 2px 8px;
-          border-radius: 4px;
-          font-size: 0.95rem;
-          font-weight: 600;
-          border: 1px solid rgba(102, 126, 234, 0.2);
-        }
-        .bullet-blue {
-          color: var(--accent-primary);
-          font-weight: bold;
-          margin-right: 6px;
-        }
-        .param-table-container {
-          overflow-x: auto;
-          margin: 16px 0;
-          border: 1px solid var(--border-glass);
-          border-radius: 8px;
-        }
-        .param-table {
-          width: 100%;
-          border-collapse: collapse;
-          text-align: left;
-          font-size: 0.9rem;
-        }
-        .param-table th {
-          background: var(--overlay-very-light);
-          color: var(--text-primary);
-          padding: 12px 16px;
-          font-weight: 600;
-          border-bottom: 1px solid var(--border-glass);
-        }
-        .param-table td {
-          padding: 12px 16px;
-          color: var(--text-secondary);
-          border-bottom: 1px solid var(--border-glass);
-        }
-        .param-table tr:last-child td {
-          border-bottom: none;
-        }
-        .param-table tr:hover td {
-          color: var(--text-primary);
-          background: var(--overlay-very-light);
-        }
-        .alert-yellow {
-          overflow-x: auto;
-          background: rgba(245, 158, 11, 0.05);
-          border: 1px solid rgba(245, 158, 11, 0.2);
-          border-radius: 8px;
-          padding: 16px;
-          margin-top: 16px;
-        }
-        .alert-yellow-title {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #f59e0b;
-          font-weight: 700;
-          margin-bottom: 8px;
-          font-size: 0.95rem;
-        }
-      `}</style>
-
       <PageHeader 
         title="3. Tải trọng & Tổ hợp tải trọng (TCVN 2737:2023)"
         breadcrumbText="3. Tải trọng & Tổ hợp tải trọng (TCVN 2737:2023)"
@@ -175,33 +41,11 @@ export default function LoadsCombinations() {
       />
 
       {/* Tabs Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'tcvn_philosophy' ? 'active' : ''}`} onClick={() => setActiveTab('tcvn_philosophy')}>
-          3.1. Triết lý & Tĩnh tải TCVN
-        </button>
-        <button className={`tab-btn ${activeTab === 'wind_aerodynamics' ? 'active' : ''}`} onClick={() => setActiveTab('wind_aerodynamics')}>
-          3.2. Khí động học Tải gió
-        </button>
-        <button className={`tab-btn ${activeTab === 'tcvn_combinations' ? 'active' : ''}`} onClick={() => setActiveTab('tcvn_combinations')}>
-          3.3. Tổ hợp TCVN 2737:2023
-        </button>
-        <button className={`tab-btn ${activeTab === 'asce_combinations' ? 'active' : ''}`} onClick={() => setActiveTab('asce_combinations')}>
-          3.4. Tổ hợp ASCE 7-10 (Mỹ)
-        </button>
-        <button className={`tab-btn ${activeTab === 'fea_modeling' ? 'active' : ''}`} onClick={() => setActiveTab('fea_modeling')}>
-          3.5. Mô hình hóa & Giải tích FEA
-        </button>
-        <button className={`tab-btn ${activeTab === 'live_load_reduction' ? 'active' : ''}`} onClick={() => setActiveTab('live_load_reduction')}>
-          3.6. Hoạt tải & Giảm tải XS
-        </button>
-        <button className={`tab-btn ${activeTab === 'earthquake_tcvn' ? 'active' : ''}`} onClick={() => setActiveTab('earthquake_tcvn')}>
-          3.7. Động đất TCVN 9386:2025
-        </button>
-      </div>
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
       {/* Tab 1: Triết lý & Tĩnh tải TCVN */}
       {activeTab === 'tcvn_philosophy' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.1.1. Phân loại hai Trạng thái giới hạn (Limit States)">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -272,6 +116,8 @@ export default function LoadsCombinations() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['3-01']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <HelpCircle size={20} color="var(--accent-primary)" />
@@ -301,14 +147,11 @@ export default function LoadsCombinations() {
 
       {/* Tab 2: Khí động học Tải gió */}
       {activeTab === 'wind_aerodynamics' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.2.1. Dịch chuyển định chuẩn vận tốc gió">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
-                Bước chuyển mình lịch sử của <span className="highlight-text">TCVN 2737:2023</span> là việc thay thế mô hình vận tốc gió trung bình dài hạn (10 phút hoặc 2 phút) của bản cũ bằng mô hình <span className="highlight-text">gió giật 3 giây (3-second gust)</span> ở cao độ 10m trên bề mặt địa hình chuẩn, với chu kỳ lặp <strong>50 năm</strong> (xác suất vượt 2% hàng năm, thay cho chu kỳ lặp 20 năm của TCVN 2737:1995 cũ).
-              </p>
-              <p style={{ fontSize: '0.95rem', lineHeight: 1.6, marginTop: '12px' }}>
-                Sự thay đổi này đồng bộ hóa hoàn toàn cơ sở dữ liệu khí động học với tiêu chuẩn Mỹ <span className="highlight-text">ASCE 7-10 / 7-16</span> và Eurocode.
+                TCVN 2737:2023 dùng áp lực gió giật 3 giây ở cao độ 10 m trên địa hình chuẩn. Điều 10.2.2 quy đổi áp lực cơ sở chu kỳ 20 năm về chu kỳ 10 năm theo W<sub>3s,10</sub> = 0,852 W<sub>0</sub>.
               </p>
               <div className="app-box">
                 <div className="app-box-title">
@@ -346,26 +189,14 @@ export default function LoadsCombinations() {
               </div>
             </CollapsibleSection>
 
-            <CollapsibleSection title="3.2.2. Hệ số độ tin cậy tải trọng gió ULS γ_f = 1.25 (TCVN 2737:2023) vs SLS 1.0">
-              <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
-                Minh định phương pháp luận xác định hệ số độ tin cậy tải trọng gió theo chuẩn TCVN 2737:2023 và đối chiếu quốc tế:
-              </p>
-              <ul style={{ paddingLeft: '16px', margin: '12px 0', fontSize: '0.92rem', lineHeight: 1.6 }}>
-                <li style={{ marginBottom: '12px' }}>
-                  <strong>TCVN 2737:2023 ULS (Chính thức):</strong> Bản đồ phân vùng áp lực gió cơ sở W₀ (Bảng 9 & Phụ lục F) đã được lập theo chu kỳ lặp <strong>50 năm</strong> (vận tốc gió 3 giây, xác suất vượt 2% hàng năm). Theo Điều 10.2.1, hệ số độ tin cậy tải trọng gió thiết kế ở trạng thái giới hạn thứ nhất (ULS) là <span className="highlight-text">&gamma;<sub><var>f</var></sub> = 1.25</span> (kết hợp cơ bản).
-                </li>
-                <li style={{ marginBottom: '12px' }}>
-                  <strong>Cảnh báo về Hệ số cũ 2.1:</strong> Trước đây khi dùng TCVN 2737:1995 (vốn đo gió ở chu kỳ 20 năm), một số tài liệu tạm thời nhân hệ số quy đổi 2.1 để nâng lên chu kỳ 500 năm. Khi đã áp dụng TCVN 2737:2023, <strong>tuyệt đối không nhân thêm hệ số 2.1</strong> vào W₀ (50 năm) để tránh làm tải trọng gió bị nhân đôi giả tạo và phi lý.
-                </li>
-                <li style={{ marginBottom: '12px' }}>
-                  <strong>TCVN 2737:2023 SLS:</strong> Khi kiểm tra võng dầm, chuyển vị ngang đỉnh cột hoặc giới hạn gia tốc rung, hệ số độ tin cậy đưa về giá trị tiêu chuẩn <span className="highlight-text">&gamma;<sub><var>f</var></sub> = 1.0</span> (W_k) theo Bảng 7 và Điều 10.2.
-                </li>
-                <li style={{ marginBottom: '12px' }}>
-                  <strong>ASCE 7-10 LRFD:</strong> Bản đồ bão Hoa Kỳ cung cấp trực tiếp vận tốc gió cực hạn cấp thiết kế (chu kỳ lặp 700 năm cho Risk Category II), do đó hệ số tải trọng gió trong tổ hợp LRFD là <span className="highlight-text">1.0</span>.
-                </li>
-              </ul>
+            <CollapsibleSection title="3.2.2. Gió chính ULS γf = 2,1 theo TCVN 2737:2023">
+              <p>Điều 10.1.6 quy định γ<sub>f</sub> = 2,1 cho gió chính khi áp lực tiêu chuẩn tính từ W<sub>3s,10</sub> theo Điều 10.2.2. Hệ số 1,0 trong Điều 10.1.6 áp dụng khi tính kích động xoáy cộng hưởng.</p>
+              <p>Ở ví dụ PEB 30 m, dùng 1,25 cho gió chính làm giảm khoảng 45,9% lực bốc mái ròng của tổ hợp minh họa. Mức giảm phụ thuộc vào tỷ lệ giữa tĩnh tải giữ ổn định và gió hút.</p>
+              <p>Kiểm tra trạng thái giới hạn sử dụng theo tổ hợp và điều kiện chuyển vị hoặc gia tốc tương ứng ở Phụ lục G.</p>
             </CollapsibleSection>
           </div>
+
+          <IllustrationSet codes={['3-02']} />
 
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -389,7 +220,7 @@ export default function LoadsCombinations() {
 
       {/* Tab 3: Tổ hợp TCVN 2737:2023 */}
       {activeTab === 'tcvn_combinations' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <CollapsibleSection defaultOpen={false} title="3.3.1. Phương trình tổ hợp cơ bản (ULS - Trạng thái giới hạn 1)">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -446,6 +277,10 @@ export default function LoadsCombinations() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['3-03']} />
+          <IllustrationSet codes={['rev93-3-3-to-hop']} />
+          <Phase2Research sections={['2']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <TrendingUp size={20} color="var(--accent-primary)" />
@@ -459,7 +294,7 @@ export default function LoadsCombinations() {
                 <h4 style={{ color: 'var(--accent-primary)', marginBottom: '8px' }}>Kịch bản 1: Gió (<var>W</var>) làm chủ đạo</h4>
                 <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '0.9rem', lineHeight: 1.6 }}>
                   <li>Tĩnh tải: <span className="highlight-text">1.05 &times; <var>G</var><sub><var>k</var></sub></span></li>
-                  <li>Tải trọng Gió (TCVN 2737:2023): <span className="highlight-text">(1.25 &times; 1.0) &times; <var>W</var><sub><var>k</var></sub> = 1.25 <var>W</var><sub><var>k</var></sub></span></li>
+                  <li>Tải trọng Gió (TCVN 2737:2023): <span className="highlight-text">(2,1 &times; 1,0) &times; <var>W</var><sub><var>k</var></sub>  = 2,1 <var>W</var><sub><var>k</var></sub></span></li>
                   <li>Hoạt tải mái: <span className="highlight-text">(1.3 &times; 0.9) &times; <var>Q</var><sub><var>m&aacute;i</var>,<var>k</var></sub> = 1.17 <var>Q</var><sub><var>m&aacute;i</var>,<var>k</var></sub></span></li>
                 </ul>
               </div>
@@ -468,7 +303,7 @@ export default function LoadsCombinations() {
                 <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '0.9rem', lineHeight: 1.6 }}>
                   <li>Tĩnh tải: <span className="highlight-text">1.05 &times; <var>G</var><sub><var>k</var></sub></span></li>
                   <li>Hoạt tải mái: <span className="highlight-text">(1.3 &times; 1.0) &times; <var>Q</var><sub><var>m&aacute;i</var>,<var>k</var></sub> = 1.3 <var>Q</var><sub><var>m&aacute;i</var>,<var>k</var></sub></span></li>
-                  <li>Tải trọng Gió (TCVN 2737:2023): <span className="highlight-text">(1.25 &times; 0.9) &times; <var>W</var><sub><var>k</var></sub> = 1.125 <var>W</var><sub><var>k</var></sub></span></li>
+                  <li>Tải trọng Gió (TCVN 2737:2023): <span className="highlight-text">(2,1 &times; 0,9) &times; <var>W</var><sub><var>k</var></sub>  = 1,89 <var>W</var><sub><var>k</var></sub></span></li>
                 </ul>
               </div>
             </div>
@@ -478,7 +313,7 @@ export default function LoadsCombinations() {
 
       {/* Tab 4: Tổ hợp ASCE 7-10 (Mỹ) */}
       {activeTab === 'asce_combinations' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.4.1. Phương pháp LRFD (Load & Resistance Factor Design)">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -589,6 +424,8 @@ export default function LoadsCombinations() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['3-04']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <HelpCircle size={20} color="var(--accent-primary)" />
@@ -604,7 +441,7 @@ export default function LoadsCombinations() {
 
       {/* Tab 5: Mô hình hóa & Giải tích FEA */}
       {activeTab === 'fea_modeling' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.5.1. Phương pháp phân tích trực tiếp (Direct Analysis Method - DAM)">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -637,21 +474,23 @@ export default function LoadsCombinations() {
                   <li style={{ marginBottom: '8px' }}>Tắt tính năng tự động tạo tổ hợp tải trọng của phần mềm.</li>
                   <li style={{ marginBottom: '8px' }}>Tự định nghĩa các tổ hợp tùy chỉnh theo công thức TCVN. Ví dụ, tổ hợp ULS với gió chủ đạo:
                     <div style={{ fontFamily: 'var(--font-mono)', padding: '8px 14px', background: 'var(--overlay-light)', margin: '8px 0', borderRadius: '6px', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', fontWeight: 600 }}>
-                      COMB_ULS_WindMax = 1.05 &times; Dead + 1.25 &times; Wind + 1.08 &times; Live
+                      COMB_ULS_WindMax = 1.05 &times; Dead + 2.1 &times; Wind + 1.08 &times; Live
                     </div>
-                    (Với γ_f gió = 1.25 theo TCVN 2737:2023; 1.08 = 1.2 &times; 0.9 là hệ số tổ hợp hoạt tải đi kèm)
+                    (Với γ_f gió chính = 2,1 theo TCVN 2737:2023; 1.08 = 1.2 &times; 0.9 là hệ số tổ hợp hoạt tải đi kèm)
                   </li>
                   <li>Chạy bộ kiểm tra thép AISC 360-10 LRFD Design, phần mềm sẽ đối chiếu nội lực ULS tùy chỉnh này trực tiếp với cường độ kháng tiết diện &phi;<var>R</var><sub><var>n</var></sub>.</li>
                 </ol>
               </div>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['3-05']} />
+
         </div>
       )}
 
       {/* Tab 6: Hoạt tải & Giảm tải Xác suất */}
       {activeTab === 'live_load_reduction' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.6.1. Giá trị tiêu chuẩn hoạt tải sử dụng (Bảng 4 – TCVN 2737:2023)">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -738,6 +577,8 @@ export default function LoadsCombinations() {
             </CollapsibleSection>
           </div>
 
+          <IllustrationSet codes={['3-06']} />
+
           <div className="card" style={{ marginTop: '24px' }}>
             <h3 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <TrendingUp size={20} color="var(--accent-primary)" />
@@ -799,7 +640,7 @@ export default function LoadsCombinations() {
 
       {/* Tab 7: Động đất TCVN 9386:2025 */}
       {activeTab === 'earthquake_tcvn' && (
-        <div className="loads-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="3.7.1. Hệ sinh thái Tiêu chuẩn 2025">
               <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
@@ -955,6 +796,8 @@ export default function LoadsCombinations() {
               </ul>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['3-07']} />
+
         </div>
       )}
     </div>

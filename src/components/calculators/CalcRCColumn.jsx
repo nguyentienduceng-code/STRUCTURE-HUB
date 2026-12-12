@@ -175,26 +175,26 @@ export default function CalcRCColumn() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', margin: '14px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px', margin: '14px 0' }}>
         {/* Tier 1: Tiết diện & Chiều dài */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Kích thước Cột &amp; Chiều dài tính toán</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Bề rộng b (mm):</label>
-              <input type="number" step="50" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-b">Bề rộng b (mm):</label>
+              <input id="CalcRCColumn-b" name="b" type="number" step="50" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Chiều cao h (mm):</label>
-              <input type="number" step="50" value={h} onChange={(e) => setH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-h">Chiều cao h (mm):</label>
+              <input id="CalcRCColumn-h" name="h" type="number" step="50" value={h} onChange={(e) => setH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Chiều cao tầng L (m):</label>
-              <input type="number" step="0.1" value={L} onChange={(e) => setL(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-L">Chiều cao tầng L (m):</label>
+              <input id="CalcRCColumn-L" name="L" type="number" step="0.1" value={L} onChange={(e) => setL(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Lớp bảo vệ a (mm):</label>
-              <input type="number" step="5" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-a">Lớp bảo vệ a (mm):</label>
+              <input id="CalcRCColumn-a" name="a" type="number" step="5" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
           </div>
         </div>
@@ -204,8 +204,8 @@ export default function CalcRCColumn() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Cấp bền Bê tông &amp; Thép bố trí</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Bê tông:</label>
-              <select value={concrete} onChange={(e) => setConcrete(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-concrete">Bê tông:</label>
+              <select id="CalcRCColumn-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="B15">B15 (Rb=8.5)</option>
                 <option value="B20">B20 (Rb=11.5)</option>
                 <option value="B25">B25 (Rb=14.5)</option>
@@ -215,8 +215,8 @@ export default function CalcRCColumn() {
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Nhóm thép:</label>
-              <select value={rebar} onChange={(e) => setRebar(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-rebar">Nhóm thép:</label>
+              <select id="CalcRCColumn-rebar" name="rebar" value={rebar} onChange={(e) => setRebar(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="CB240T">CB240-T</option>
                 <option value="CB300V">CB300-V</option>
                 <option value="CB400V">CB400-V</option>
@@ -224,16 +224,16 @@ export default function CalcRCColumn() {
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Đường kính Ø (mm):</label>
-              <select value={rebarDia} onChange={(e) => setRebarDia(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-rebarDia">Đường kính Ø (mm):</label>
+              <select id="CalcRCColumn-rebarDia" name="rebarDia" value={rebarDia} onChange={(e) => setRebarDia(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 {COMMERCIAL_COLUMN_REBAR_DIAMETERS.map((d) => (
                   <option key={d} value={d}>Ø{d}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Số thanh n (chẵn &ge; 4):</label>
-              <select value={rebarCount} onChange={(e) => setRebarCount(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-rebarCount">Số thanh n (chẵn &ge; 4):</label>
+              <select id="CalcRCColumn-rebarCount" name="rebarCount" value={rebarCount} onChange={(e) => setRebarCount(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 {[4, 6, 8, 10, 12, 14, 16].map((n) => (
                   <option key={n} value={n}>{n} thanh</option>
                 ))}
@@ -247,16 +247,16 @@ export default function CalcRCColumn() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Nội lực tính toán ULS</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Lực nén N (kN):</span>
-              <input type="number" step="50" value={Ned} onChange={(e) => setNed(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcRCColumn-Ned" style={{ color: 'var(--text-muted)' }}>Lực nén N (kN):</label>
+              <input id="CalcRCColumn-Ned" name="Ned" type="number" step="50" value={Ned} onChange={(e) => setNed(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Mômen M_x (kNm):</span>
-              <input type="number" step="5" value={Medx} onChange={(e) => setMedx(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcRCColumn-Medx" style={{ color: 'var(--text-muted)' }}>Mômen M_x (kN·m):</label>
+              <input id="CalcRCColumn-Medx" name="Medx" type="number" step="5" value={Medx} onChange={(e) => setMedx(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Mômen M_y (kNm):</span>
-              <input type="number" step="5" value={Medy} onChange={(e) => setMedy(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcRCColumn-Medy" style={{ color: 'var(--text-muted)' }}>Mômen M_y (kN·m):</label>
+              <input id="CalcRCColumn-Medy" name="Medy" type="number" step="5" value={Medy} onChange={(e) => setMedy(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
           </div>
         </div>
@@ -265,7 +265,7 @@ export default function CalcRCColumn() {
       {result.valid ? (
         <div style={{ padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           {/* STATS TILES */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Sức kháng Bresler N_Rd</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
@@ -298,7 +298,7 @@ export default function CalcRCColumn() {
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Khoảng hở cốt thép Điều 10.3.1</div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 700, color: result.columnClearance?.clearOk ? 'var(--accent-green)' : '#ef4444', marginTop: '4px' }}>
+              <div style={{ fontSize: '1.15rem', fontWeight: 700, color: result.columnClearance?.clearOk ? 'var(--accent-green)' : 'var(--text-danger)', marginTop: '4px' }}>
                 s<sub>min</sub> = {result.columnClearance?.minClear} mm
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>

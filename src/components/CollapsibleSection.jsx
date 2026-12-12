@@ -20,7 +20,7 @@ export default function CollapsibleSection({ title, children, defaultOpen = fals
         </div>
       </button>
       
-      <div className={`collapsible-content-wrapper ${isOpen ? 'open' : ''}`}>
+      <div className={`collapsible-content-wrapper ${isOpen ? 'open' : ''}`} inert={!isOpen}>
         <div className="collapsible-content-inner">
           <div className="card-content">
             {children}

@@ -1,114 +1,46 @@
-import { useState, useEffect } from 'react';
+import ChapterSections from '../components/ChapterSections';
+import Phase2Research from '../components/Phase2Research';
+import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
-import Skeleton from '../components/Skeleton';
-import ProgressBar from '../components/ProgressBar';
-import { 
-  BookOpen, 
-  ShieldAlert, 
-  Crosshair, 
-  Sliders, 
-   
-  Activity, 
-  Hammer, 
+import TechnicalFigure from '../components/TechnicalFigure';
+import {
+  BookOpen,
+  ShieldAlert,
+  Crosshair,
+  Sliders,
+  Activity,
+  Hammer,
   Shuffle
 } from 'lucide-react';
 
+const chapterSections = [
+  ["tcvn", "TCVN 5575:2024"],
+  ["aisc", "Tiêu chuẩn AISC"],
+  ["compare", "Đối chiếu tiêu chuẩn"],
+];
+
 export default function SteelComponents() {
   const [activeTab, setActiveTab] = useState('tcvn');
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Simulate loading data when tab changes
-  useEffect(() => {
-    const t1 = setTimeout(() => setIsLoading(true), 0);
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1200);
-    return () => { clearTimeout(t1); clearTimeout(timer); };
-  }, [activeTab]);
-
-  const renderSkeletons = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', padding: '16px 0' }}>
-      <ProgressBar isLoading={true} />
-      <div className="sub-grid">
-        <Skeleton height="300px" borderRadius="12px" />
-        <Skeleton height="300px" borderRadius="12px" />
-      </div>
-      <Skeleton height="400px" borderRadius="12px" />
-    </div>
-  );
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        .steel-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-        .sub-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        .bullet-list {
-          padding-left: 20px;
-          margin: 0;
-        }
-        .bullet-list li {
-          margin-bottom: 12px;
-          line-height: 1.6;
-        }
-        @media (max-width: 900px) {
-          .sub-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (max-width: 768px) {
-          
-        }
-      `}</style>
-
       <PageHeader 
-        title="Cấu kiện Thép"
-        breadcrumbText="Cấu kiện Thép"
+        title="5. Cấu kiện Thép (TCVN 5575:2024)"
+        breadcrumbText="5. Cấu kiện Thép"
         descriptionTitle="Nguyên lý Thiết kế & Sức kháng Cấu kiện Thép"
         descriptionIcon={BookOpen}
-        description={<>Kết cấu thép chịu nén và uốn cực tốt nhưng nhạy cảm với hiện tượng mất ổn định tổng thể và cục bộ do tính thanh mảnh cao. Việc tính toán đòi hỏi kiểm soát ứng suất dẻo sau mất ổn định và sức kháng giới hạn của cấu kiện và liên kết.</>}
+        description={<>Tổng hợp thiết kế kết cấu thép theo <strong>TCVN 5575:2024</strong> (Bi-mô men, ổn định LTB, hiệu ứng nạy Prying Action), đối chiếu <strong>AISC 360-22</strong> / <strong>Eurocode 3 (2022)</strong>. (Phần Khối xây TCVN 5573:2025 đã tách riêng tại mục 5B.)</>}
       />
 
-      {/* Tab Navigations */}
-      <div className="tab-nav">
-        <button 
-          className={`tab-btn ${activeTab === 'tcvn' ? 'active' : ''}`}
-          onClick={() => setActiveTab('tcvn')}
-        >
-          <span>5.1. Tiêu chuẩn Việt Nam TCVN 5575:2024</span>
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'aisc' ? 'active' : ''}`}
-          onClick={() => setActiveTab('aisc')}
-        >
-          <span>5.2. Tiêu chuẩn Mỹ AISC 360-10</span>
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'compare' ? 'active' : ''}`}
-          onClick={() => setActiveTab('compare')}
-        >
-          <span>5.3. So Sánh Triết Lý & Chuyển Vị</span>
-        </button>
-      </div>
+      {/* Tab Navigations - Condensed on mobile */}
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
-      {/* Tab Content Rendering */}
-      {isLoading ? renderSkeletons() : (
-        <>
-          {/* Tab Content: TCVN 5575:2024 */}
-          {activeTab === 'tcvn' && (
-        <div className="steel-section">
-          <div className="sub-grid" style={{ marginBottom: '24px' }}>
+      {/* Tab Content: TCVN 5575:2024 */}
+      {activeTab === 'tcvn' && (
+        <div className="chapter-content">
+          <div className="sub-grid">
             <CollapsibleSection defaultOpen={false} title="Phân nhóm Kết cấu & Chọn Vật liệu (Mục 4.3.1)">
               <ul className="bullet-list">
                 <li>
@@ -138,15 +70,25 @@ export default function SteelComponents() {
                   <strong>Cấp 3 (Dẻo hoàn toàn / Khớp dẻo):</strong> Cho phép hình thành khớp dẻo hoàn toàn trên toàn bộ tiết diện. Áp dụng cho dầm liên tục chịu tải tĩnh khi tính toán phân bổ lại nội lực nhằm tối ưu hóa kết cấu dầm.
                 </li>
               </ul>
+              <IllustrationSet codes={['rev93-5-thep']} />
             </CollapsibleSection>
           </div>
 
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <TechnicalFigure
+            filename="fig_tcvn5575_vs_ec3_section_class.png"
+            width={620}
+            height={338}
+            alt="Tiết diện chữ I và sơ đồ ứng suất theo ba cấp của TCVN 5575:2024 và bốn lớp của Eurocode 3"
+          >
+            Phân cấp tiết diện và mức độ dẻo hóa theo TCVN 5575:2024 và EN 1993-1-1:2022. Nguồn ảnh gốc giáo trình Rev.02, chuyên đề 04.
+          </TechnicalFigure>
+
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Activity size={20} color="var(--accent-primary)" />
               <span>Tính toán Cường độ Cấu kiện theo TCVN 5575:2024</span>
             </h2>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+            <div className="card-content">
               <p style={{ marginBottom: '16px' }}>
                 Cường độ tính toán vật liệu thép được giảm trừ thông qua hệ số độ tin cậy vật liệu &gamma;<sub>m</sub> (thường là 1.05 cho thép cán nóng tiêu chuẩn): <strong><var>f<sub>yd</sub></var> = <span className="fraction"><span className="numerator"><var>f<sub>y</sub></var></span><span className="denominator">&gamma;<sub>m</sub></span></span></strong>.
               </p>
@@ -180,12 +122,12 @@ export default function SteelComponents() {
             </div>
           </div>
 
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Sliders size={20} color="var(--accent-primary)" />
               <span>Tính toán Ổn định Tổng thể & Cục bộ</span>
             </h2>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+            <div className="card-content">
               <div className="sub-grid">
                 <div>
                   <strong>Ổn định chịu Nén đúng tâm (Mục 7.1.2.1):</strong>
@@ -206,20 +148,20 @@ export default function SteelComponents() {
                       <tbody>
                         <tr>
                           <td><strong>Đường cong a</strong></td>
-                          <td>0.03</td>
-                          <td>0.06</td>
+                          <td className="numeric">0.03</td>
+                          <td className="numeric">0.06</td>
                           <td>Ống tròn đặc, tiết diện hộp kín cán nóng.</td>
                         </tr>
                         <tr>
                           <td><strong>Đường cong b</strong></td>
-                          <td>0.04</td>
-                          <td>0.09</td>
+                          <td className="numeric">0.04</td>
+                          <td className="numeric">0.09</td>
                           <td>Tiết diện chữ I cán nóng quanh trục cứng x-x.</td>
                         </tr>
                         <tr>
                           <td><strong>Đường cong c</strong></td>
-                          <td>0.04</td>
-                          <td>0.14</td>
+                          <td className="numeric">0.04</td>
+                          <td className="numeric">0.14</td>
                           <td>Tiết diện hàn tổ hợp hoặc quanh trục yếu y-y.</td>
                         </tr>
                       </tbody>
@@ -245,12 +187,14 @@ export default function SteelComponents() {
             </div>
           </div>
 
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <IllustrationSet codes={['5-01']} />
+
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Hammer size={20} color="var(--accent-primary)" />
               <span>Thiết kế Liên kết Kết cấu Thép theo TCVN</span>
             </h2>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+            <div className="card-content">
               <div className="sub-grid">
                 <div>
                   <strong>Liên kết Hàn góc (Mục 14.9):</strong>
@@ -302,18 +246,30 @@ export default function SteelComponents() {
               </div>
             </div>
           </div>
+          <IllustrationSet codes={['5-03']} />
+
+          <IllustrationSet codes={['5-02']} />
+          <TechnicalFigure
+            filename="fig_bimoment_and_prying_action.png"
+            width={620}
+            height={776}
+            alt="Hai biểu đồ minh họa ảnh hưởng của bi-mô men lên ứng suất dầm và của lực nạy bản bích lên lực kéo bu lông"
+          >
+            Hai ví dụ về ứng suất do bi-mô men và lực kéo bu lông tăng do hiệu ứng nạy bản bích (prying action). Nguồn ảnh gốc giáo trình Rev.02, chuyên đề 04.
+          </TechnicalFigure>
+          <Phase2Research sections={['5']} />
         </div>
       )}
 
       {/* Tab Content: AISC 360-10 */}
       {activeTab === 'aisc' && (
-        <div className="steel-section">
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="chapter-content">
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Crosshair size={20} color="var(--accent-primary)" />
               <span>Học thuyết LRFD và ASD trong AISC 360-10</span>
             </h2>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+            <div className="card-content">
               <p>
                 AISC 360-10 cho phép kỹ sư lựa chọn độc lập một trong hai phương pháp luận thiết kế chính:
               </p>
@@ -389,7 +345,7 @@ export default function SteelComponents() {
             </CollapsibleSection>
           </div>
 
-          <div className="sub-grid" style={{ marginTop: '24px' }}>
+          <div className="sub-grid">
             <CollapsibleSection title="Cấu kiện Chịu Uốn (Chương F)">
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '12px' }}>
                 Khác biệt lớn nhất với TCVN là việc AISC phân loại độ mảnh của tiết diện làm 3 nhóm để tính sức kháng uốn <var>M<sub>n</sub></var>:
@@ -438,14 +394,16 @@ export default function SteelComponents() {
               </ul>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['5-04']} />
+
         </div>
       )}
 
       {/* Tab Content: Comparison */}
       {activeTab === 'compare' && (
-        <div className="steel-section">
+        <div className="chapter-content">
           <div className="card">
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 className="chapter-card-title">
               <Shuffle size={20} color="var(--accent-primary)" />
               <span>Đối chiếu chi tiết hai tiêu chuẩn thiết kế</span>
             </h2>
@@ -455,7 +413,7 @@ export default function SteelComponents() {
                   <tr>
                     <th>Tiêu chí so sánh</th>
                     <th>Tiêu chuẩn Việt Nam TCVN 5575:2024</th>
-                    <th>Tiêu chuẩn Mỹ AISC 360-10</th>
+                    <th>Tiêu chuẩn Mỹ AISC 360-22</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -494,8 +452,8 @@ export default function SteelComponents() {
             </div>
           </div>
 
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Activity size={20} color="var(--accent-primary)" />
               <span>Bảng 1: So sánh giới hạn Độ võng đứng cho kết cấu chịu uốn</span>
             </h2>
@@ -576,8 +534,8 @@ export default function SteelComponents() {
             </div>
           </div>
 
-          <div className="card" style={{ marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="card">
+            <h2 className="chapter-card-title">
               <Shuffle size={20} color="var(--accent-primary)" />
               <span>Bảng 2: So sánh giới hạn Chuyển vị ngang cho Khung và Cột</span>
             </h2>
@@ -656,8 +614,19 @@ export default function SteelComponents() {
             </div>
           </div>
 
+          <IllustrationSet codes={['5-05']} />
+
+          <TechnicalFigure
+            filename="fig_ec_modulus_and_drift_comparison.png"
+            width={620}
+            height={799}
+            alt="Biểu đồ đối chiếu mô đun đàn hồi bê tông và giới hạn chuyển vị ngang giữa các tiêu chuẩn"
+          >
+            Phần A đối chiếu mô đun đàn hồi bê tông theo TCVN 5574:2018, EN 1992-1-1:2023 và ACI 318-25. Phần B đối chiếu chuyển vị ngang theo TCVN 2737:2023, MBMA, AISC Design Guide 3 và ASCE 7-22. Nguồn ảnh gốc giáo trình Rev.02, chuyên đề 06.
+          </TechnicalFigure>
+
           <div className="card">
-            <h2 style={{ fontSize: '1.15rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 className="chapter-card-title">
               <Crosshair size={20} color="var(--accent-primary)" />
               <span>Phân Tích Ứng Dụng Thực Tiễn Từ Các Dự Án Tiêu Biểu</span>
             </h2>
@@ -687,9 +656,6 @@ export default function SteelComponents() {
           </div>
         </div>
       )}
-        </>
-      )}
-
       {/* Warning Box */}
       <div className="alert-box" style={{ marginTop: '32px' }}>
         <div className="alert-box-title">
@@ -697,7 +663,7 @@ export default function SteelComponents() {
           <span>BẢN CHẤT KHÁC BIỆT VỀ KINH TẾ VÀ AN TOÀN</span>
         </div>
         <div className="alert-box-content">
-          TCVN 5575:2024 đặt nặng yêu cầu về độ cứng kết cấu và ngăn chặn oằn cục bộ, dẫn đến khối lượng thép thiết kế có xu hướng nặng hơn. Trái lại, AISC 360-10 tận dụng tối đa khả năng chịu lực sau mất ổn định (Post-buckling strength) của bản thép mảnh, tạo ra các thiết kế kết cấu thép tiền chế (PEB) rất nhẹ và tối ưu hóa chi phí đầu tư.
+          TCVN 5575:2024 đặt nặng yêu cầu về độ cứng kết cấu và ngăn chặn oằn cục bộ, dẫn đến khối lượng thép thiết kế có xu hướng nặng hơn. Trái lại, AISC 360-22 tận dụng tối đa khả năng chịu lực sau mất ổn định (Post-buckling strength) của bản thép mảnh, tạo ra các thiết kế kết cấu thép tiền chế (PEB) rất nhẹ và tối ưu hóa chi phí đầu tư.
         </div>
       </div>
     </div>

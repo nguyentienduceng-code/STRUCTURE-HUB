@@ -52,7 +52,7 @@ export function generatePhuLucData(moduleKey, inputs, results) {
 // ============================================================================
 function generateWindPhuLuc(inputs, results, dateStr) {
   const title = 'PHỤ LỤC TÍNH TOÁN TẢI TRỌNG GIÓ ĐỘNG TÁC DỤNG LÊN CÔNG TRÌNH';
-  const subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (Chu kỳ lặp 50 năm)';
+  const subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (W₃ₛ,₁₀ = 0,852·W₀; γ_f = 2,1)';
   const standardRef = 'TCVN 2737:2023 — Điều 10.2 & Bảng F.1, Bảng 7';
 
   const inputTable = [
@@ -62,7 +62,7 @@ function generateWindPhuLuc(inputs, results, dateStr) {
     { label: 'Cao độ điểm tính toán', symbol: 'z', value: inputs.height_z_m || inputs.z, unit: 'm', ref: `z_eff = ${results.zEff} m` },
     { label: 'Hệ số khí động', symbol: 'c', value: inputs.aerodynamic_c || inputs.c, unit: '-', ref: 'Phụ lục E' },
     { label: 'Hệ số phản ứng giật', symbol: 'G_f', value: inputs.gust_factor_gf || inputs.gf, unit: '-', ref: 'Điều 10.2.4' },
-    { label: 'Hệ số tin cậy tải trọng', symbol: 'γ_f', value: inputs.reliability_factor_gamma_f || inputs.gammaF, unit: '-', ref: 'Điều 10.2.1 (γ_f = 1.25)' },
+    { label: 'Hệ số tin cậy tải trọng', symbol: 'γ_f', value: inputs.reliability_factor_gamma_f || inputs.gammaF, unit: '-', ref: 'Điều 10.1.6 & 10.2.2 (γ_f = 2.1)' },
     { label: 'Tải trọng gió cho phép', symbol: 'W_d,allow', value: inputs.allowable_wd_kNm2 || inputs.allowableWd, unit: 'kN/m²', ref: 'Giới hạn kết cấu' },
   ];
 
@@ -523,7 +523,7 @@ function generateLoadComboPhuLuc(inputs, results, dateStr) {
   const inputTable = [
     { label: 'Tĩnh tải chuẩn tại tiết diện', symbol: 'G_k', value: inputs.Gk, unit: 'kN (kNm)', ref: `γ_G = ${results.gammaG}` },
     { label: 'Hoạt tải chuẩn tại tiết diện', symbol: 'Q_k', value: inputs.Qk, unit: 'kN (kNm)', ref: 'γ_Q = 1.30' },
-    { label: 'Tải gió chuẩn tại tiết diện', symbol: 'W_k', value: inputs.Wk, unit: 'kN (kNm)', ref: 'γ_W = 1.25' },
+    { label: 'Tải gió chuẩn tại tiết diện', symbol: 'W_k', value: inputs.Wk, unit: 'kN (kNm)', ref: 'γ_W = 2.10' },
     { label: 'Tải động đất chuẩn (nếu có)', symbol: 'E_k', value: inputs.Ek || 0, unit: 'kN (kNm)', ref: inputs.includeSeismic ? 'Kể đến Động đất' : 'Không kể đến' },
     { label: 'Vật liệu kết cấu', symbol: 'Vật liệu', value: inputs.material === 'thep' ? 'Kết cấu Thép' : 'Bê tông cốt thép', unit: '-', ref: inputs.material === 'thep' ? 'γ_G = 1.05' : 'γ_G = 1.15' },
     { label: 'Khả năng chịu tải cho phép', symbol: '[M_d]', value: inputs.capacity || 'Chưa nhập', unit: 'kN (kNm)', ref: 'Giới hạn chịu lực' },
@@ -1014,7 +1014,7 @@ export function generatePhuLucDocument(calcResult, options = {}) {
   if (calcResult.kz !== undefined) {
     // 1. Tải trọng gió (TCVN 2737:2023)
     title = 'PHỤ LỤC TÍNH TOÁN TẢI TRỌNG GIÓ ĐỘNG TÁC DỤNG LÊN CÔNG TRÌNH';
-    subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (Chu kỳ lặp 50 năm)';
+    subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (W₃ₛ,₁₀ = 0,852·W₀; γ_f = 2,1)';
     inputRows = [
       { label: 'Vùng áp lực gió', symbol: 'Vùng gió', value: calcResult.zone || 'II-A', unit: '-', ref: 'Bảng F.1' },
       { label: 'Áp lực gió cơ sở W₀', symbol: 'W₀', value: calcResult.W0, unit: 'kN/m²', ref: `W₀ = ${calcResult.W0} kN/m²` },

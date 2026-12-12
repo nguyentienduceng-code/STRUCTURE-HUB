@@ -1,4 +1,12 @@
-import { useState, useMemo } from 'react';
+import { moduleSearch } from '../config/moduleSearch';
+import CalculatorReferenceFigures from '../components/calculators/CalculatorReferenceFigures';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import CalcComboGeneratorPro from '../components/calculators/CalcComboGeneratorPro';
+import CalcRCSpecialDurability from '../components/calculators/CalcRCSpecialDurability';
+import CalcSteelBasePurlinStrut from '../components/calculators/CalcSteelBasePurlinStrut';
+import CalcPTFireBptcPro from '../components/calculators/CalcPTFireBptcPro';
+import CalcGeoSanityAndFem from '../components/calculators/CalcGeoSanityAndFem';
+import { useState, useMemo, useLayoutEffect } from 'react';
 import {
   Calculator,
   Wind,
@@ -7,20 +15,20 @@ import {
   Hammer,
   CheckCircle,
   Compass,
-  Sparkles,
   Building,
   TrendingUp,
   Shield,
   Boxes,
-  LayoutGrid,
   Search,
   ArrowRight,
-  ArrowLeft,
-  BookOpen,
   FileCheck2,
   RotateCw,
   Grid,
+  ChevronDown,
+  X,
 } from 'lucide-react';
+import IllustrationSet from '../components/IllustrationSet';
+import { calculatorIllustrations } from '../components/rev02Illustrations';
 import PageHeader from '../components/PageHeader';
 import CalcWindTCVN2737 from '../components/calculators/CalcWindTCVN2737';
 import CalcLiveLoadReduction from '../components/calculators/CalcLiveLoadReduction';
@@ -38,9 +46,14 @@ import CalcSteelBeam from '../components/calculators/CalcSteelBeam';
 import CalcGlobalStabilityCheck from '../components/calculators/CalcGlobalStabilityCheck';
 
 export default function InteractiveCalculators() {
-  const [activeCategory, setActiveCategory] = useState('overview');
-  const [activeModuleId, setActiveModuleId] = useState('deadload');
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const moduleId = params.get('module');
+  const audit = params.get('view') === 'all';
+  useLayoutEffect(() => {
+    document.querySelector('.page-content')?.scrollTo(0, 0);
+  }, [moduleId, audit]);
 
   // 5 Trụ cột Chuyên khoa Kết cấu Chuẩn mực ánh xạ 1-1 với 5 Chương Lý thuyết
   const DISCIPLINES = useMemo(
@@ -51,13 +64,11 @@ export default function InteractiveCalculators() {
         shortLabel: 'Tải trọng',
         standard: 'TCVN 2737:2023',
         icon: <Calculator size={18} />,
-        badgeText: '4 Mô-đun',
         description: 'Xác định tĩnh tải đa lớp sàn/tường, chiết giảm hoạt tải, áp lực gió động và tổ hợp tải trọng ULS/SLS Envelope.',
         modules: [
           {
             id: 'deadload',
             code: '1.1',
-            title: 'Tích lũy Tĩnh tải Sàn Hoàn thiện & Tường trên Dầm',
             shortTitle: 'Tĩnh tải Sàn & Tường (A1)',
             standard: 'TCVN 2737:2023 (Mục 5)',
             badge: 'Mô-đun A1',
@@ -69,7 +80,6 @@ export default function InteractiveCalculators() {
           {
             id: 'liveload',
             code: '1.2',
-            title: 'Chiết giảm Hoạt tải Sử dụng Sàn & Cột/Tường',
             shortTitle: 'Chiết giảm Hoạt tải',
             standard: 'TCVN 2737:2023 (Điều 8.3)',
             badge: 'Hoạt tải Q',
@@ -81,19 +91,17 @@ export default function InteractiveCalculators() {
           {
             id: 'wind',
             code: '1.3',
-            title: 'Tải trọng Gió Động Tác dụng lên Công trình',
             shortTitle: 'Gió TCVN 2737:2023',
             standard: 'TCVN 2737:2023 (Điều 10.2)',
             badge: 'Tải trọng Gió',
             icon: <Wind size={18} />,
-            desc: 'Tra cứu áp lực gió cơ sở W₀ chu kỳ 50 năm, hệ số k(z) theo địa hình A/B/C/D, cắt chặn z_min và tính Wk, Wd.',
+            desc: 'Tra cứu áp lực gió cơ sở W₀ (20 năm), quy đổi W₃ₛ,₁₀ = 0,852·W₀ (10 năm), hệ số k(z) địa hình A/B/C/D, cắt chặn z_min và tính Wk, Wd (γ_f = 2,1).',
             component: <CalcWindTCVN2737 />,
             highlights: ['Địa hình A/B/C/D', 'Cắt chặn z_min = 9m', 'Hệ số giật Gf', 'Phụ lục A4 đầy đủ'],
           },
           {
             id: 'combos',
             code: '1.4',
-            title: 'Trình tạo Tổ hợp ULS/SLS & Bao Nội lực Envelope',
             shortTitle: 'Tổ hợp Envelope (A4)',
             standard: 'TCVN 2737:2023 (Điều 5, 8 & 10)',
             badge: 'Mô-đun A4',
@@ -101,6 +109,17 @@ export default function InteractiveCalculators() {
             desc: 'Lập 4 tổ hợp tải trọng cơ bản (Tĩnh tải, Hoạt tải, Gió) + Tổ hợp đặc biệt Động đất, xuất Envelope Max/Min.',
             component: <CalcLoadCombination />,
             highlights: ['ULS_Q, ULS_W, ULS_QW, ULS_E', 'Bao cực đại Envelope', 'Hệ số ψ chuẩn hóa', 'Tìm Combo nguy hiểm nhất'],
+          },
+          {
+            id: 'combo-pro',
+            code: '1.5',
+            shortTitle: 'Tạo tổ hợp tải trọng nâng cao',
+            standard: 'TCVN 2737:2023',
+            badge: 'Phase 2',
+            icon: <Calculator size={18} />,
+            desc: 'Tách hệ số phần thân, truyền móng, SLS và xuất CSV / .e2k.',
+            component: <CalcComboGeneratorPro />,
+            highlights: ['Tổ hợp ULS/SLS', 'Nội lực đồng thời'],
           },
         ],
       },
@@ -110,13 +129,11 @@ export default function InteractiveCalculators() {
         shortLabel: 'BTCT',
         standard: 'TCVN 5574:2018',
         icon: <Building2 size={18} />,
-        badgeText: '6 Mô-đun',
         description: 'Thiết kế Dầm (cốt đơn, cốt kép & cắt), Cột (lệch tâm xiên Bresler), Bản sàn 2 phương, Chọc thủng sàn nấm và Neo nối thép.',
         modules: [
           {
             id: 'beam',
             code: '2.1',
-            title: 'Cốt thép Dầm BTCT chịu Uốn (Cốt đơn)',
             shortTitle: 'Dầm Cốt đơn Cơ bản',
             standard: 'TCVN 5574:2018 (Điều 8.1.2)',
             badge: 'Cốt đơn ULS',
@@ -128,7 +145,6 @@ export default function InteractiveCalculators() {
           {
             id: 'beamadvanced',
             code: '2.2',
-            title: 'Dầm BTCT Cốt kép & Cốt đai Cắt Toàn diện',
             shortTitle: 'Dầm Cốt kép & Cắt (B1)',
             standard: 'TCVN 5574:2018 (Điều 8.1.2 & 8.1.3)',
             badge: 'Mô-đun B1',
@@ -140,7 +156,6 @@ export default function InteractiveCalculators() {
           {
             id: 'rccolumn',
             code: '2.3',
-            title: 'Cột BTCT Nén Lệch tâm xiên (Công thức Bresler)',
             shortTitle: 'Cột Lệch tâm xiên Bresler',
             standard: 'TCVN 5574:2018 (Mục 8.1.4)',
             badge: 'Cột Biaxial',
@@ -152,7 +167,6 @@ export default function InteractiveCalculators() {
           {
             id: 'twowayslab',
             code: '2.4',
-            title: 'Ô bản Sàn BTCT 2 phương kê 4 cạnh (Marcus)',
             shortTitle: 'Bản sàn 2 phương Marcus',
             standard: 'TCVN 5574:2018 (Mục 8.1.2)',
             badge: 'Bản 2 phương',
@@ -164,7 +178,6 @@ export default function InteractiveCalculators() {
           {
             id: 'punching',
             code: '2.5',
-            title: 'Kiểm toán Chọc thủng Sàn nấm & Đài cọc',
             shortTitle: 'Chọc thủng Sàn nấm (B4)',
             standard: 'TCVN 5574:2018 (Điều 8.1.4.2)',
             badge: 'Mô-đun B4',
@@ -176,7 +189,6 @@ export default function InteractiveCalculators() {
           {
             id: 'anchorage',
             code: '2.6',
-            title: 'Chiều dài Neo & Nối chồng Cốt thép',
             shortTitle: 'Neo & Nối Cốt thép',
             standard: 'TCVN 5574:2018 (Điều 10.3.5)',
             badge: 'Cấu tạo Neo/Nối',
@@ -184,6 +196,17 @@ export default function InteractiveCalculators() {
             desc: 'Xác định cường độ bám dính Rbond, chiều dài neo cơ sở L0,an, chiều dài neo thiết kế Lan và chiều dài nối chồng Llap.',
             component: <CalcAnchorageLap />,
             highlights: ['Công thức 255-259', 'Vùng chịu kéo / nén', 'Cảnh báo thép d > 32mm', 'Quy cách nối chồng'],
+          },
+          {
+            id: 'rc-special',
+            code: '2.7',
+            shortTitle: 'Thành bể, võng SAFE, độ bền lâu và CFRP',
+            standard: 'TCVN 5574:2018 / TCVN 12041:2017',
+            badge: 'Phase 2',
+            icon: <Layers size={18} />,
+            desc: 'Kiểm tra nứt, võng sử dụng, lớp bảo vệ và gia cường CFRP.',
+            component: <CalcRCSpecialDurability />,
+            highlights: ['Bể nước', 'CFRP'],
           },
         ],
       },
@@ -193,13 +216,11 @@ export default function InteractiveCalculators() {
         shortLabel: 'Thép',
         standard: 'TCVN 5575:2024',
         icon: <Hammer size={18} />,
-        badgeText: '2 Mô-đun',
         description: 'Kiểm toán Dầm thép hình chữ I (bền uốn cắt & ổn định LTB) và liên kết Bu lông cường độ cao theo TCVN 5575:2024.',
         modules: [
           {
             id: 'steelbeam',
             code: '3.1',
-            title: 'Kiểm toán Dầm Thép hình chữ I (Bền Uốn, Cắt & LTB)',
             shortTitle: 'Dầm thép I & Ổn định LTB',
             standard: 'TCVN 5575:2024 (Mục 8.1, 8.2)',
             badge: 'Dầm thép ULS/SLS',
@@ -211,7 +232,6 @@ export default function InteractiveCalculators() {
           {
             id: 'bolt',
             code: '3.2',
-            title: 'Khả năng Chịu lực Bu lông Cường độ cao',
             shortTitle: 'Bu lông CĐC 5575:2024',
             standard: 'TCVN 5575:2024 (Điều 8.4)',
             badge: 'Bu lông CĐC',
@@ -219,6 +239,17 @@ export default function InteractiveCalculators() {
             desc: 'Kiểm toán sức chịu cắt Nbs, sức chịu ép mặt Nbp, sức chịu kéo Nbt và kiểm tra tương tác cắt-kéo cấp bền 4.6 - 10.9.',
             component: <CalcBoltCapacity />,
             highlights: ['Cấp bền 4.6 đến 10.9', 'Kiểm tra ép mặt N_bp', 'Tương tác cắt + kéo', 'Xuất bản vẽ & Handoff'],
+          },
+          {
+            id: 'steel-base-geo',
+            code: '3.3',
+            shortTitle: 'Bản đế thép, xà gồ và thanh chống',
+            standard: 'TCVN 14594:2026 / DR-04–05',
+            badge: 'Phase 2',
+            icon: <Hammer size={18} />,
+            desc: 'Kiểm tra nội lực đồng thời, gió hút và ổn định hố đào.',
+            component: <CalcSteelBasePurlinStrut />,
+            highlights: ['Bản đế', 'Xà gồ Z'],
           },
         ],
       },
@@ -228,13 +259,11 @@ export default function InteractiveCalculators() {
         shortLabel: 'Ổn định',
         standard: 'TCVN 2737 / 5574',
         icon: <RotateCw size={18} />,
-        badgeText: '1 Mô-đun',
         description: 'Kiểm toán an toàn hệ thống toàn nhà: Chống lật móng, Chống trượt đáy, Hiệu ứng bậc hai P-Delta và Chuyển vị tầng.',
         modules: [
           {
             id: 'globalstability',
             code: '4.1',
-            title: 'Kiểm toán Ổn định Tổng thể Công trình (Lật, Trượt, P-Delta & Chuyển vị)',
             shortTitle: 'Ổn định Tổng thể Toàn nhà',
             standard: 'TCVN 2737:2023 & TCVN 5574:2018',
             badge: 'Hệ thống Toàn nhà',
@@ -243,36 +272,59 @@ export default function InteractiveCalculators() {
             component: <CalcGlobalStabilityCheck />,
             highlights: ['Chống lật K_lật ≥ 1.50', 'Chống trượt K_trượt ≥ 1.20', 'Hệ số P-Delta θ', 'Chuyển vị lệch tầng 1/250'],
           },
+          {
+            id: 'pt-fire',
+            code: '5.2',
+            shortTitle: 'Sàn PT, chịu lửa và chống đỡ',
+            standard: 'ACI 318-25 / ISO 834',
+            badge: 'Phase 2',
+            icon: <Shield size={18} />,
+            desc: 'Cân bằng tải PT, nhiệt độ lõi thép và phân tải sàn đỡ tuổi sớm.',
+            component: <CalcPTFireBptcPro />,
+            highlights: ['Chịu lửa R120', 'Chống đỡ tầng chuyển'],
+          },
         ],
       },
       {
         id: 'geotech',
         label: 'Địa kỹ thuật & Nền móng',
         shortLabel: 'Nền móng',
-        standard: 'TCVN 10304:2014',
+        standard: 'TCVN 10304:2025 / 2014',
         icon: <CheckCircle size={18} />,
-        badgeText: '1 Mô-đun',
-        description: 'Xác định sức chịu tải cọc đơn qua số liệu thí nghiệm hiện trường SPT (Meyerhof), phân tách ma sát thành bên và sức kháng mũi.',
+        description: 'Xác định sức chịu tải cọc đơn qua số liệu thí nghiệm hiện trường SPT, phân tách ma sát thành bên và sức kháng mũi.',
         modules: [
           {
             id: 'pile',
             code: '5.1',
-            title: 'Sức chịu tải Cọc đơn theo Chỉ số SPT',
             shortTitle: 'Sức chịu tải Cọc SPT',
-            standard: 'TCVN 10304:2014 (Phụ lục G)',
+            standard: 'TCVN 10304:2025 (Phụ lục D) / 2014 (Phụ lục G)',
             badge: 'Cọc SPT',
             icon: <CheckCircle size={18} />,
             desc: 'Tính toán sức kháng mũi cực hạn Qb, tổng ma sát thành bên cực hạn Qs và sức chịu tải thiết kế Rc theo công thức Meyerhof.',
             component: <CalcPileCapacity />,
             highlights: ['Phương pháp Meyerhof', 'Cọc ép / Cọc khoan nhồi', 'Khống chế trần N_p ≤ 50', 'Hệ số an toàn F_s = 2.0'],
           },
+          {
+            id: 'geo-sanity',
+            code: '4.2',
+            shortTitle: 'Mẫu đất, thống kê, Plaxis HS-Small và SAFE',
+            standard: 'TCVN 9153:2012 / DR-02',
+            badge: 'Phase 2',
+            icon: <Compass size={18} />,
+            desc: 'Sàng lọc mẫu đất, thống kê, quy đổi độ cứng và Vs30.',
+            component: <CalcGeoSanityAndFem />,
+            highlights: ['Kiểm tra Sr', 'Plaxis HS-Small'],
+          },
         ],
       },
-    ],
+    ].map(group => ({
+      ...group,
+      modules: group.modules.map(module => ({ ...module, title: moduleSearch.find(item => item.id === module.id).title })),
+    })),
     []
   );
 
-  // Danh sách phẳng 14 mô-đun tuần tự phục vụ điều hướng
+  // Danh sách phẳng 19 mô-đun tuần tự phục vụ điều hướng
   const allModulesFlat = useMemo(() => {
     const list = [];
     DISCIPLINES.forEach((disc) => {
@@ -283,9 +335,8 @@ export default function InteractiveCalculators() {
     return list;
   }, [DISCIPLINES]);
 
-  // Tìm mô-đun hiện tại
-  const currentModuleIndex = allModulesFlat.findIndex((m) => m.id === activeModuleId);
-  const currentModule = allModulesFlat[currentModuleIndex] || allModulesFlat[0];
+  const currentModule = allModulesFlat.find(module => module.id === moduleId);
+  const activeCategory = currentModule?.disciplineId ?? (audit ? 'all' : 'overview');
 
   // Tìm kiếm trong Dashboard Overview
   const filteredDisciplines = useMemo(() => {
@@ -303,220 +354,96 @@ export default function InteractiveCalculators() {
     }).filter((disc) => disc.modules.length > 0);
   }, [DISCIPLINES, searchQuery]);
 
-  // Chuyển sang mô-đun cụ thể
-  const handleSelectModule = (modId, discId) => {
-    setActiveModuleId(modId);
-    setActiveCategory(discId);
-    window.scrollTo({ top: 200, behavior: 'smooth' });
-  };
-
-  // Điều hướng trước / sau
-  const handlePrevModule = () => {
-    if (currentModuleIndex > 0) {
-      const prev = allModulesFlat[currentModuleIndex - 1];
-      setActiveModuleId(prev.id);
-      setActiveCategory(prev.disciplineId);
-    }
-  };
-
-  const handleNextModule = () => {
-    if (currentModuleIndex < allModulesFlat.length - 1) {
-      const next = allModulesFlat[currentModuleIndex + 1];
-      setActiveModuleId(next.id);
-      setActiveCategory(next.disciplineId);
-    }
-  };
-
-  // Lấy các mô-đun thuộc Category đang chọn
-  const currentDiscipline = DISCIPLINES.find((d) => d.id === activeCategory);
-
   return (
     <div className="interactive-calculators-container">
-      <PageHeader
-        title="8. Bộ Công cụ Tính toán Tương tác TCVN (14 Mô-đun)"
-        breadcrumb="Trang chủ / 8. Máy tính Tương tác TCVN"
-        description="Hệ thống máy tính kỹ thuật kết cấu chuẩn 4 tầng (Zero-Error Tolerance) phân bố theo 5 Trụ cột chuyên môn: Tải trọng & Tổ hợp (Chương 3), Bê tông Cốt thép Dầm/Sàn/Cột (Chương 4), Kết cấu Thép (Chương 5), Ổn định Tổng thể (Chương 6) và Nền móng (Chương 7)."
-      />
-
-      {/* Banner giới thiệu Kiến trúc & Tiêu chuẩn */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '20px',
-          background: 'linear-gradient(135deg, rgba(102,126,234,0.12) 0%, rgba(16,185,129,0.10) 100%)',
-          border: '1px solid rgba(102,126,234,0.35)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h2 style={{ margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Sparkles size={22} color="var(--accent-gold)" />
-              <span className="gradient-text">Hệ sinh thái Tính toán Toàn diện Đồng bộ 1-1 với Lý thuyết Nền tảng</span>
-            </h2>
-            <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.92rem', lineHeight: 1.5 }}>
-              Số hóa và tự động hóa theo <strong>5 Chuyên khoa Kết cấu</strong>: Tải trọng, Dầm – Sàn – Cột BTCT, Dầm Thép &amp; Bu lông, Ổn định Hệ thống (Lật, Trượt, P-Delta) và Móng cọc. Tích hợp trọn vẹn <strong>Phụ lục A4 &amp; Cầu nối SKILL_BRIDGE v2.1.0</strong>.
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span className="spec-badge" style={{ background: 'rgba(59, 130, 246, 0.15)', color: 'var(--accent-primary)', border: '1px solid var(--accent-primary)' }}>
-              14 Mô-đun Toàn diện
-            </span>
-            <span className="spec-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: 'var(--accent-green)', border: '1px solid var(--accent-green)' }}>
-              Chuẩn 4 Tầng TCVN
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Hệ thống Điều hướng 2 Cấp (2-Tier Navigation) */}
-      <div className="calc-nav-container">
-        {/* Cấp 1: Bộ lọc Chuyên khoa (Category Pills) */}
-        <div className="calc-discipline-nav">
-          <button
-            type="button"
-            className={`calc-discipline-btn ${activeCategory === 'overview' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('overview')}
-            title="Xem danh mục tổng quan 14 bài toán phân theo 5 chuyên môn"
-          >
-            <LayoutGrid size={17} />
-            <span>Tổng quan Danh mục</span>
-            <span className="calc-discipline-count">14</span>
-          </button>
-
-          {DISCIPLINES.map((disc) => (
-            <button
-              key={disc.id}
-              type="button"
-              className={`calc-discipline-btn ${activeCategory === disc.id ? 'active' : ''}`}
-              onClick={() => {
-                setActiveCategory(disc.id);
-                if (!disc.modules.some((m) => m.id === activeModuleId)) {
-                  setActiveModuleId(disc.modules[0].id);
-                }
-              }}
-            >
-              {disc.icon}
-              <span>{disc.label}</span>
-              <span className="calc-discipline-count">{disc.modules.length}</span>
-            </button>
-          ))}
-
-          <button
-            type="button"
-            className={`calc-discipline-btn ${activeCategory === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('all')}
-            title="Hiển thị tuần tự toàn bộ 14 mô-đun (Phục vụ thẩm tra & in ấn)"
-          >
-            <BookOpen size={17} />
-            <span>Xem Toàn bộ 14 Mô-đun</span>
-          </button>
-        </div>
-
-        {/* Cấp 2: Sub-navigation chọn mô-đun con trong Chuyên khoa */}
-        {currentDiscipline && (
-          <div className="calc-sub-nav">
-            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', marginRight: '6px' }}>
-              Bài toán trong nhóm:
-            </span>
-            {currentDiscipline.modules.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={`calc-sub-btn ${activeModuleId === m.id ? 'active' : ''}`}
-                onClick={() => setActiveModuleId(m.id)}
-              >
-                <span className="calc-sub-code">{m.code}</span>
-                <span>{m.shortTitle}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
+      {currentModule ? (
+        <>
+          <Link to="/calculators" className="catalog-back">← Danh mục máy tính</Link>
+          <h1 className="page-title">{currentModule.shortTitle}</h1>
+        </>
+      ) : <PageHeader title="Máy tính kết cấu" description="19 công cụ theo 5 nhóm chuyên môn." />}
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* VIEW 1: DASHBOARD TỔNG QUAN (OVERVIEW CATALOG)                       */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       {activeCategory === 'overview' && (
         <div>
-          {/* Search bar trong overview */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '22px' }}>
-            <div style={{ position: 'relative', flex: 1, maxWidth: '520px' }}>
-              <Search size={17} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input
-                type="text"
-                placeholder="Tìm nhanh mô-đun (VD: cột, dầm, sàn, ổn định, lật, gió, thép, bu lông)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '9px 12px 9px 38px',
-                  background: 'var(--bg-input, #1e293b)',
-                  border: '1px solid var(--border-glass)',
-                  borderRadius: '8px',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.88rem',
-                }}
-              />
-            </div>
+          {/* Search bar - prominent at top */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '10px',
+            marginBottom: '20px', padding: '14px 16px',
+            background: 'var(--bg-card)', border: '1px solid var(--border-glass)',
+            borderRadius: '12px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+          }}>
+            <Search size={20} style={{ color: 'var(--text-muted)', flex: 'none' }} />
+            <input
+              type="text"
+              aria-label="Lọc danh mục máy tính"
+              placeholder="Lọc theo bài toán hoặc tiêu chuẩn"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                flex: 1, border: 'none', outline: 'none', background: 'transparent',
+                padding: '10px 0', fontSize: '1rem', color: 'var(--text-primary)',
+                minWidth: 0,
+              }}
+            />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                style={{ fontSize: '0.8rem', padding: '6px 12px', background: 'transparent', border: '1px solid var(--border-glass)', borderRadius: '6px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                style={{
+                  fontSize: '0.82rem', padding: '6px 14px',
+                  background: 'var(--overlay-light)', border: '1px solid var(--border-glass)',
+                  borderRadius: '6px', color: 'var(--text-secondary)', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  transition: 'all 0.15s ease'
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--overlay-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--overlay-light)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
               >
-                Xóa tìm kiếm
+                <X size={14} /> Xóa
               </button>
             )}
           </div>
 
+          {searchQuery && <p role="status">{filteredDisciplines.reduce((sum, group) => sum + group.modules.length, 0)} công cụ phù hợp</p>}
+          {/* Collapsible guide illustration */}
+          <details className="calculator-illustrations" style={{ marginBottom: '20px' }} open={false}>
+            <summary style={{ minHeight: '44px', fontWeight: 600, color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ChevronDown size={16} /> Cách đọc một mô-đun tính toán
+            </summary>
+            <IllustrationSet codes={['9-01']} />
+          </details>
+
           {/* Render 5 khối chuyên môn */}
           {filteredDisciplines.map((disc) => (
-            <section key={disc.id} className="calc-catalog-section">
-              <div className="calc-catalog-header">
-                <h3 className="calc-catalog-title">
+            <section key={disc.id} className="calc-catalog-section" style={{ marginBottom: '28px' }}>
+              <div className="calc-catalog-header" style={{ marginBottom: '14px' }}>
+                <h3 className="calc-catalog-title" style={{ fontSize: '1.1rem', margin: 0 }}>
                   {disc.icon}
                   <span>{disc.label}</span>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--accent-primary)' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--accent-primary)', marginLeft: '8px' }}>
                     ({disc.standard})
                   </span>
                 </h3>
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  {disc.modules.length} công cụ tính toán
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  {disc.modules.length} công cụ
                 </span>
               </div>
 
               <div className="calc-catalog-grid">
                 {disc.modules.map((m) => (
-                  <div key={m.id} className="calc-catalog-card">
-                    <div>
-                      <div className="calc-catalog-top">
-                        <span className="calc-catalog-code">Mô-đun {m.code}</span>
-                        <span className="calc-catalog-badge">{m.badge}</span>
-                      </div>
-                      <h4 className="calc-catalog-name">{m.title}</h4>
-                      <p className="calc-catalog-desc">{m.desc}</p>
-                      <div className="calc-catalog-tags">
-                        {m.highlights.map((h, i) => (
-                          <span key={i} className="calc-catalog-tag">
-                            {h}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="calc-catalog-btn"
-                      onClick={() => handleSelectModule(m.id, disc.id)}
-                    >
-                      <span>Mở công cụ tính toán</span>
-                      <ArrowRight size={16} />
-                    </button>
-                  </div>
+                  <Link key={m.id} className="directory-module" to={`?module=${m.id}`}>
+                    <span className="directory-code">{m.code}</span>
+                    <span>{m.shortTitle}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
                 ))}
               </div>
             </section>
           ))}
+          <Link to="?view=all" className="catalog-back">Mở toàn bộ 19 công cụ để thẩm tra hoặc in</Link>
         </div>
       )}
 
@@ -525,55 +452,34 @@ export default function InteractiveCalculators() {
       {/* ─────────────────────────────────────────────────────────────────── */}
       {activeCategory !== 'overview' && activeCategory !== 'all' && (
         <div>
-          {/* Header breadcrumb & Next/Prev switcher */}
-          <div className="calc-focused-header">
-            <div className="calc-breadcrumb">
-              <span>Mục 8</span>
-              <span>/</span>
-              <span>{currentDiscipline?.label}</span>
-              <span>/</span>
-              <strong>Mô-đun {currentModule.code}: {currentModule.shortTitle}</strong>
-              <span className="spec-badge" style={{ marginLeft: '6px', fontSize: '0.72rem' }}>
-                {currentModule.standard}
-              </span>
-            </div>
-
-            <div className="calc-step-switcher">
-              <button
-                type="button"
-                className="calc-step-btn"
-                onClick={handlePrevModule}
-                disabled={currentModuleIndex === 0}
-                title="Chuyển sang mô-đun liền trước"
-              >
-                <ArrowLeft size={14} />
-                <span>Trước</span>
-              </button>
-
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                {currentModuleIndex + 1} / {allModulesFlat.length}
-              </span>
-
-              <button
-                type="button"
-                className="calc-step-btn"
-                onClick={handleNextModule}
-                disabled={currentModuleIndex === allModulesFlat.length - 1}
-                title="Chuyển sang mô-đun tiếp theo"
-              >
-                <span>Sau</span>
-                <ArrowRight size={14} />
-              </button>
-            </div>
-          </div>
+          <label className="module-picker">Đổi bài toán
+            <select value={currentModule.id} onChange={event => navigate(`?module=${event.target.value}`)}>
+              {DISCIPLINES.map(group => (
+                <optgroup key={group.id} label={group.label}>
+                  {group.modules.map(module => (
+                    <option key={module.id} value={module.id}>{module.code} · {module.shortTitle}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <details className="module-scope" key={currentModule.id}>
+            <summary>Phạm vi và tiêu chuẩn</summary>
+            <p>{currentModule.standard}</p>
+            <p>{currentModule.desc}</p>
+          </details>
+          <CalculatorReferenceFigures key={currentModule.code} codes={calculatorIllustrations[currentModule.code]} />
 
           {/* Render duy nhất component đang active */}
+          {['wind', 'combos'].includes(currentModule.id) && (
+            <p className="phase2-note">Đã đồng bộ hệ số độ tin cậy tải trọng gió ULS γf = 2,1 áp dụng trên W₃ₛ,₁₀ = 0,852·W₀ theo Điều 10.1.6 &amp; 10.2.2 TCVN 2737:2023 cho cả mô-đun cơ bản và bộ tạo tổ hợp ETABS nâng cao (P1).</p>
+          )}
           {currentModule.component}
         </div>
       )}
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* VIEW 3: XEM TOÀN BỘ 14 MÔ-ĐUN (AUDIT / PRINT MODE)                  */}
+      {/* VIEW 3: XEM TOÀN BỘ 19 MÔ-ĐUN (AUDIT / PRINT MODE)                  */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       {activeCategory === 'all' && (
         <div>
@@ -594,17 +500,10 @@ export default function InteractiveCalculators() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FileCheck2 size={20} color="var(--accent-primary)" />
               <span style={{ fontSize: '0.92rem', color: 'var(--text-primary)', fontWeight: 600 }}>
-                Chế độ Thẩm tra Toàn diện: Hiển thị tuần tự 14 Mô-đun tính toán phân theo 5 Chuyên khoa
+                Chế độ Thẩm tra Toàn diện: Hiển thị tuần tự 19 Mô-đun tính toán phân theo 5 Chuyên khoa
               </span>
             </div>
-            <button
-              type="button"
-              className="calc-action-btn"
-              onClick={() => setActiveCategory('overview')}
-              style={{ padding: '4px 12px', fontSize: '0.82rem' }}
-            >
-              Về Tổng quan Danh mục
-            </button>
+            <Link to="/calculators" className="catalog-back">Về danh mục máy tính</Link>
           </div>
 
           {/* Khối I: Tải trọng & Tổ hợp */}
@@ -617,11 +516,12 @@ export default function InteractiveCalculators() {
             <CalcLiveLoadReduction />
             <CalcWindTCVN2737 />
             <CalcLoadCombination />
+            <CalcComboGeneratorPro />
           </div>
 
           {/* Khối II: Bê tông Cốt thép */}
           <div style={{ marginBottom: '36px' }}>
-            <h3 style={{ borderBottom: '2px solid var(--accent-green)', paddingBottom: '8px', color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ borderBottom: '2px solid var(--text-success)', paddingBottom: '8px', color: 'var(--text-success)', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Building2 size={22} />
               <span>PHẦN II: KẾT CẤU BÊ TÔNG CỐT THÉP (TCVN 5574:2018)</span>
             </h3>
@@ -631,6 +531,7 @@ export default function InteractiveCalculators() {
             <CalcTwoWaySlab />
             <CalcPunchingShear />
             <CalcAnchorageLap />
+            <CalcRCSpecialDurability />
           </div>
 
           {/* Khối III: Kết cấu Thép */}
@@ -641,24 +542,27 @@ export default function InteractiveCalculators() {
             </h3>
             <CalcSteelBeam />
             <CalcBoltCapacity />
+            <CalcSteelBasePurlinStrut />
           </div>
 
           {/* Khối IV: Ổn định Tổng thể Công trình */}
           <div style={{ marginBottom: '36px' }}>
-            <h3 style={{ borderBottom: '2px solid #ef4444', paddingBottom: '8px', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ borderBottom: '2px solid #ef4444', paddingBottom: '8px', color: 'var(--text-danger)', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <RotateCw size={22} />
               <span>PHẦN IV: ỔN ĐỊNH TỔNG THỂ CÔNG TRÌNH (TCVN 2737 / TCVN 5574)</span>
             </h3>
             <CalcGlobalStabilityCheck />
+            <CalcPTFireBptcPro />
           </div>
 
           {/* Khối V: Địa kỹ thuật & Móng */}
           <div style={{ marginBottom: '36px' }}>
             <h3 style={{ borderBottom: '2px solid #8b5cf6', paddingBottom: '8px', color: '#8b5cf6', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <CheckCircle size={22} />
-              <span>PHẦN V: ĐỊA KỸ THUẬT &amp; NỀN MÓNG (TCVN 10304:2014)</span>
+              <span>PHẦN V: ĐỊA KỸ THUẬT &amp; NỀN MÓNG</span>
             </h3>
             <CalcPileCapacity />
+            <CalcGeoSanityAndFem />
           </div>
         </div>
       )}

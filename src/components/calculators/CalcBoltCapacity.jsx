@@ -132,11 +132,11 @@ export default function CalcBoltCapacity() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Đường kính Bu lông (Bảng B.9)</label>
-            <select value={boltCode} onChange={(e) => setBoltCode(e.target.value)} className="calc-select">
+            <label htmlFor="CalcBoltCapacity-boltCode">Đường kính Bu lông (Bảng B.9)</label>
+            <select id="CalcBoltCapacity-boltCode" name="boltCode" value={boltCode} onChange={(e) => setBoltCode(e.target.value)} className="calc-select">
               {Object.keys(BOLT_DIAMETERS_TCVN5575).map((bKey) => (
                 <option key={bKey} value={bKey}>
                   {bKey} (d = {BOLT_DIAMETERS_TCVN5575[bKey].d} mm, A = {BOLT_DIAMETERS_TCVN5575[bKey].A} mm²)
@@ -146,8 +146,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Cấp bền Bu lông (TCVN 5575:2024 Bảng B.8)</label>
-            <select value={grade} onChange={(e) => setGrade(e.target.value)} className="calc-select">
+            <label htmlFor="CalcBoltCapacity-grade">Cấp bền Bu lông (TCVN 5575:2024 Bảng B.8)</label>
+            <select id="CalcBoltCapacity-grade" name="grade" value={grade} onChange={(e) => setGrade(e.target.value)} className="calc-select">
               {Object.keys(BOLT_GRADES_TCVN5575).map((gKey) => (
                 <option key={gKey} value={gKey}>
                   Cấp bền {gKey} (f_vb = {BOLT_GRADES_TCVN5575[gKey].fvb} MPa — {BOLT_GRADES_TCVN5575[gKey].astmEquiv})
@@ -157,8 +157,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Số lượng mặt cắt tính toán <var>n<sub>v</sub></var></label>
-            <select value={nv} onChange={(e) => setNv(Number(e.target.value))} className="calc-select">
+            <label htmlFor="CalcBoltCapacity-nv">Số lượng mặt cắt tính toán <var>n<sub>v</sub></var></label>
+            <select id="CalcBoltCapacity-nv" name="nv" value={nv} onChange={(e) => setNv(Number(e.target.value))} className="calc-select">
               <option value="1">nv = 1 (Cắt đơn - 1 mặt phẳng trượt)</option>
               <option value="2">nv = 2 (Cắt đôi - 2 bản giằng kẹp 2 bên)</option>
               <option value="3">nv = 3</option>
@@ -167,8 +167,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Mác thép bản mã / bản cánh ghép</label>
-            <select value={plateSteel} onChange={(e) => setPlateSteel(e.target.value)} className="calc-select">
+            <label htmlFor="CalcBoltCapacity-plateSteel">Mác thép bản mã / bản cánh ghép</label>
+            <select id="CalcBoltCapacity-plateSteel" name="plateSteel" value={plateSteel} onChange={(e) => setPlateSteel(e.target.value)} className="calc-select">
               {Object.keys(PLATE_STEELS_TCVN5575).map((pKey) => (
                 <option key={pKey} value={pKey}>
                   {PLATE_STEELS_TCVN5575[pKey].name}
@@ -178,8 +178,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Tổng bề dày nhỏ nhất bản thép ép mặt <var>(&sum;t)<sub>min</sub></var> (mm)</label>
-            <input
+            <label htmlFor="CalcBoltCapacity-sumTMin">Tổng bề dày nhỏ nhất bản thép ép mặt <var>(&sum;t)<sub>min</sub></var> (mm)</label>
+            <input id="CalcBoltCapacity-sumTMin" name="sumTMin"
               type="number"
               min="3"
               max="120"
@@ -191,8 +191,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Hệ số điều kiện làm việc bu lông <var>&gamma;<sub>b</sub></var></label>
-            <select
+            <label htmlFor="CalcBoltCapacity-gammaB">Hệ số điều kiện làm việc bu lông <var>&gamma;<sub>b</sub></var></label>
+            <select id="CalcBoltCapacity-gammaB" name="gammaB"
               value={String(gammaB)}
               onChange={(e) => setGammaB(parseFloat(e.target.value))}
               className="calc-select"
@@ -204,8 +204,8 @@ export default function CalcBoltCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Lực cắt tính toán tác dụng lên 1 bu lông <var>V</var> (kN)</label>
-            <input
+            <label htmlFor="CalcBoltCapacity-shearForceV">Lực cắt tính toán tác dụng lên 1 bu lông <var>V</var> (kN)</label>
+            <input id="CalcBoltCapacity-shearForceV" name="shearForceV"
               type="number"
               min="1"
               max="1000"
@@ -418,7 +418,7 @@ export default function CalcBoltCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Nbs} kN</td>
                         <td style={{ textAlign: 'right' }}>{shearForceV} kN</td>
                         <td style={{ textAlign: 'center' }}>{(shearForceV / result.Nbs).toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.Nbs >= shearForceV ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: result.Nbs >= shearForceV ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>
                           {result.Nbs >= shearForceV ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>
@@ -428,7 +428,7 @@ export default function CalcBoltCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Nbp} kN</td>
                         <td style={{ textAlign: 'right' }}>{shearForceV} kN</td>
                         <td style={{ textAlign: 'center' }}>{(shearForceV / result.Nbp).toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.Nbp >= shearForceV ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: result.Nbp >= shearForceV ? 'var(--text-success)' : 'var(--text-danger)', fontWeight: 700 }}>
                           {result.Nbp >= shearForceV ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>

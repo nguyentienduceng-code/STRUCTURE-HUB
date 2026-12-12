@@ -26,21 +26,22 @@ assert.ok(etaSafe.policyAdvice.includes('Value Engineering'));
 assert.ok(etaFail.policyAdvice.includes('HOLD POINT'));
 console.log('[PASS] Tinh hoa 1 (Policy Engine & 4 mức η 🟢/🟡/🟠/🔴): ĐẠT 100%.');
 
-// 2. Kiểm thử Mô-đun 1: Gió TCVN 2737:2023
+// 2. Kiểm thử Mô-đun 1: Gió TCVN 2737:2023 (W_3s,10 = 0.852*W_0, gamma_f = 2.1)
 const windRes = calculateWindTCVN2737({
   zone: 'II-A',
   terrain: 'B',
   z: 20,
   c: 0.8,
   gf: 0.85,
-  gammaF: 1.25,
+  gammaF: 2.1,
   allowableWd: 1.5,
 });
 assert.equal(windRes.valid, true);
+assert.equal(windRes.W3s10, +(0.852 * 0.83).toFixed(4));
 assert.equal(windRes.kz, +(2.01 * Math.pow(20 / 275, 2 / 9.5)).toFixed(4));
-assert.equal(windRes.Wk, +(0.83 * (2.01 * Math.pow(20 / 275, 2 / 9.5)) * 0.8 * 0.85).toFixed(3));
-assert.equal(windRes.Wd, +(1.25 * (0.83 * (2.01 * Math.pow(20 / 275, 2 / 9.5)) * 0.8 * 0.85)).toFixed(3));
-console.log(`[PASS] Mô-đun 1 (Gió TCVN 2737:2023): k(z)=${windRes.kz}, Wk=${windRes.Wk} kN/m², Wd=${windRes.Wd} kN/m² (Sai số = 0.00%).`);
+assert.equal(windRes.Wk, +(0.852 * 0.83 * (2.01 * Math.pow(20 / 275, 2 / 9.5)) * 0.8 * 0.85).toFixed(3));
+assert.equal(windRes.Wd, +(2.1 * (0.852 * 0.83 * (2.01 * Math.pow(20 / 275, 2 / 9.5)) * 0.8 * 0.85)).toFixed(3));
+console.log(`[PASS] Mô-đun 1 (Gió TCVN 2737:2023): W3s10=${windRes.W3s10}, k(z)=${windRes.kz}, Wk=${windRes.Wk} kN/m², Wd=${windRes.Wd} kN/m² (Sai số = 0.00%).`);
 
 // 3. Kiểm thử Mô-đun 2: Chiết giảm hoạt tải sàn (TCVN 2737:2023 Điều 8.2)
 const llRes = calculateLiveLoadReduction({

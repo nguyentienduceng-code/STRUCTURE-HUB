@@ -118,52 +118,52 @@ export default function CalcPunchingShear() {
         <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Chiều cao sàn h / a (mm)</label>
+            <label htmlFor="CalcPunchingShear-h">Chiều cao sàn h / a (mm)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <input type="number" min="100" max="1500" value={h} onChange={(e) => setH(e.target.value)} className="calc-input" />
-              <input type="number" min="10" value={a} onChange={(e) => setA(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-h" name="h" type="number" min="100" max="1500" value={h} onChange={(e) => setH(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-a" name="a" aria-label="Lớp bảo vệ thép" type="number" min="10" value={a} onChange={(e) => setA(e.target.value)} className="calc-input" />
             </div>
           </div>
           <div className="calc-field">
-            <label>Kích thước cột b<sub>c</sub> × h<sub>c</sub> (mm)</label>
+            <label htmlFor="CalcPunchingShear-columnB">Kích thước cột b<sub>c</sub> × h<sub>c</sub> (mm)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <input type="number" min="100" max="3000" value={columnB} onChange={(e) => setColumnB(e.target.value)} className="calc-input" />
-              <input type="number" min="100" max="3000" value={columnH} onChange={(e) => setColumnH(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-columnB" name="columnB" type="number" min="100" max="3000" value={columnB} onChange={(e) => setColumnB(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-columnH" name="columnH" aria-label="Chiều dài cột" type="number" min="100" max="3000" value={columnH} onChange={(e) => setColumnH(e.target.value)} className="calc-input" />
             </div>
           </div>
           <div className="calc-field">
-            <label>Vị trí cột</label>
-            <select value={columnPosition} onChange={(e) => setColumnPosition(e.target.value)} className="calc-select">
+            <label htmlFor="CalcPunchingShear-columnPosition">Vị trí cột</label>
+            <select id="CalcPunchingShear-columnPosition" name="columnPosition" value={columnPosition} onChange={(e) => setColumnPosition(e.target.value)} className="calc-select">
               {Object.entries(positionLabel).map(([k, v]) => (<option key={k} value={k}>{v}</option>))}
             </select>
           </div>
           <div className="calc-field">
-            <label>Bê tông</label>
-            <select value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
+            <label htmlFor="CalcPunchingShear-concrete">Bê tông</label>
+            <select id="CalcPunchingShear-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} className="calc-select">
               {Object.values(CONCRETE_GRADES_TCVN5574).map((c) => (
                 <option key={c.code} value={c.code}>{c.code} (R_bt = {c.Rbt} MPa)</option>
               ))}
             </select>
           </div>
           <div className="calc-field">
-            <label>Nội lực tại cột (F, M<sub>x</sub>, M<sub>y</sub>)</label>
+            <label htmlFor="CalcPunchingShear-F">Nội lực tại cột (F, M<sub>x</sub>, M<sub>y</sub>)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-              <input type="number" min="0" value={F} onChange={(e) => setF(e.target.value)} className="calc-input" />
-              <input type="number" value={Mbx} onChange={(e) => setMbx(e.target.value)} className="calc-input" />
-              <input type="number" value={Mby} onChange={(e) => setMby(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-F" name="F" type="number" min="0" value={F} onChange={(e) => setF(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-Mbx" name="Mbx" aria-label="Mô men theo phương x" type="number" value={Mbx} onChange={(e) => setMbx(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-Mby" name="Mby" aria-label="Mô men theo phương y" type="number" value={Mby} onChange={(e) => setMby(e.target.value)} className="calc-input" />
             </div>
           </div>
           <div className="calc-field">
-            <label>Cốt đai chống chọc thủng (tuỳ chọn)</label>
+            <label htmlFor="CalcPunchingShear-stirrupRebar">Cốt đai chống chọc thủng (tuỳ chọn)</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.6fr 1fr 1fr', gap: '8px' }}>
-              <select value={stirrupRebar} onChange={(e) => setStirrupRebar(e.target.value)} className="calc-select">
+              <select id="CalcPunchingShear-stirrupRebar" name="stirrupRebar" value={stirrupRebar} onChange={(e) => setStirrupRebar(e.target.value)} className="calc-select">
                 {Object.values(REBAR_GRADES_TCVN5574).map((r) => (
                   <option key={r.code} value={r.code}>{r.code}</option>
                 ))}
               </select>
-              <input type="number" min="4" max="25" placeholder="Ø" value={stirrupDia} onChange={(e) => setStirrupDia(e.target.value)} className="calc-input" />
-              <input type="number" min="1" max="6" placeholder="Nhánh" value={stirrupLegs} onChange={(e) => setStirrupLegs(e.target.value)} className="calc-input" />
-              <input type="number" min="50" max="300" placeholder="Bước s" value={stirrupSpacing} onChange={(e) => setStirrupSpacing(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-stirrupDia" name="stirrupDia" aria-label="Đường kính đai" type="number" min="4" max="25" placeholder="Ø" value={stirrupDia} onChange={(e) => setStirrupDia(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-stirrupLegs" name="stirrupLegs" aria-label="Số nhánh đai" type="number" min="1" max="6" placeholder="Nhánh" value={stirrupLegs} onChange={(e) => setStirrupLegs(e.target.value)} className="calc-input" />
+              <input id="CalcPunchingShear-stirrupSpacing" name="stirrupSpacing" aria-label="Khoảng cách đai" type="number" min="50" max="300" placeholder="Bước s" value={stirrupSpacing} onChange={(e) => setStirrupSpacing(e.target.value)} className="calc-input" />
             </div>
           </div>
         </div>

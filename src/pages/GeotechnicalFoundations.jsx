@@ -1,17 +1,19 @@
+import ChapterSections from '../components/ChapterSections';
+import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
+import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
-import { 
-  BookOpen, 
-   
-   
-  
-  ShieldAlert,
-   
-  HelpCircle,
-  
-  CheckCircle
-} from 'lucide-react';
+import { ExcavationDiagram, FootingPressureDiagram } from '../components/TechnicalDiagrams';
+import { BookOpen, ShieldAlert, HelpCircle, CheckCircle } from 'lucide-react';
+
+const chapterSections = [
+  ["uls", "7.1. Sức chịu tải"],
+  ["shallow", "7.2. Móng nông & hố đào"],
+  ["deep", "7.3. Móng cọc"],
+  ["sls", "7.4. Lún & biến dạng"],
+  ["calcs", "7.5. Bộ tính địa kỹ thuật"],
+];
 
 export default function GeotechnicalFoundations() {
   const [activeTab, setActiveTab] = useState('uls');
@@ -73,133 +75,49 @@ export default function GeotechnicalFoundations() {
 
   return (
     <div>
-      <style>{`
-        
-        
-        
-        
-        
-        @media (max-width: 768px) {
-          
-          
-        }
-        .geo-section {
-          animation: fadeIn 0.4s ease-out;
-        }
-
-        .formula-line {
-          font-size: clamp(1rem, 2vw, 1.1rem);
-          color: var(--text-formula);
-          font-weight: 700;
-          margin-bottom: 8px;
-          flex-wrap: wrap;
-        }
-        .formula-units {
-          font-size: 0.85rem;
-          color: var(--accent-secondary);
-          margin-top: 4px;
-        }
-        .params-list {
-          list-style: none;
-          padding-left: 0;
-          margin: 12px 0 0 0;
-        }
-        .params-list li {
-          display: flex;
-          align-items: flex-start;
-          gap: 8px;
-          margin-bottom: 8px;
-          font-size: 0.92rem;
-        }
-        .bullet-purple {
-          color: var(--accent-primary);
-          font-weight: bold;
-          margin-top: -2px;
-        }
-        .grid-half {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        @media (max-width: 900px) {
-          .grid-half {
-            grid-template-columns: 1fr;
-          }
-        }
-        .highlight-text {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-        .spec-badge {
-          background: rgba(139, 92, 246, 0.1);
-          color: var(--accent-primary);
-          padding: 2px 8px;
-          border-radius: 4px;
-          font-size: 0.95rem;
-          font-weight: 600;
-          border: 1px solid rgba(139, 92, 246, 0.2);
-        }
-      `}</style>
-
       <PageHeader 
-        title="Cơ sở Địa kỹ thuật & Thiết kế Nền móng"
-        breadcrumbText="Cơ sở Địa kỹ thuật & Thiết kế Nền móng"
+        title="7. Nền móng & Địa kỹ thuật Hố đào sâu"
+        breadcrumbText="7. Nền móng & Hố đào sâu"
         descriptionTitle="Nguyên lý Địa kỹ thuật Nền móng và Thiết kế Tiêu chuẩn"
         descriptionIcon={BookOpen}
-        description={<>Hệ thống tra cứu chuyên sâu về triết lý sức chịu tải đất nền, các công thức thực hành thiết kế móng nông theo <strong>TCVN 9362:2012</strong>, móng cọc sâu theo tiêu chuẩn mới <strong>TCVN 10304:2014</strong>, độ lún SLS, và các widget tính toán kỹ thuật.</>}
+        description={<>Hệ thống tra cứu chuyên sâu về triết lý sức chịu tải đất nền, thiết kế móng nông theo <strong>TCVN 9362:2026</strong> &amp; phân loại đất <strong>TCVN 5746:2024</strong>, móng cọc sâu theo <strong>TCVN 10304:2025</strong>, địa kỹ thuật hố đào sâu (Plaxis HS/HS-Small) và các widget tính toán kỹ thuật.</>}
       />
 
       {/* Tabs Navigation */}
-      <div className="tab-nav">
-        <button className={`tab-btn ${activeTab === 'uls' ? 'active' : ''}`} onClick={() => setActiveTab('uls')}>
-          7.1. Triết lý Sức chịu tải (ULS)
-        </button>
-        <button className={`tab-btn ${activeTab === 'shallow' ? 'active' : ''}`} onClick={() => setActiveTab('shallow')}>
-          7.2. Móng nông thực hành (9362)
-        </button>
-        <button className={`tab-btn ${activeTab === 'deep' ? 'active' : ''}`} onClick={() => setActiveTab('deep')}>
-          7.3. Móng cọc sâu (10304:2025)
-        </button>
-        <button className={`tab-btn ${activeTab === 'sls' ? 'active' : ''}`} onClick={() => setActiveTab('sls')}>
-          7.4. Lý thuyết Biến dạng (SLS)
-        </button>
-        <button className={`tab-btn ${activeTab === 'calcs' ? 'active' : ''}`} onClick={() => setActiveTab('calcs')}>
-          7.5. Bộ tính toán Địa kỹ thuật
-        </button>
-      </div>
+      <ChapterSections items={chapterSections} value={activeTab} onChange={setActiveTab} />
 
       {/* Tab 1: Triết lý Sức chịu tải (ULS) */}
       {activeTab === 'uls' && (
-        <div className="geo-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="7.1.1. Phân loại & Định nghĩa các loại Sức chịu tải">
-              <p style={{ lineHeight: 1.6 }}>
+              <p>
                 Trong thiết kế móng theo trạng thái giới hạn cường độ (ULS), ta cần phân biệt rõ ràng 5 định nghĩa sức chịu tải nền đất để tránh nhầm lẫn nghiêm trọng trong việc áp dụng hệ số an toàn:
               </p>
               
-              <ul className="bullet-list" style={{ fontSize: '0.92rem', marginTop: '12px' }}>
-                <li style={{ marginBottom: '10px' }}>
+              <ul className="bullet-list content-detail content-spacing">
+                <li>
                   <strong>Sức chịu tải cực hạn gộp (Gross Ultimate Bearing Capacity - <var>q</var><sub>ult</sub>):</strong> Cường độ áp lực lớn nhất tại cao độ đáy móng mà tại đó nền đất bị phá hoại cắt trượt hoàn toàn.
                 </li>
-                <li style={{ marginBottom: '10px' }}>
+                <li>
                   <strong>Sức chịu tải cực hạn tịnh (Net Ultimate Bearing Capacity - <var>q</var><sub>net(u)</sub>):</strong> Phần chênh lệch giữa sức chịu tải cực hạn và áp lực do trọng lượng cột đất phủ xung quanh móng:
                   <div className="formula-block">
                     <var>q</var><sub>net(u)</sub> = <var>q</var><sub>ult</sub> - <var>&gamma;</var> &middot; <var>D</var><sub>f</sub>
                   </div>
                 </li>
-                <li style={{ marginBottom: '10px' }}>
+                <li>
                   <strong>Sức chịu tải an toàn tịnh (Net Safe Bearing Capacity - <var>q</var><sub>net(safe)</sub>):</strong> Cường độ áp lực tịnh cho phép truyền lên nền đất sau khi đã chia cho hệ số an toàn <var>F</var><sub>s</sub> (thường chọn từ 2.5 đến 3.0):
                   <div className="formula-block">
                     <var>q</var><sub>net(safe)</sub> = <span className="fraction"><span className="numerator"><var>q</var><sub>net(u)</sub></span><span className="denominator"><var>F</var><sub>s</sub></span></span>
                   </div>
                 </li>
-                <li style={{ marginBottom: '10px' }}>
+                <li>
                   <strong>Sức chịu tải an toàn gộp (Gross Safe Bearing Capacity - <var>q</var><sub>safe</sub>):</strong> Tổng áp lực gộp lớn nhất được phép đặt lên đáy móng để đảm bảo an toàn cắt trượt:
                   <div className="formula-block">
                     <var>q</var><sub>safe</sub> = <var>q</var><sub>net(safe)</sub> + <var>&gamma;</var> &middot; <var>D</var><sub>f</sub>
                   </div>
                 </li>
-                <li style={{ marginBottom: '10px' }}>
+                <li>
                   <strong>Áp lực mang tải cho phép (Allowable Bearing Pressure - <var>q</var><sub>all</sub>):</strong> Giá trị áp lực lớn nhất được khống chế bởi cả điều kiện sức chịu tải (ULS) và điều kiện lún giới hạn cho phép của công trình (SLS):
                   <div className="formula-block">
                     <var>q</var><sub>all</sub> = min(<var>q</var><sub>safe</sub>, <var>q</var><sub>lún cho phép</sub>)
@@ -209,7 +127,7 @@ export default function GeotechnicalFoundations() {
             </CollapsibleSection>
 
             <CollapsibleSection title="7.1.2. So sánh 4 Lý thuyết Sức chịu tải Kinh điển">
-              <p style={{ lineHeight: 1.6, marginBottom: '12px' }}>
+              <p className="content-intro">
                 Lịch sử cơ học đất ghi nhận 4 thuyết tính toán sức chịu tải cực hạn móng nông phổ biến, phát triển từ mô hình đơn giản đến các mô hình thực hành sát thực tế:
               </p>
               
@@ -259,16 +177,18 @@ export default function GeotechnicalFoundations() {
               </div>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['7-01']} />
+
         </div>
       )}
 
-      {/* Tab 2: Móng nông thực hành (TCVN 9362:2012) */}
+      {/* Tab 2: Móng nông thực hành (TCVN 9362:2026) */}
       {activeTab === 'shallow' && (
-        <div className="geo-section">
+        <div className="chapter-content">
           <div className="grid-half">
-            <CollapsibleSection defaultOpen={false} title="7.2.1. Sức chịu tải tính toán của Đất nền R (TCVN 9362:2012)">
-              <p style={{ lineHeight: 1.6 }}>
-                Theo tiêu chuẩn thiết kế nền nhà và công trình <strong>TCVN 9362:2012</strong>, cường độ tính toán của đất nền dưới đáy móng <var>R</var> (kPa) được xác định bằng công thức nửa thực nghiệm:
+            <CollapsibleSection defaultOpen={false} title="7.2.1. Sức chịu tải tính toán của Đất nền R (TCVN 9362:2026)">
+              <p>
+                Theo tiêu chuẩn thiết kế nền nhà và công trình <strong>TCVN 9362:2026</strong> (thay thế TCVN 9362:2012, đồng bộ TCVN 5746:2024 và cấp hậu quả QCVN 03:2022/BXD), áp lực tính toán của đất nền dưới đáy móng <var>R</var> (kPa) được xác định bằng công thức:
               </p>
               
               <div className="formula-card">
@@ -278,8 +198,8 @@ export default function GeotechnicalFoundations() {
                 <div className="formula-desc">Đơn vị: kPa (hoặc kN/m²); <var>b</var>: chiều rộng móng (m); <var>h</var>: chiều sâu chôn móng (m)</div>
               </div>
 
-              <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>Ý nghĩa các hệ số:</h4>
-              <ul className="params-list" style={{ fontSize: '0.9rem' }}>
+              <h4 className="content-subtitle">Ý nghĩa các hệ số:</h4>
+              <ul className="params-list content-detail">
                 <li><span className="bullet-purple">»</span> <strong><var>m</var><sub>1</sub>, <var>m</var><sub>2</sub>:</strong> Hệ số điều kiện làm việc của đất nền và hệ số quy mô công trình (tra bảng theo loại đất).</li>
                 <li><span className="bullet-purple">»</span> <strong><var>k</var><sub>tc</sub>:</strong> Hệ số tin cậy (thường lấy bằng 1.0 đến 1.1).</li>
                 <li><span className="bullet-purple">»</span> <strong><var>A</var>, <var>B</var>, <var>D</var>:</strong> Các hệ số không thứ nguyên tra cứu phụ thuộc góc ma sát trong tính toán <var>&phi;</var><sub>II</sub> của đất dưới đáy móng.</li>
@@ -289,13 +209,13 @@ export default function GeotechnicalFoundations() {
             </CollapsibleSection>
 
             <CollapsibleSection title="7.2.2. Ảnh hưởng của Nước ngầm & Kiểm tra chọc thủng đài móng">
-              <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>1. Sự suy giảm sức chịu tải do mực nước ngầm:</h4>
-              <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
+              <h4 className="content-subtitle">1. Sự suy giảm sức chịu tải do mực nước ngầm:</h4>
+              <p className="content-detail">
                 Khi mực nước ngầm dâng cao lên trên đáy móng, lực đẩy nổi Archimedes làm giảm trọng lượng riêng hữu hiệu của đất (<var>&gamma;</var><sub>sub</sub> &asymp; <var>&gamma;</var><sub>sat</sub> - 10 kN/m³). Trọng lượng riêng giảm gần 50% sẽ trực tiếp làm giảm sức chịu tải của nền đất tới 30% - 50%. Do đó, thiết kế bắt buộc phải dùng trị số <var>&gamma;</var><sub>nổi</sub> cho phần đất ngập nước dưới đáy móng.
               </p>
 
-              <h4 style={{ color: 'var(--text-primary)', marginTop: '16px', marginBottom: '8px' }}>2. Kiểm tra chọc thủng móng đơn và móng bè (TCVN 5574:2018):</h4>
-              <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
+              <h4 className="content-subtitle content-spacing">2. Kiểm tra chọc thủng móng đơn và móng bè (TCVN 5574:2018):</h4>
+              <p className="content-detail">
                 Lực nén cột truyền xuống đài móng gây ứng suất chọc thủng cục bộ làm nứt vỡ đài theo hình tháp cụt 45 độ. Tiêu chuẩn khống chế điều kiện chống chọc thủng của bê tông đài móng:
               </p>
               
@@ -306,23 +226,44 @@ export default function GeotechnicalFoundations() {
                 <div className="formula-desc"><var>F</var>: Lực chọc thủng tính toán; <var>R</var><sub>bt</sub>: Cường độ kéo bê tông; <var>u</var><sub>m</sub>: Chu vi trung bình tháp chọc thủng; <var>h</var><sub>0</sub>: Chiều cao làm việc đài móng</div>
               </div>
               
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+              <p className="content-detail">
                 Nếu chiều dày đài móng <var>h</var><sub>0</sub> không đủ chịu chọc thủng, ta phải chủ động gia tăng chiều dày đài móng hoặc bố trí cốt thép đai, cốt thép xiên chống chọc thủng bên trong đài.
               </p>
             </CollapsibleSection>
           </div>
+
+          <IllustrationSet codes={['7-02']} />
+
+          <div className="diagram-grid">
+            <FootingPressureDiagram />
+            <ExcavationDiagram />
+          </div>
+
+          <CollapsibleSection defaultOpen={true} title="7.2.3. Ví dụ móng đơn và sàng lọc ảnh hưởng hố đào">
+            <div className="worked-example-text">
+              <p className="space-after-small">
+                <strong>Đề bài:</strong> Móng đơn b × l = 2,6 × 3,2 m, sâu d<sub>1</sub> = 2,0 m (Cấp hậu quả C2), N<sub>tc</sub> = 1.450 kN, M<sub>tc</sub> = 85 kN·m. Đất á sét (φ<sub>II</sub> = 20°, c<sub>II</sub> = 18 kPa, γ<sub>II</sub> = 18,5 kN/m³, E = 16.000 kPa, γ<sub>c1</sub> = 1,2, γ<sub>c2</sub> = 1,0, k = 1,0). Cách biên 10 m có hố đào sâu H<sub>đào</sub> = 8,0 m.
+              </p>
+              <ul className="bullet-list">
+                <li><strong>Áp lực nền quy ước (TCVN 9362:2026):</strong> M<sub>γ</sub> = 0,515; M<sub>q</sub> = 3,059; M<sub>c</sub> = 5,657 → <strong>R = 284,1 kPa</strong>.</li>
+                <li><strong>Kiểm tra đáy móng (TTGH2):</strong> p<sub>tb</sub> = <strong>214,3 kPa</strong> ≤ R (η = 0,754 — ĐẠT); p<sub>max</sub> = <strong>233,4 kPa</strong> ≤ 1,2R = 340,9 kPa (η = 0,685 — ĐẠT).</li>
+                <li><strong>Tính lún cộng từng lớp (TTGH2):</strong> Dừng tại σ<sub>zp</sub> ≤ 0,5σ<sub>zg</sub> (H<sub>c</sub> = 4,0 m) → <strong>S = 20,5 mm</strong> ≪ S<sub>u</sub> = 80 mm (η = 0,256 — ĐẠT).</li>
+                <li><strong>Vùng ảnh hưởng hố đào sâu:</strong> Điều 8.37 xác định bán kính sơ bộ theo loại tường và hệ chống giữ. Đề bài chưa nêu hệ chống giữ. Điều 8.36 yêu cầu dự báo địa kỹ thuật cho công trình nằm trong vùng ảnh hưởng sơ bộ.</li>
+              </ul>
+            </div>
+          </CollapsibleSection>
         </div>
       )}
 
-      {/* Tab 3: Móng cọc sâu (TCVN 10304:2014) */}
+      {/* Tab 3: Móng cọc sâu (TCVN 10304:2025) */}
       {activeTab === 'deep' && (
-        <div className="geo-section">
-          <CollapsibleSection defaultOpen={false} title="7.3.1. Cập nhật quan trọng theo Tiêu chuẩn Mới TCVN 10304:2014">
+        <div className="chapter-content">
+          <CollapsibleSection defaultOpen={false} title="7.3.1. Cập nhật quan trọng theo Tiêu chuẩn Mới TCVN 10304:2025">
             <div className="grid-half">
               <div>
-                <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>1. Phân cấp hậu quả công trình & Hệ số tầm quan trọng (<var>&gamma;</var><sub>n</sub>):</h4>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
-                  Tiêu chuẩn mới <strong>TCVN 10304:2014</strong> đồng bộ trực tiếp với QCVN 03:2022/BXD, yêu cầu tính toán thiết kế lực dọc trục đầu cọc nhân với hệ số tầm quan trọng <var>&gamma;</var><sub>n</sub>:
+                <h4 className="content-subtitle">1. Phân cấp hậu quả công trình & Hệ số tầm quan trọng (<var>&gamma;</var><sub>n</sub>):</h4>
+                <p className="content-detail">
+                  Tiêu chuẩn mới <strong>TCVN 10304:2025</strong> (thay thế TCVN 10304:2014) đồng bộ trực tiếp với QCVN 03:2022/BXD (C1: γ<sub>n</sub> = 1,00; C2: γ<sub>n</sub> = 1,15; C3: γ<sub>n</sub> = 1,20; và cọc khoan nhồi cát q<sub>b</sub> = 120 N<sub>b</sub>), yêu cầu kiểm tra sức chịu tải thiết kế với hệ số <var>&gamma;</var><sub>n</sub>:
                 </p>
                 <ul className="params-list" style={{ fontSize: '0.88rem', marginLeft: '12px' }}>
                   <li><span className="bullet-purple">▪</span> <strong>Cấp C1 (Hậu quả thấp):</strong> <var>&gamma;</var><sub>n</sub> = 1.0</li>
@@ -330,30 +271,30 @@ export default function GeotechnicalFoundations() {
                   <li><span className="bullet-purple">▪</span> <strong>Cấp C3 (Hậu quả cao - nhà &gt; 25 tầng, bệnh viện...):</strong> <var>&gamma;</var><sub>n</sub> = 1.20</li>
                 </ul>
 
-                <h4 style={{ color: 'var(--text-primary)', marginTop: '16px', marginBottom: '8px' }}>2. Sức chịu tải dọc trục giới hạn cực hạn <var>R</var><sub>u</sub>:</h4>
+                <h4 className="content-subtitle content-spacing">2. Sức chịu tải dọc trục giới hạn cực hạn <var>R</var><sub>u</sub>:</h4>
                 <div className="formula-card">
                   <div className="formula-line">
                     <var>R</var><sub>u</sub> = <var>q</var><sub>b</sub> &middot; <var>A</var><sub>b</sub> + <var>u</var> &middot; &sum;(<var>f</var><sub>si</sub> &middot; <var>l</var><sub>i</sub>)
                   </div>
                   <div className="formula-desc"><var>q</var><sub>b</sub>: sức kháng mũi cọc (kPa); <var>A</var><sub>b</sub>: diện tích mũi cọc (m&sup2;); <var>u</var>: chu vi cọc (m); <var>f</var><sub>si</sub>: ma sát thành cọc thứ <var>i</var> (kPa)</div>
                 </div>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                <p className="content-detail">
                   Khi thi công cọc nhồi giữ thành bằng dung dịch bentonite, sức ma sát bên <var>f</var><sub>si</sub> phải nhân thêm hệ số chiết giảm điều kiện làm việc <strong><var>&gamma;</var><sub>cf</sub> = 0.70</strong> để kể đến lớp bùn sét bám trên thành lỗ khoan.
                 </p>
               </div>
 
               <div>
-                <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>3. Tính toán sức chịu tải từ chỉ số SPT (Phụ lục D):</h4>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
+                <h4 className="content-subtitle">3. Tính toán sức chịu tải từ chỉ số SPT (Phụ lục D):</h4>
+                <p className="content-detail">
                   Sử dụng chỉ số xuyên tiêu chuẩn <var>N</var><sub>SPT</sub> dọc theo thân cọc và mũi cọc để ước lượng nhanh sức chịu tải:
                 </p>
-                <ul className="bullet-list" style={{ fontSize: '0.88rem' }}>
+                <ul className="bullet-list content-detail">
                   <li><strong>Đối với đất dính (sét, á sét):</strong> Cường độ chịu cắt không thoát nước được nội suy: <strong><var>c</var><sub>u</sub> &asymp; 6.25 &middot; <var>N</var><sub>SPT</sub></strong> (kPa). Ma sát thành bên <var>f</var><sub>si</sub> tính theo hệ số <var>&alpha;</var> (<var>f</var><sub>si</sub> = <var>&alpha;</var> &middot; <var>c</var><sub>u</sub>).</li>
                   <li><strong>Đối với đất rời (cát):</strong> Sức kháng mũi cọc tính trực tiếp từ <var>N</var><sub>SPT</sub> tại cao độ mũi cọc (<var>q</var><sub>b</sub> = <var>K</var> &middot; <var>N</var><sub>tip</sub>).</li>
                 </ul>
 
-                <h4 style={{ color: 'var(--text-primary)', marginTop: '16px', marginBottom: '8px' }}>4. Quy chuẩn thử nghiệm nén tĩnh & Cấu tạo:</h4>
-                <ul className="bullet-list" style={{ fontSize: '0.88rem' }}>
+                <h4 className="content-subtitle content-spacing">4. Quy chuẩn thử nghiệm nén tĩnh & Cấu tạo:</h4>
+                <ul className="bullet-list content-detail">
                   <li><strong>Khoảng cách cọc tối thiểu:</strong> Bằng 3<var>d</var> đối với cọc đóng/ép ma sát và 2.5<var>d</var> đối với cọc khoan nhồi (<var>d</var> là đường kính cọc).</li>
                   <li><strong>Số lượng cọc thí nghiệm nén tĩnh bắt buộc:</strong> Cấp C2 tối thiểu 2 cọc và &ge; 1% tổng số cọc đại trà. Cấp C3 tối thiểu 3 cọc và &ge; 1% số cọc.</li>
                   <li><strong>Độ lún giới hạn phá hoại quy định:</strong> Khi thí nghiệm nén tĩnh, nếu độ lún vượt quá <strong><var>s</var><sub>max</sub> = 35 mm</strong> thì cọc được coi là đã bị phá hoại cơ học sức chịu tải nền đất.</li>
@@ -361,16 +302,18 @@ export default function GeotechnicalFoundations() {
               </div>
             </div>
           </CollapsibleSection>
+          <IllustrationSet codes={['7-03']} />
+
         </div>
       )}
 
       {/* Tab 4: Lý thuyết Biến dạng & Hiệu ứng nhóm cọc (SLS) */}
       {activeTab === 'sls' && (
-        <div className="geo-section">
+        <div className="chapter-content">
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="7.4.1. Khống chế Lún giới hạn & Mô hình Bán không gian đàn hồi">
-              <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>1. Ràng buộc lún của TCVN 9362:2012:</h4>
-              <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
+              <h4 className="content-subtitle">1. Ràng buộc lún của TCVN 9362:2026:</h4>
+              <p className="content-detail">
                 Để đảm bảo công trình vận hành bình thường, không gây nứt toác tường xây hoặc nghiêng lệch kết cấu, độ lún tuyệt đối và lún lệch phải thỏa mãn:
               </p>
               <div className="formula-card">
@@ -380,7 +323,7 @@ export default function GeotechnicalFoundations() {
                 <div className="formula-desc"><var>S</var><sub>max</sub>: Độ lún tối đa; &Delta;<var>S</var>: Độ lún lệch; <var>L</var>: Khoảng cách giữa hai trục cột kề nhau (mm)</div>
               </div>
 
-              <h4 style={{ color: 'var(--text-primary)', marginTop: '16px', marginBottom: '8px' }}>2. Độ lún cọc đơn (Linear Deformable Half-space):</h4>
+              <h4 className="content-subtitle content-spacing">2. Độ lún cọc đơn (Linear Deformable Half-space):</h4>
               <div style={{ fontSize: '0.92rem', lineHeight: 1.6, marginBottom: '16px' }}>
                 Tính toán độ lún đàn hồi của cọc đơn dựa trên lý thuyết nửa không gian biến dạng tuyến tính liên tục. Độ lún chịu ảnh hưởng lớn từ tỷ số độ cứng tương đối giữa thân cọc và đất nền xung quanh:
                 <div className="formula-block">
@@ -391,8 +334,8 @@ export default function GeotechnicalFoundations() {
             </CollapsibleSection>
 
             <CollapsibleSection title="7.4.2. Hiệu ứng Nhóm cọc & Độ lún do xây chen">
-              <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>1. Hiệu ứng nhóm cọc (Group interaction effect):</h4>
-              <p style={{ fontSize: '0.92rem', lineHeight: 1.6 }}>
+              <h4 className="content-subtitle">1. Hiệu ứng nhóm cọc (Group interaction effect):</h4>
+              <p className="content-detail">
                 Khi các cọc bố trí gần nhau (khoảng cách &lt; 6<var>d</var>), bầu ứng suất dưới mũi cọc sẽ giao thoa và cộng dồn. Độ lún của cọc thứ <var>i</var> trong nhóm tăng lên do ảnh hưởng của các cọc <var>j</var> lân cận:
               </p>
               
@@ -406,19 +349,22 @@ export default function GeotechnicalFoundations() {
                 <div className="formula-desc"><var>&alpha;</var><sub>ij</sub>: Hệ số tương tác; <var>r</var><sub>ij</sub>: Khoảng cách giữa cọc <var>i</var> và cọc <var>j</var>; <var>r</var><sub>max</sub>: Bán kính ảnh hưởng; <var>r</var><sub>0</sub>: Bán kính hiệu dụng của cọc</div>
               </div>
 
-              <h4 style={{ color: 'var(--text-primary)', marginTop: '16px', marginBottom: '8px' }}>2. Độ lún do xây chen & Thi công ép cọc:</h4>
-              <ul className="bullet-list" style={{ fontSize: '0.88rem' }}>
+              <h4 className="content-subtitle content-spacing">2. Độ lún do xây chen & Thi công ép cọc:</h4>
+              <ul className="bullet-list content-detail">
                 <li><strong>Độ lún co ngắn đàn hồi thân cọc (<var>s</var><sub>el</sub>):</strong> Biến dạng co ngắn bản thân vật liệu bê tông cọc dưới tải trọng dọc cực lớn (thường chiếm 5-15% tổng độ lún).</li>
                 <li><strong>Ảnh hưởng ép cọc làm trồi đất (<var>s</var><sub>constr</sub>):</strong> Việc đóng/ép hàng loạt cọc đặc chiếm chỗ trong sét dẻo chảy tạo ra áp lực nước lỗ rỗng thặng dư cực lớn, đẩy trồi đất nền và gây lún nứt nghiêm trọng cho công trình lân cận khi áp lực này tiêu tán. Bắt buộc phải khoan dẫn giảm áp hoặc ép tốc độ chậm.</li>
               </ul>
             </CollapsibleSection>
           </div>
+          <IllustrationSet codes={['7-04']} />
+          <IllustrationSet codes={['rev93-7-4-lun']} />
+
         </div>
       )}
 
       {/* Tab 5: Bộ tính toán thực hành (Geotechnical s) */}
       {activeTab === 'calcs' && (
-        <div className="geo-section">
+        <div className="chapter-content">
           <div className="grid-half">
             {/* Widget 1: Bearing Capacity Converter */}
             <CollapsibleSection defaultOpen={false} title="7.5.1. Quy đổi Đại lượng Sức chịu tải Móng nông">
@@ -426,48 +372,48 @@ export default function GeotechnicalFoundations() {
                 Nhập áp lực cực hạn gộp để tự động tính ra các thành phần áp lực tịnh và an toàn theo lý thuyết ULS:
               </p>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+              <div className="geo-field-grid">
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Sức chịu tải cực hạn gộp <var>q</var><sub>ult</sub> (kPa)</label>
+                  <label className="calc-field-label">Sức chịu tải cực hạn gộp <var>q</var><sub>ult</sub> (kPa)</label>
                   <input 
                     type="number" 
                     value={qUlt} 
                     onChange={(e) => setQUlt(parseFloat(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Chiều sâu chôn móng <var>D</var><sub>f</sub> (m)</label>
+                  <label className="calc-field-label">Chiều sâu chôn móng <var>D</var><sub>f</sub> (m)</label>
                   <input 
                     type="number" 
                     step="0.1"
                     value={df} 
                     onChange={(e) => setDf(parseFloat(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+              <div className="geo-field-grid">
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Trọng lượng riêng của đất <var>&gamma;</var> (kN/m³)</label>
+                  <label className="calc-field-label">Trọng lượng riêng của đất <var>&gamma;</var> (kN/m³)</label>
                   <input 
                     type="number" 
                     step="0.5"
                     value={gamma} 
                     onChange={(e) => setGamma(parseFloat(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Hệ số an toàn sức chịu tải <var>F</var><sub>s</sub></label>
+                  <label className="calc-field-label">Hệ số an toàn sức chịu tải <var>F</var><sub>s</sub></label>
                   <input 
                     type="number" 
                     step="0.1"
                     min="1.0"
                     value={fs} 
                     onChange={(e) => setFs(parseFloat(e.target.value) || 2.5)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
               </div>
@@ -497,57 +443,57 @@ export default function GeotechnicalFoundations() {
                 Ước tính sơ bộ sức chịu tải dọc trục thiết kế dựa trên chỉ số SPT trung bình dọc thân cọc và tại mũi cọc:
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+              <div className="geo-field-grid">
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Loại cọc thi công</label>
+                  <label className="calc-field-label">Loại cọc thi công</label>
                   <select 
                     value={pileType} 
                     onChange={(e) => setPileType(e.target.value)}
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   >
                     <option value="bored">Cọc khoan nhồi (Bored)</option>
                     <option value="driven">Cọc đóng/ép vuông (Driven)</option>
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Đường kính / Cạnh <var>d</var> (mm)</label>
+                  <label className="calc-field-label">Đường kính / Cạnh <var>d</var> (mm)</label>
                   <input 
                     type="number" 
                     value={pileD} 
                     onChange={(e) => setPileD(parseInt(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+              <div className="geo-field-grid">
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Chiều dài cọc <var>L</var> (m)</label>
+                  <label className="calc-field-label">Chiều dài cọc <var>L</var> (m)</label>
                   <input 
                     type="number" 
                     value={pileL} 
                     onChange={(e) => setPileL(parseInt(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>SPT trung bình thân cọc (<var>N</var><sub>shaft</sub>)</label>
+                  <label className="calc-field-label">SPT trung bình thân cọc (<var>N</var><sub>shaft</sub>)</label>
                   <input 
                     type="number" 
                     value={nShaft} 
                     onChange={(e) => setNShaft(parseInt(e.target.value) || 0)} 
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                    className="calc-input"
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>SPT tại cao độ mũi cọc (<var>N</var><sub>tip</sub>)</label>
+                <label className="calc-field-label">SPT tại cao độ mũi cọc (<var>N</var><sub>tip</sub>)</label>
                 <input 
                   type="number" 
                   value={nTip} 
                   onChange={(e) => setNTip(parseInt(e.target.value) || 0)} 
-                  style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '6px 10px', borderRadius: '6px', fontSize: '0.9rem' }}
+                  className="calc-input"
                 />
               </div>
 
@@ -576,27 +522,27 @@ export default function GeotechnicalFoundations() {
           </div>
 
           {/* Widget 3: Testing specifications checker */}
-          <CollapsibleSection title="7.5.3. Tra cứu Quy chuẩn Thí nghiệm Nén tĩnh & Khoảng cách cọc" style={{ marginTop: '24px' }}>
+          <CollapsibleSection title="7.5.3. Tra cứu Quy chuẩn Thí nghiệm Nén tĩnh & Khoảng cách cọc">
             <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
               Nhập tổng số lượng cọc thiết kế đại trà trên mặt bằng và chọn cấp hậu quả công trình để xác định số lượng cọc phải thí nghiệm nén tĩnh bắt buộc theo quy định tiêu chuẩn:
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+            <div className="geo-field-grid">
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Tổng số lượng cọc đại trà</label>
+                <label className="calc-field-label">Tổng số lượng cọc đại trà</label>
                 <input 
                   type="number" 
                   value={totalPiles} 
                   onChange={(e) => setTotalPiles(parseInt(e.target.value) || 0)} 
-                  style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', fontSize: '0.92rem' }}
+                  className="calc-input"
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Cấp hậu quả công trình (QCVN 03)</label>
+                <label className="calc-field-label">Cấp hậu quả công trình (QCVN 03)</label>
                 <select 
                   value={consequenceClass} 
                   onChange={(e) => setConsequenceClass(e.target.value)}
-                  style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-glass)', color: 'var(--text-primary)', padding: '8px 12px', borderRadius: '6px', fontSize: '0.92rem' }}
+                  className="calc-input"
                 >
                   <option value="C1">Cấp C1 (Hậu quả thấp - Nhà &lt; 7 tầng)</option>
                   <option value="C2">Cấp C2 (Hậu quả trung bình - Nhà từ 7 - 25 tầng)</option>
@@ -605,9 +551,9 @@ export default function GeotechnicalFoundations() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-                <h4 style={{ color: 'var(--accent-primary)', fontSize: '0.92rem', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="grid-half">
+              <div className="geo-result">
+                <h4 className="worked-example-title">
                   <CheckCircle size={16} />
                   <span>Quy định Nén tĩnh bắt buộc</span>
                 </h4>
@@ -619,8 +565,8 @@ export default function GeotechnicalFoundations() {
                 </p>
               </div>
 
-              <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-                <h4 style={{ color: 'var(--accent-primary)', fontSize: '0.92rem', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="geo-result">
+                <h4 className="worked-example-title">
                   <HelpCircle size={16} />
                   <span>Hệ số tầm quan trọng & Cấu tạo cọc</span>
                 </h4>
@@ -629,7 +575,7 @@ export default function GeotechnicalFoundations() {
                     <span style={{ color: 'var(--accent-secondary)', fontWeight: '600' }}>Hệ số tầm quan trọng:</span>
                     <span className="spec-badge"><var>&gamma;</var><sub>n</sub> = {consequenceFactor}</span>
                   </li>
-                  <li style={{ marginTop: '6px' }}>
+                  <li className="space-before-small">
                     <span style={{ color: 'var(--text-secondary)' }}>Khoảng cách tim cọc tối thiểu:</span>
                     <strong style={{ color: 'var(--text-primary)' }}>
                       {pileType === 'bored' ? '2.5d = ' + (2.5 * pileD) + ' mm' : '3d = ' + (3 * pileD) + ' mm'}
@@ -639,9 +585,12 @@ export default function GeotechnicalFoundations() {
               </div>
             </div>
           </CollapsibleSection>
+          <IllustrationSet codes={['7-05']} />
+
         </div>
       )}
 
+      <Phase2Research sections={['3', '6']} />
       {/* Footer warning */}
       <div className="card" style={{ marginTop: '32px' }}>
         <h2 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -650,7 +599,7 @@ export default function GeotechnicalFoundations() {
         </h2>
         <div style={{ color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: '0.95rem' }}>
           <p>
-            Thiết kế móng cọc sâu theo tiêu chuẩn mới <strong>TCVN 10304:2014</strong> đặt nặng vai trò của việc phân cấp hậu quả công trình để áp dụng các hệ số chiết giảm và tần suất thí nghiệm nghiêm ngặt. Người thiết kế cần đặc biệt chú ý:
+            Thiết kế móng cọc sâu theo tiêu chuẩn mới <strong>TCVN 10304:2025</strong> và nền móng <strong>TCVN 9362:2026</strong> đặt nặng vai trò của việc phân cấp hậu quả công trình để áp dụng các hệ số chiết giảm, đánh giá vùng ảnh hưởng lân cận R<sub>ah</sub> và tần suất thí nghiệm nghiêm ngặt. Người thiết kế cần đặc biệt chú ý:
           </p>
           <ul className="bullet-list" style={{ marginTop: '10px' }}>
             <li>Đối với các công trình có tầng hầm sâu ngập nước, cần tính toán kiểm tra ổn định đẩy nổi (buoyancy) của tòa nhà ở trạng thái giới hạn thứ nhất dưới áp lực nước ngầm lớn nhất vào mùa mưa.</li>

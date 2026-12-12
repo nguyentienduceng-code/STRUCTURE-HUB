@@ -203,26 +203,26 @@ export default function CalcTwoWaySlab() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', margin: '14px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px', margin: '14px 0' }}>
         {/* Tier 1: Hình học ô sàn */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Kích thước hình học Ô bản</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Nhịp L_x (m):</label>
-              <input type="number" step="0.2" value={Lx} onChange={(e) => setLx(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-Lx">Nhịp L_x (m):</label>
+              <input id="CalcTwoWaySlab-Lx" name="Lx" type="number" step="0.2" value={Lx} onChange={(e) => setLx(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Nhịp L_y (m):</label>
-              <input type="number" step="0.2" value={Ly} onChange={(e) => setLy(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-Ly">Nhịp L_y (m):</label>
+              <input id="CalcTwoWaySlab-Ly" name="Ly" type="number" step="0.2" value={Ly} onChange={(e) => setLy(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Chiều dày h (mm):</label>
-              <input type="number" step="10" value={h} onChange={(e) => setH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-h">Chiều dày h (mm):</label>
+              <input id="CalcTwoWaySlab-h" name="h" type="number" step="10" value={h} onChange={(e) => setH(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Lớp bảo vệ a (mm):</label>
-              <input type="number" step="5" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-a">Lớp bảo vệ a (mm):</label>
+              <input id="CalcTwoWaySlab-a" name="a" type="number" step="5" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
           </div>
         </div>
@@ -232,8 +232,8 @@ export default function CalcTwoWaySlab() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Cấp bền Vật liệu &amp; Liên kết</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Bê tông:</label>
-              <select value={concrete} onChange={(e) => setConcrete(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-concrete">Bê tông:</label>
+              <select id="CalcTwoWaySlab-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="B15">B15 (Rb=8.5)</option>
                 <option value="B20">B20 (Rb=11.5)</option>
                 <option value="B25">B25 (Rb=14.5)</option>
@@ -241,16 +241,16 @@ export default function CalcTwoWaySlab() {
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Nhóm thép:</label>
-              <select value={rebar} onChange={(e) => setRebar(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-rebar">Nhóm thép:</label>
+              <select id="CalcTwoWaySlab-rebar" name="rebar" value={rebar} onChange={(e) => setRebar(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="CB240T">CB240-T</option>
                 <option value="CB300V">CB300-V</option>
                 <option value="CB400V">CB400-V</option>
               </select>
             </div>
             <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }}>Điều kiện liên kết 4 cạnh:</label>
-              <select value={boundary} onChange={(e) => setBoundary(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
+              <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcTwoWaySlab-boundary">Điều kiện liên kết 4 cạnh:</label>
+              <select id="CalcTwoWaySlab-boundary" name="boundary" value={boundary} onChange={(e) => setBoundary(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
                 <option value="fixed_all">Ngàm 4 cạnh (Ô sàn giữa điển hình)</option>
                 <option value="fixed_one">1 cạnh ngàm, 3 cạnh khớp (Ô sàn biên)</option>
                 <option value="simply_supported">Khớp 4 cạnh (Ô sàn tự do kê tường)</option>
@@ -264,12 +264,12 @@ export default function CalcTwoWaySlab() {
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Tải trọng tác dụng (kN/m²)</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Tĩnh tải g_dl:</span>
-              <input type="number" step="0.2" value={gdl} onChange={(e) => setGdl(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcTwoWaySlab-gdl" style={{ color: 'var(--text-muted)' }}>Tĩnh tải g_dl:</label>
+              <input id="CalcTwoWaySlab-gdl" name="gdl" type="number" step="0.2" value={gdl} onChange={(e) => setGdl(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Hoạt tải q_ll:</span>
-              <input type="number" step="0.2" value={qll} onChange={(e) => setQll(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
+              <label htmlFor="CalcTwoWaySlab-qll" style={{ color: 'var(--text-muted)' }}>Hoạt tải q_ll:</label>
+              <input id="CalcTwoWaySlab-qll" name="qll" type="number" step="0.2" value={qll} onChange={(e) => setQll(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '6px' }}>
               <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Tải tính toán q_u:</span>
@@ -282,7 +282,7 @@ export default function CalcTwoWaySlab() {
       {result.valid ? (
         <div style={{ padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           {/* STATS TILES */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '16px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Thép Nhịp Ngắn (L1 = {result.L1}m)</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
@@ -331,7 +331,7 @@ export default function CalcTwoWaySlab() {
               <span>Gợi ý &amp; Chọn Cốt thép Ô Bản Sàn Thực tế (TCVN 5574:2018 Điều 10.3.3)</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' }}>
               {/* Vị trí 1: Bụng nhịp ngắn */}
               <div style={{ padding: '10px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
                 <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
@@ -364,16 +364,16 @@ export default function CalcTwoWaySlab() {
                 )}
                 {/* Selectors */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <select value={dia1Pos} onChange={(e) => setDia1Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-dia1Pos" name="dia1Pos" aria-label="Đường kính thép phương 1 mô men dương" value={dia1Pos} onChange={(e) => setDia1Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>Ø{d}</option>))}
                   </select>
-                  <select value={s1Pos} onChange={(e) => setS1Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-s1Pos" name="s1Pos" aria-label="Khoảng cách thép phương 1 mô men dương" value={s1Pos} onChange={(e) => setS1Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_SPACINGS.map((s) => (<option key={s} value={s}>a{s}</option>))}
                   </select>
                 </div>
                 {/* Kết quả */}
                 {result.providedSlabRebars?.pos1 && (
-                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.pos1.status === 'PASS' ? '#10b981' : '#ef4444' }}>
+                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.pos1.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)' }}>
                     Ø{dia1Pos}a{s1Pos}: {result.providedSlabRebars.pos1.AsProvMm2} mm²/m ({result.providedSlabRebars.pos1.deltaPct > 0 ? `+${result.providedSlabRebars.pos1.deltaPct}%` : `${result.providedSlabRebars.pos1.deltaPct}%`}) — {result.providedSlabRebars.pos1.spacingOk ? 'ĐẠT' : 'Bước thép không hợp lệ'}
                   </div>
                 )}
@@ -409,15 +409,15 @@ export default function CalcTwoWaySlab() {
                   </div>
                 )}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <select value={dia1Neg} onChange={(e) => setDia1Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-dia1Neg" name="dia1Neg" aria-label="Đường kính thép phương 1 mô men âm" value={dia1Neg} onChange={(e) => setDia1Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>Ø{d}</option>))}
                   </select>
-                  <select value={s1Neg} onChange={(e) => setS1Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-s1Neg" name="s1Neg" aria-label="Khoảng cách thép phương 1 mô men âm" value={s1Neg} onChange={(e) => setS1Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_SPACINGS.map((s) => (<option key={s} value={s}>a{s}</option>))}
                   </select>
                 </div>
                 {result.providedSlabRebars?.neg1 && (
-                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.neg1.status === 'PASS' ? '#10b981' : '#ef4444' }}>
+                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.neg1.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)' }}>
                     Ø{dia1Neg}a{s1Neg}: {result.providedSlabRebars.neg1.AsProvMm2} mm²/m ({result.providedSlabRebars.neg1.deltaPct > 0 ? `+${result.providedSlabRebars.neg1.deltaPct}%` : `${result.providedSlabRebars.neg1.deltaPct}%`}) — {result.providedSlabRebars.neg1.spacingOk ? 'ĐẠT' : 'Bước thép không hợp lệ'}
                   </div>
                 )}
@@ -453,15 +453,15 @@ export default function CalcTwoWaySlab() {
                   </div>
                 )}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <select value={dia2Pos} onChange={(e) => setDia2Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-dia2Pos" name="dia2Pos" aria-label="Đường kính thép phương 2 mô men dương" value={dia2Pos} onChange={(e) => setDia2Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>Ø{d}</option>))}
                   </select>
-                  <select value={s2Pos} onChange={(e) => setS2Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-s2Pos" name="s2Pos" aria-label="Khoảng cách thép phương 2 mô men dương" value={s2Pos} onChange={(e) => setS2Pos(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_SPACINGS.map((s) => (<option key={s} value={s}>a{s}</option>))}
                   </select>
                 </div>
                 {result.providedSlabRebars?.pos2 && (
-                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.pos2.status === 'PASS' ? '#10b981' : '#ef4444' }}>
+                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.pos2.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)' }}>
                     Ø{dia2Pos}a{s2Pos}: {result.providedSlabRebars.pos2.AsProvMm2} mm²/m ({result.providedSlabRebars.pos2.deltaPct > 0 ? `+${result.providedSlabRebars.pos2.deltaPct}%` : `${result.providedSlabRebars.pos2.deltaPct}%`}) — {result.providedSlabRebars.pos2.spacingOk ? 'ĐẠT' : 'Bước thép không hợp lệ'}
                   </div>
                 )}
@@ -497,15 +497,15 @@ export default function CalcTwoWaySlab() {
                   </div>
                 )}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <select value={dia2Neg} onChange={(e) => setDia2Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-dia2Neg" name="dia2Neg" aria-label="Đường kính thép phương 2 mô men âm" value={dia2Neg} onChange={(e) => setDia2Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_REBAR_DIAMETERS.map((d) => (<option key={d} value={d}>Ø{d}</option>))}
                   </select>
-                  <select value={s2Neg} onChange={(e) => setS2Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
+                  <select id="CalcTwoWaySlab-s2Neg" name="s2Neg" aria-label="Khoảng cách thép phương 2 mô men âm" value={s2Neg} onChange={(e) => setS2Neg(Number(e.target.value))} className="calc-select" style={{ padding: '4px 6px', fontSize: '0.78rem' }}>
                     {COMMERCIAL_SLAB_SPACINGS.map((s) => (<option key={s} value={s}>a{s}</option>))}
                   </select>
                 </div>
                 {result.providedSlabRebars?.neg2 && (
-                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.neg2.status === 'PASS' ? '#10b981' : '#ef4444' }}>
+                  <div style={{ marginTop: '6px', fontSize: '0.76rem', color: result.providedSlabRebars.neg2.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)' }}>
                     Ø{dia2Neg}a{s2Neg}: {result.providedSlabRebars.neg2.AsProvMm2} mm²/m ({result.providedSlabRebars.neg2.deltaPct > 0 ? `+${result.providedSlabRebars.neg2.deltaPct}%` : `${result.providedSlabRebars.neg2.deltaPct}%`}) — {result.providedSlabRebars.neg2.spacingOk ? 'ĐẠT' : 'Bước thép không hợp lệ'}
                   </div>
                 )}

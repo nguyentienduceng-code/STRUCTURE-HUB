@@ -21,9 +21,11 @@ import PhuLucCalculationModal from './PhuLucCalculationModal';
 
 export default function CalcPileCapacity() {
   const [pileMethod, setPileMethod] = useState('driven_square');
+  const [standardVersion, setStandardVersion] = useState('2025');
+  const [gammaN, setGammaN] = useState(1.15);
   const [D, setD] = useState(400);
   const [Np, setNp] = useState(35);
-  const [gammaK, setGammaK] = useState(1.75);
+  const [gammaK, setGammaK] = useState(1.40);
   const [designLoadP, setDesignLoadP] = useState(850);
   const [sandFrictionFormula, setSandFrictionFormula] = useState('aij_10_3');
   const [layers, setLayers] = useState([
@@ -44,7 +46,14 @@ export default function CalcPileCapacity() {
     designLoadP,
     layers,
     sandFrictionFormula,
+    standardVersion,
+    gammaN,
   });
+
+  const handleVersionChange = (ver) => {
+    setStandardVersion(ver);
+    setGammaK(ver === '2025' ? 1.40 : 1.75);
+  };
 
   const handleLayerChange = (id, field, value) => {
     setLayers((prev) =>
@@ -80,7 +89,7 @@ export default function CalcPileCapacity() {
       `- Sức kháng mũi đơn vị qb = ${result.qb} kPa (Np = ${Np}) => Sức kháng mũi cực hạn Qb = ${result.Qb} kN`,
       `- Sức kháng ma sát cực hạn thân cọc Qs = ${result.Qs} kN`,
       `=> Sức chịu tải cực hạn R_cu = ${result.Rcu} kN`,
-      `=> Sức chịu tải tính toán Rc = R_cu / γ_k = ${result.Rc} kN (γ_k = ${gammaK})`,
+      `=> Sức chịu tải tính toán Rc = ${standardVersion === '2025' ? 'R_cu / (γ_k × γ_n)' : 'R_cu / γ_k'} = ${result.Rc} kN (γ_k = ${gammaK}${standardVersion === '2025' ? `, γ_n = ${gammaN}` : ''})`,
       `=> Tải trọng đầu cọc Pd = ${designLoadP} kN => Hệ số sử dụng η = ${result.utilization.eta.toFixed(3)} (${result.utilization.icon} ${result.utilization.label})`,
       ...result.steps,
     ].join('\n');
@@ -99,10 +108,12 @@ export default function CalcPileCapacity() {
         moduleName: 'Mô-đun 5: Sức Chịu tải Cọc Đơn (SPT)',
         standard: result.standardRef,
         inputs: {
+          standard_version: standardVersion,
           pile_method: pileMethod,
           dimension_D_mm: Number(D),
           spt_tip_Np: Number(Np),
           safety_factor_gamma_k: Number(gammaK),
+          importance_factor_gamma_n: standardVersion === '2025' ? Number(gammaN) : 1.0,
           design_load_Pd_kN: Number(designLoadP),
           sand_friction_formula: sandFrictionFormula,
           layers_count: layers.length,
@@ -137,12 +148,14 @@ export default function CalcPileCapacity() {
               Mô-đun 5: Tính Sức chịu tải Cọc đơn theo SPT (<var>Q<sub>b</sub>, Q<sub>s</sub>, R<sub>c</sub></var>)
             </h3>
             <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Căn cứ pháp lý: <strong>TCVN 10304:2014 — Điều 7.1.11 &amp; Phụ lục G (Phương pháp Meyerhof)</strong>
+              Căn cứ pháp lý: <strong>{result.valid ? result.standardRef : 'TCVN 10304:2025 / 2014'}</strong>
             </span>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span className="spec-badge">TCVN 10304:2014 Phụ lục G</span>
+          <span className="spec-badge">
+            {standardVersion === '2025' ? 'TCVN 10304:2025 Phụ lục D' : 'TCVN 10304:2014 Phụ lục G'}
+          </span>
           <button
             type="button"
             className="calc-action-btn phuluc-btn"
@@ -156,20 +169,41 @@ export default function CalcPileCapacity() {
 
       {/* TẦNG 1: NHẬP LIỆU */}
       <div className="calc-tier">
-        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số Cọc &amp; Đất nền (Input UI Layer)</div>
+        <div className="calc-tier-title">1. Tầng Nhập liệu &amp; Kiểm soát Tham số Cọc &amp; Đất nền</div>
         <div className="calc-input-grid">
           <div className="calc-field">
-            <label>Phương pháp thi công &amp; Hình dạng cọc</label>
-            <select value={pileMethod} onChange={(e) => setPileMethod(e.target.value)} className="calc-select">
+            <label htmlFor="CalcPileCapacity-standardVersion">Phiên bản Tiêu chuẩn Cọc</label>
+            <select id="CalcPileCapacity-standardVersion" name="standardVersion" value={standardVersion} onChange={(e) => handleVersionChange(e.target.value)} className="calc-select">
+              <option value="2025">TCVN 10304:2025 (Mới — q_b khoan nhồi = 120·N_p)</option>
+              <option value="2014">TCVN 10304:2014 (Đối chiếu cũ — q_b = 150·N_p)</option>
+            </select>
+          </div>
+
+          {standardVersion === '2025' && (
+            <div className="calc-field">
+              <label htmlFor="CalcPileCapacity-gammaN">Cấp hậu quả công trình <var>&gamma;<sub>n</sub></var> (Mục 7.1.6)</label>
+              <select id="CalcPileCapacity-gammaN" name="gammaN" value={gammaN} onChange={(e) => setGammaN(Number(e.target.value))} className="calc-select">
+                <option value={1.00}>C1 — Nhà tạm / phụ trợ (γ_n = 1.00)</option>
+                <option value={1.15}>C2 — Công trình thông thường (γ_n = 1.15)</option>
+                <option value={1.20}>C3 — Đặc biệt / Siêu cao tầng (γ_n = 1.20)</option>
+              </select>
+            </div>
+          )}
+
+          <div className="calc-field">
+            <label htmlFor="CalcPileCapacity-pileMethod">Phương pháp thi công &amp; Hình dạng cọc</label>
+            <select id="CalcPileCapacity-pileMethod" name="pileMethod" value={pileMethod} onChange={(e) => setPileMethod(e.target.value)} className="calc-select">
               <option value="driven_square">Cọc ép / đóng tiết diện vuông (q_b = 300·N_p)</option>
               <option value="driven_circle">Cọc ly tâm ống tròn đóng/ép (q_b = 300·N_p)</option>
-              <option value="bored_circle">Cọc khoan nhồi tiết diện tròn (q_b = 150·N_p)</option>
+              <option value="bored_circle">
+                Cọc khoan nhồi tiết diện tròn ({standardVersion === '2025' ? 'q_b = 120·N_p' : 'q_b = 150·N_p'})
+              </option>
             </select>
           </div>
 
           <div className="calc-field">
-            <label>Kích thước cạnh / đường kính cọc <var>D</var> (mm)</label>
-            <input
+            <label htmlFor="CalcPileCapacity-D">Kích thước cạnh / đường kính cọc <var>D</var> (mm)</label>
+            <input id="CalcPileCapacity-D" name="D"
               type="number"
               min="200"
               max="2500"
@@ -181,8 +215,8 @@ export default function CalcPileCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Chỉ số SPT tại mũi cọc <var>N<sub>p</sub></var> [1 – 100]</label>
-            <input
+            <label htmlFor="CalcPileCapacity-Np">Chỉ số SPT tại mũi cọc <var>N<sub>p</sub></var> [1 – 100]</label>
+            <input id="CalcPileCapacity-Np" name="Np"
               type="number"
               min="1"
               max="100"
@@ -194,8 +228,8 @@ export default function CalcPileCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Hệ số an toàn đất nền <var>&gamma;<sub>k</sub></var> (Mặc định 1.75 theo TCVN)</label>
-            <input
+            <label htmlFor="CalcPileCapacity-gammaK">Hệ số tin cậy đất nền <var>&gamma;<sub>k</sub></var> ({standardVersion === '2025' ? 'SPT: 1.40 theo Mục 7.1.6' : 'Mặc định 1.75 theo bản 2014'})</label>
+            <input id="CalcPileCapacity-gammaK" name="gammaK"
               type="number"
               min="1.0"
               max="3.0"
@@ -207,8 +241,8 @@ export default function CalcPileCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Tải trọng thiết kế đầu cọc <var>P<sub>d</sub></var> (kN)</label>
-            <input
+            <label htmlFor="CalcPileCapacity-designLoadP">Tải trọng thiết kế đầu cọc <var>P<sub>d</sub></var> (kN)</label>
+            <input id="CalcPileCapacity-designLoadP" name="designLoadP"
               type="number"
               min="10"
               max="50000"
@@ -220,8 +254,8 @@ export default function CalcPileCapacity() {
           </div>
 
           <div className="calc-field">
-            <label>Công thức ma sát đất rời <var>f<sub>s</sub></var> (Đất cát)</label>
-            <select
+            <label htmlFor="CalcPileCapacity-sandFrictionFormula">Công thức ma sát đất rời <var>f<sub>s</sub></var> (Đất cát)</label>
+            <select id="CalcPileCapacity-sandFrictionFormula" name="sandFrictionFormula"
               value={sandFrictionFormula}
               onChange={(e) => setSandFrictionFormula(e.target.value)}
               className="calc-select"
@@ -265,7 +299,7 @@ export default function CalcPileCapacity() {
                   <tr key={layer.id}>
                     <td style={{ textAlign: 'center', fontWeight: 600 }}>{idx + 1}</td>
                     <td>
-                      <input
+                      <input id={`CalcPileCapacity-layer-name-${idx}`} name="layer.name" aria-label="Tên lớp đất"
                         type="text"
                         value={layer.name}
                         onChange={(e) => handleLayerChange(layer.id, 'name', e.target.value)}
@@ -274,7 +308,7 @@ export default function CalcPileCapacity() {
                       />
                     </td>
                     <td>
-                      <select
+                      <select id={`CalcPileCapacity-layer-soilType-${idx}`} name="layer.soilType" aria-label="Loại đất"
                         value={layer.soilType}
                         onChange={(e) => handleLayerChange(layer.id, 'soilType', e.target.value)}
                         className="calc-select"
@@ -285,7 +319,7 @@ export default function CalcPileCapacity() {
                       </select>
                     </td>
                     <td>
-                      <input
+                      <input id={`CalcPileCapacity-layer-length-${idx}`} name="layer.length" aria-label="Chiều dài lớp đất"
                         type="number"
                         min="0.5"
                         max="100"
@@ -297,7 +331,7 @@ export default function CalcPileCapacity() {
                       />
                     </td>
                     <td>
-                      <input
+                      <input id={`CalcPileCapacity-layer-Ns-${idx}`} name="layer.Ns" aria-label="Chỉ số SPT"
                         type="number"
                         min="0"
                         max="100"
@@ -385,7 +419,9 @@ export default function CalcPileCapacity() {
                   {result.Rc} <small>kN</small>
                 </strong>
                 <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-                  R_c = R_cu / {result.gammaK}
+                  {result.standardVersion === '2025'
+                    ? `R_c = R_cu / (${result.gammaK} × ${result.gammaN})`
+                    : `R_c = R_cu / ${result.gammaK}`}
                 </small>
               </div>
             </div>
@@ -546,7 +582,7 @@ export default function CalcPileCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Qb} kN</td>
                         <td style={{ textAlign: 'right' }}>q_b = {result.qb} kPa</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr>
                         <td>Ma sát thành bên</td>
@@ -554,7 +590,7 @@ export default function CalcPileCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{result.Qs} kN</td>
                         <td style={{ textAlign: 'right' }}>{layers.length} lớp địa tầng</td>
                         <td style={{ textAlign: 'center' }}>—</td>
-                        <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>ĐẠT</td>
+                        <td style={{ textAlign: 'center', color: 'var(--text-success)', fontWeight: 700 }}>ĐẠT</td>
                       </tr>
                       <tr style={{ background: 'rgba(255, 242, 204, 0.25)' }}>
                         <td style={{ fontWeight: 700 }}>Sức chịu tải thiết kế của cọc</td>
