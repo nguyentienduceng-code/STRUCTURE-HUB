@@ -1,3 +1,5 @@
+import { liveLoadAreaMax, windHeightMax } from '../config/calculatorInputs.js';
+import { formatRatio } from '../utils/resultDisplay.js';
 /**
  * PHỤ LỤC GENERATOR ENGINE (Chuẩn SKILL_PHULUC v2.0)
  * Tự động tạo cấu trúc Thuyết minh & Phụ lục Tính toán chi tiết chuẩn Bộ 1 (Times New Roman) / TVTK
@@ -52,7 +54,7 @@ export function generatePhuLucData(moduleKey, inputs, results) {
 // ============================================================================
 function generateWindPhuLuc(inputs, results, dateStr) {
   const title = 'PHỤ LỤC TÍNH TOÁN TẢI TRỌNG GIÓ ĐỘNG TÁC DỤNG LÊN CÔNG TRÌNH';
-  const subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (W₃ₛ,₁₀ = 0,852·W₀; γ_f = 2,1)';
+  const subtitle = 'Kiểm toán áp lực gió tiêu chuẩn và tính toán theo TCVN 2737:2023 (W₃ₛ,₁₀ = 0,852·W₀; γ_f = 2,1)' + ` · Phạm vi phần mềm: cao độ 0 < z ≤ ${windHeightMax} m.`;
   const standardRef = 'TCVN 2737:2023 — Điều 10.2 & Bảng F.1, Bảng 7';
 
   const inputTable = [
@@ -115,7 +117,7 @@ ${results.isDoubleLayer && results.providedComp ? `- Thép dọc chịu nén As'
 // ============================================================================
 function generateLiveLoadPhuLuc(inputs, results, dateStr) {
   const title = 'PHỤ LỤC TÍNH TOÁN CHIẾT GIẢM HOẠT TẢI SÀN VÀ CỘT';
-  const subtitle = 'Xác định hệ số chiết giảm hoạt tải theo diện tích chịu tải và số tầng truyền tải';
+  const subtitle = 'Xác định hệ số chiết giảm hoạt tải theo diện tích chịu tải và số tầng truyền tải' + ` · Phạm vi phần mềm: diện tích 0 < A ≤ ${liveLoadAreaMax} m².`;
   const standardRef = 'TCVN 2737:2023 — Điều 8.3 & Bảng 4';
 
   const inputTable = [
@@ -529,14 +531,18 @@ function generateLoadComboPhuLuc(inputs, results, dateStr) {
     { label: 'Khả năng chịu tải cho phép', symbol: '[M_d]', value: inputs.capacity || 'Chưa nhập', unit: 'kN (kNm)', ref: 'Giới hạn chịu lực' },
   ];
 
+  const hasCapacity = Number.isFinite(results.utilization.eta);
+  const checkStatus = hasCapacity
+    ? (results.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT')
+    : 'CHƯA SO VỚI SỨC KHÁNG';
   const summaryTable = results.combinations.map((c, i) => ({
     stt: i + 1,
     item: c.name,
     symbol: c.id,
     calcVal: `${c.value} kN`,
     limitVal: c.formula,
-    eta: results.utilization.eta !== null ? (c.value / Number(inputs.capacity)).toFixed(3) : '-',
-    status: c.id === results.envelope.governing ? 'CHI PHỐI (MAX)' : 'ĐẠT',
+    eta: hasCapacity ? formatRatio(c.value / Number(inputs.capacity)) : '—',
+    status: c.id === results.envelope.governing ? 'CHI PHỐI (MAX)' : 'GIÁ TRỊ TÍNH TOÁN',
   }));
 
   // Append envelope row
@@ -545,9 +551,9 @@ function generateLoadComboPhuLuc(inputs, results, dateStr) {
     item: `Envelope cực đại (${results.envelope.governing})`,
     symbol: 'M_ULS,max',
     calcVal: `${results.envelope.max} kN`,
-    limitVal: inputs.capacity ? `≤ ${inputs.capacity} kN` : 'Bao nội lực thiết kế',
-    eta: results.utilization.eta !== null ? results.utilization.eta.toFixed(3) : '—',
-    status: results.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT',
+    limitVal: hasCapacity ? `≤ ${inputs.capacity} kN` : 'Chưa nhập sức kháng',
+    eta: formatRatio(results.utilization.eta),
+    status: checkStatus,
   });
 
   const markdown = `# ${title}
@@ -555,7 +561,7 @@ function generateLoadComboPhuLuc(inputs, results, dateStr) {
 
 **Căn cứ pháp lý:** ${standardRef}  
 **Ngày lập:** ${dateStr} | **Đơn vị:** STRUCTURE-HUB (Bộ 1 Times New Roman)  
-**Trạng thái kiểm toán:** ${results.utilization.passed ? '[ĐẠT / OK]' : '[KHÔNG ĐẠT / REJECT]'} (Tổ hợp chi phối: ${results.envelope.governing})
+**Trạng thái kiểm toán:** ${checkStatus} (Tổ hợp chi phối: ${results.envelope.governing})
 
 ---
 
@@ -589,7 +595,7 @@ ${summaryTable.map((r) => `| ${r.stt} | ${r.item} | ${r.symbol} | ${r.calcVal} |
 function generatePunchingPhuLuc(inputs, results, dateStr) {
   const title = 'PHỤ LỤC KIỂM TOÁN KHẢ NĂNG CHỐNG CHỌC THỦNG SÀN NẤM VÀ ĐÀI CỌC';
   const subtitle = 'Kiểm toán sức kháng chọc thủng của bê tông và cốt đai theo TCVN 5574:2018 Mục 8.1.6';
-  const standardRef = results.standardRef || 'TCVN 5574:2018 — Mục 8.1.6 (Công thức 194–205)';
+  const standardRef = results.standardRef || 'TCVN 5574:2018 — Mục 8.1.6 (Công thức 123–133)';
 
   const posLabel = inputs.columnPosition === 'edge' ? 'Cột biên' : inputs.columnPosition === 'corner' ? 'Cột góc' : 'Cột giữa';
 
@@ -598,10 +604,10 @@ function generatePunchingPhuLuc(inputs, results, dateStr) {
     { label: 'Chiều cao làm việc tính toán', symbol: 'h₀', value: results.d, unit: 'mm', ref: `a = ${inputs.a} mm` },
     { label: 'Kích thước tiết diện cột', symbol: 'b_c × h_c', value: `${results.columnB} × ${results.columnH}`, unit: 'mm', ref: 'Mặt cắt cột' },
     { label: 'Vị trí cột trên mặt bằng', symbol: 'Vị trí', value: posLabel, unit: '-', ref: 'Sơ đồ hình học' },
-    { label: 'Cấp độ bền bê tông', symbol: 'B', value: inputs.concrete || 'B25', unit: '-', ref: `R_bt = ${results.Rbt || 1.05} MPa` },
+    { label: 'Cấp độ bền bê tông', symbol: 'B', value: inputs.concrete || 'B25', unit: '-', ref: `R_bt = ${results.Rbt ?? '—'} MPa` },
     { label: 'Lực tập trung gây chọc thủng', symbol: 'F', value: inputs.F, unit: 'kN', ref: 'Tổ hợp nội lực ULS' },
-    { label: 'Mômen uốn cột truyền vào sàn', symbol: 'M_bx / M_by', value: `${inputs.Mbx || 0} / ${inputs.Mby || 0}`, unit: 'kNm', ref: 'Uốn 2 phương' },
-    { label: 'Cốt đai chống chọc thủng', symbol: 'Cốt đai', value: results.hasStirrup ? `${inputs.stirrupLegs}c-Ø${inputs.stirrupDia}s${inputs.stirrupSpacing}` : 'Không bố trí', unit: '-', ref: inputs.stirrupRebar || 'CB240T' },
+    { label: 'Mô men đã phân bổ tại trọng tâm đường bao trong', symbol: 'M_bx / M_by', value: `${inputs.Mbx || 0} / ${inputs.Mby || 0}`, unit: 'kN·m', ref: 'Uốn 2 phương' },
+    { label: 'Cốt đai chống chọc thủng', symbol: 'Cốt đai', value: results.hasStirrup ? `${inputs.stirrupLegs}c-Ø${inputs.stirrupDia}s${inputs.stirrupSpacing}` : 'Không xét trong phép tính', unit: '-', ref: results.hasStirrup ? inputs.stirrupRebar : 'Chỉ kiểm tra bê tông' },
   ];
 
   const summaryTable = [
@@ -612,7 +618,7 @@ function generatePunchingPhuLuc(inputs, results, dateStr) {
       calcVal: `${results.uB} mm`,
       limitVal: 'Đường bao tới hạn',
       eta: '-',
-      status: 'ĐẠT',
+      status: 'GIÁ TRỊ TÍNH TOÁN',
     },
     {
       stt: 2,
@@ -621,7 +627,7 @@ function generatePunchingPhuLuc(inputs, results, dateStr) {
       calcVal: `${results.Fult} kN`,
       limitVal: `≥ F = ${inputs.F} kN`,
       eta: results.etaF.toFixed(3),
-      status: results.etaF <= 1.0 ? 'ĐẠT' : 'CẦN CỐT ĐAI / MŨ CỘT',
+      status: results.etaF <= 1.0 ? 'ĐẠT' : 'KHÔNG ĐẠT PHẦN BÊ TÔNG',
     },
     {
       stt: 3,
@@ -629,17 +635,27 @@ function generatePunchingPhuLuc(inputs, results, dateStr) {
       symbol: results.hasStirrup ? 'F_b,ult,sw' : 'η_punch',
       calcVal: results.hasStirrup ? `${results.FUltStirrup} kN` : `η = ${results.etaPunch}`,
       limitVal: results.hasStirrup ? `min(F_b + F_sw, 2F_b)` : 'η ≤ 1.000',
-      eta: results.utilization.eta.toFixed(3),
+      eta: formatRatio(results.utilization.eta),
       status: results.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT',
     },
   ];
+
+  if (results.hasStirrup) {
+    inputTable.push(
+      { label: 'Từ mép cột đến hàng đai cuối', symbol: 'r', value: inputs.outerExtent, unit: 'mm', ref: 'Đai đều quanh cột' },
+      { label: 'Nội lực đường bao ngoài', symbol: 'F / Mx / My', value: [inputs.outerF, inputs.outerMx, inputs.outerMy].join(' / '), unit: 'kN / kN·m / kN·m', ref: 'Tại trọng tâm đường bao ngoài' }
+    );
+    summaryTable[2].eta = formatRatio(results.etaPunchStirrup);
+    summaryTable[2].status = results.etaPunchStirrup <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT';
+    summaryTable.push({ stt: 4, item: 'Bê tông ngoài vùng cốt đai', symbol: 'η ngoài', calcVal: formatRatio(results.etaOuter), limitVal: 'η ≤ 1', eta: formatRatio(results.etaOuter), status: results.etaOuter <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT' });
+  }
 
   const markdown = `# ${title}
 ## ${subtitle}
 
 **Căn cứ pháp lý:** ${standardRef}  
 **Ngày lập:** ${dateStr} | **Đơn vị:** STRUCTURE-HUB (Bộ 1 Times New Roman)  
-**Trạng thái kiểm toán:** ${results.utilization.passed ? '[ĐẠT / OK]' : '[KHÔNG ĐẠT / REJECT]'} (η = ${results.utilization.eta.toFixed(3)})
+**Trạng thái kiểm toán:** ${results.utilization.passed ? '[ĐẠT / OK]' : '[KHÔNG ĐẠT / REJECT]'} (η = ${formatRatio(results.utilization.eta)})
 
 ---
 
@@ -684,21 +700,21 @@ function generateDeadLoadPhuLuc(inputs, results, dateStr) {
   const inputTable = [
     { label: 'Số lớp cấu tạo sàn', symbol: 'Số lớp', value: `${results.processedLayers?.length || 0} lớp`, unit: '-', ref: 'Bảng 3 TCVN 2737' },
     { label: 'Chiều cao tầng', symbol: 'H_t', value: inputs.storyHeight || 3.6, unit: 'm', ref: 'Bản vẽ kiến trúc' },
-    { label: 'Chiều cao tiết diện dầm đỡ tường', symbol: 'h_d', value: inputs.beamHeight || 0.6, unit: 'm', ref: 'Mặt cắt dầm kết cấu' },
+    { label: 'Chiều cao tiết diện dầm đỡ tường', symbol: 'h_d', value: inputs.beamHeight ?? 0.6, unit: 'm', ref: 'Mặt cắt dầm kết cấu' },
     { label: 'Bề dày tường xây', symbol: 't_w', value: inputs.wallThickness || 200, unit: 'mm', ref: 'Bản vẽ xây tường' },
     { label: 'Loại gạch xây tường', symbol: 'Gạch', value: results.brickTypeName || 'Gạch 4 lỗ rỗng', unit: '-', ref: 'Bảng 3' },
-    { label: 'Chiều dày vữa trát 2 mặt', symbol: 't_plaster', value: inputs.plasterThickness || 15, unit: 'mm', ref: 'Trát trong + ngoài' },
+    { label: 'Chiều dày vữa trát 2 mặt', symbol: 't_plaster', value: inputs.plasterThickness ?? 15, unit: 'mm', ref: 'Trát trong + ngoài' },
     { label: 'Tỷ lệ mở cửa tường', symbol: 'k_open', value: inputs.openingPercent || 0, unit: '%', ref: 'Cửa sổ + cửa đi' },
     { label: 'Tĩnh tải sàn cho phép', symbol: '[G_d]', value: results.allowableFloorGd, unit: 'kN/m²', ref: 'Giới hạn kết cấu' },
   ];
 
   const summaryTable = [
-    { stt: 1, item: 'Tổng tĩnh tải sàn tiêu chuẩn', symbol: 'G_k', calcVal: `${results.floorGk} kN/m²`, limitVal: '-', eta: '-', status: 'ĐẠT' },
-    { stt: 2, item: 'Tổng tĩnh tải sàn tính toán', symbol: 'G_d', calcVal: `${results.floorGd} kN/m²`, limitVal: `≤ ${results.allowableFloorGd} kN/m²`, eta: results.utilization?.eta?.toFixed(3) || '-', status: results.utilization?.passed ? 'ĐẠT' : 'KHÔNG ĐẠT' },
-    { stt: 3, item: 'Trọng lượng tường tiêu chuẩn trên m²', symbol: 'g_w,k', calcVal: `${results.gWallTotalK} kN/m²`, limitVal: 'Gạch + Vữa trát', eta: '-', status: 'ĐẠT' },
-    { stt: 4, item: 'Chiều cao thông thủy tường', symbol: 'H_w', calcVal: `${results.netWallHeight} m`, limitVal: 'H_t - h_d', eta: '-', status: 'ĐẠT' },
-    { stt: 5, item: 'Tải trọng tường tiêu chuẩn trên dầm', symbol: 'q_w,k', calcVal: `${results.wallQk} kN/m`, limitVal: '-', eta: '-', status: 'ĐẠT' },
-    { stt: 6, item: 'Tải trọng tường tính toán trên dầm', symbol: 'q_w,d', calcVal: `${results.wallQd} kN/m`, limitVal: '-', eta: '-', status: 'ĐẠT' },
+    { stt: 1, item: 'Tổng tĩnh tải sàn tiêu chuẩn', symbol: 'G_k', calcVal: `${results.floorGk} kN/m²`, limitVal: '-', eta: '-', status: 'GIÁ TRỊ TÍNH TOÁN' },
+    { stt: 2, item: 'Tổng tĩnh tải sàn tính toán', symbol: 'G_d', calcVal: `${results.floorGd} kN/m²`, limitVal: `≤ ${results.allowableFloorGd} kN/m²`, eta: formatRatio(results.utilization?.eta), status: results.utilization?.passed ? 'ĐẠT' : 'KHÔNG ĐẠT' },
+    { stt: 3, item: 'Trọng lượng tường tiêu chuẩn trên m²', symbol: 'g_w,k', calcVal: `${results.gWallTotalK} kN/m²`, limitVal: 'Gạch + Vữa trát', eta: '-', status: 'GIÁ TRỊ TÍNH TOÁN' },
+    { stt: 4, item: 'Chiều cao thông thủy tường', symbol: 'H_w', calcVal: `${results.netWallHeight} m`, limitVal: 'H_t - h_d', eta: '-', status: 'GIÁ TRỊ TÍNH TOÁN' },
+    { stt: 5, item: 'Tải trọng tường tiêu chuẩn trên dầm', symbol: 'q_w,k', calcVal: `${results.wallQk} kN/m`, limitVal: '-', eta: '-', status: 'GIÁ TRỊ TÍNH TOÁN' },
+    { stt: 6, item: 'Tải trọng tường tính toán trên dầm', symbol: 'q_w,d', calcVal: `${results.wallQd} kN/m`, limitVal: '-', eta: '-', status: 'GIÁ TRỊ TÍNH TOÁN' },
   ];
 
   const markdown = `# ${title}
@@ -706,7 +722,7 @@ function generateDeadLoadPhuLuc(inputs, results, dateStr) {
 
 **Căn cứ pháp lý:** ${standardRef}  
 **Ngày lập:** ${dateStr} | **Đơn vị:** STRUCTURE-HUB (Bộ 1 Times New Roman)  
-**Trạng thái kiểm toán:** ${results.utilization?.passed ? '[ĐẠT / OK]' : '[KHÔNG ĐẠT / REJECT]'} (η = ${results.utilization?.eta?.toFixed(3) || '-'})
+**Trạng thái kiểm toán:** ${results.utilization?.passed ? '[ĐẠT / OK]' : '[KHÔNG ĐẠT / REJECT]'} (η = ${formatRatio(results.utilization?.eta)})
 
 ---
 
@@ -720,7 +736,7 @@ ${inputTable.map((r, i) => `| ${i + 1} | ${r.label} | ${r.symbol} | ${r.value} |
 ### 2. CHI TIẾT CÁC LỚP HOÀN THIỆN SÀN
 | STT | Lớp cấu tạo | Chiều dày (mm) | Khối lượng thể tích (kN/m³) | Hệ số γ_f | Tải tiêu chuẩn G_k (kN/m²) | Tải tính toán G_d (kN/m²) |
 |:---:|---|:---:|:---:|:---:|:---:|:---:|
-${(results.processedLayers || []).map((l) => `| ${l.index} | ${l.name} | ${l.thickness} | ${l.density} | ${l.gammaF} | ${l.gk} | ${l.gd} |`).join('\n')}
+${(results.processedLayers || []).map((l) => `| ${l.index} | ${l.name} | ${l.loadK == null ? l.thickness : '—'} | ${l.loadK == null ? l.density : 'Tải trực tiếp'} | ${l.gammaF} | ${l.gk} | ${l.gd} |`).join('\n')}
 | **Σ** | **TỔNG CỘNG TĨNH TẢI SÀN** | - | - | - | **${results.floorGk}** | **${results.floorGd}** |
 
 ---
@@ -885,12 +901,13 @@ function generateSteelBeamPhuLuc(inputs, results, dateStr) {
     { label: 'Chiều dài giằng cánh nén', symbol: 'L_cr', value: results.hasDeckBracing ? '0 (Giằng liên tục)' : `${results.Lcr} m`, unit: 'm', ref: 'Cấu tạo giằng' },
     { label: 'Mác thép kết cấu', symbol: 'Mác thép', value: results.steelGrade, unit: '-', ref: `f_y = ${results.fy} MPa` },
     { label: 'Tải trọng phân bố đều', symbol: 'q', value: results.q, unit: 'kN/m', ref: 'Tổ hợp ULS' },
+    { label: 'Tải phân bố sử dụng', symbol: 'q_SLS', value: results.qSer, unit: 'kN/m', ref: results.qSerMethod },
     { label: 'Mômen uốn tính toán ULS', symbol: 'M_Ed', value: results.Med, unit: 'kNm', ref: 'q.L²/8' },
     { label: 'Lực cắt tính toán ULS', symbol: 'V_Ed', value: results.Ved, unit: 'kN', ref: 'q.L/2' },
   ];
 
   const summaryTable = [
-    { stt: 1, item: 'Khả năng chịu uốn bền tiết diện', symbol: 'M_c,Rd', calcVal: `${results.McRd} kNm`, limitVal: `≥ M_Ed = ${results.Med} kNm`, eta: (results.Med / results.McRd).toFixed(3), status: 'ĐẠT' },
+    { stt: 1, item: 'Khả năng chịu uốn bền tiết diện', symbol: 'M_c,Rd', calcVal: `${results.McRd} kNm`, limitVal: `≥ M_Ed = ${results.Med} kNm`, eta: (results.Med / results.McRd).toFixed(3), status: results.Med <= results.McRd ? 'ĐẠT' : 'KHÔNG ĐẠT' },
     { stt: 2, item: 'Khả năng chịu cắt bản bụng', symbol: 'V_c,Rd', calcVal: `${results.VcRd} kN`, limitVal: `≥ V_Ed = ${results.Ved} kN`, eta: results.etaShear.toFixed(3), status: results.etaShear <= 1.0 ? 'ĐẠT' : 'KHÔNG ĐẠT' },
     { stt: 3, item: 'Ổn định uốn xoắn tổng thể (LTB)', symbol: 'M_b,Rd', calcVal: `${results.MbRd} kNm`, limitVal: `χ_LT = ${results.chiLT}`, eta: results.etaFlex.toFixed(3), status: results.etaFlex <= 1.0 ? 'ĐẠT' : 'KHÔNG ĐẠT' },
     { stt: 4, item: 'Độ võng dầm đàn hồi SLS', symbol: 'f', calcVal: `${results.fCalc} mm`, limitVal: `≤ [f] = ${results.fAllow} mm (L/400)`, eta: results.etaDeflection.toFixed(3), status: results.etaDeflection <= 1.0 ? 'ĐẠT' : 'KHÔNG ĐẠT' },
@@ -1161,10 +1178,10 @@ export function generatePhuLucDocument(calcResult, options = {}) {
       { label: 'Chiều dày bản sàn / đài cọc', symbol: 'h', value: calcResult.h, unit: 'mm', ref: `h₀ = ${calcResult.d} mm` },
       { label: 'Kích thước tiết diện cột', symbol: 'b_c × h_c', value: `${calcResult.columnB} × ${calcResult.columnH}`, unit: 'mm', ref: 'Mặt cắt cột' },
       { label: 'Chu vi đường bao tính toán', symbol: 'u_b', value: `${calcResult.uB} mm`, unit: 'mm', ref: 'Mục 8.1.6' },
-      { label: 'Sức chịu chọc thủng bê tông', symbol: 'F_b,ult', value: `${calcResult.Fult} kN`, unit: 'kN', ref: 'CT 194' },
+      { label: 'Sức chịu chọc thủng bê tông', symbol: 'F_b,ult', value: `${calcResult.Fult} kN`, unit: 'kN', ref: 'CT 124–125' },
     ];
     summaryRows = [
-      { stt: 1, item: 'Sức kháng chọc thủng của bê tông', symbol: 'F_b,ult', calcVal: `${calcResult.Fult} kN`, limitVal: 'Mục 8.1.6', eta: calcResult.etaF ? calcResult.etaF.toFixed(3) : '-', status: 'ĐẠT' },
+      { stt: 1, item: 'Sức kháng chọc thủng của bê tông', symbol: 'F_b,ult', calcVal: `${calcResult.Fult} kN`, limitVal: 'Mục 8.1.6', eta: formatRatio(calcResult.etaF), status: calcResult.etaF <= 1 ? 'ĐẠT' : 'KHÔNG ĐẠT' },
       { stt: 2, item: 'Chỉ số kiểm toán chọc thủng tổng thể', symbol: 'η', calcVal: calcResult.utilization?.eta?.toFixed(3) || '-', limitVal: '≤ 1.000', eta: calcResult.utilization?.eta?.toFixed(3) || '-', status: calcResult.utilization?.passed ? 'ĐẠT' : 'KHÔNG ĐẠT' },
     ];
   } else if (calcResult.AsDesignMm2 !== undefined || calcResult.xiR !== undefined) {

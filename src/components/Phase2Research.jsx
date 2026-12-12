@@ -31,10 +31,12 @@ export default function Phase2Research({ sections }) {
         const { title, body } = phase2Research[id];
         return (
           <CollapsibleSection key={id} title={id === '10' ? '10.2. Danh mục cần đối chiếu PDF gốc' : title}>
-            {id !== '10' && <p className="phase2-note">Nguồn nghiên cứu Phase 2. Ví dụ là dữ liệu minh họa. Đối chiếu PDF gốc và ghi chú kiểm chứng trước khi áp dụng.</p>}
-            {id === '3' && <p className="phase2-note">[UNVERIFIED] Giá trị trung gian trong mẫu M7 và các hệ số tra thống kê cần đối chiếu. Bộ tính loại ngoại lai theo từng chỉ tiêu.</p>}
-            {id === '8' && <p className="phase2-note">[UNVERIFIED] Nhiệt độ lõi và tỷ số sàn đỡ trong biểu đồ là giá trị báo cáo nguồn. Đối chiếu mô hình nhiệt, hệ chống và mô đun theo tuổi trước khi áp dụng.</p>}
-            <Markdown components={markdownComponents} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]}>{body}</Markdown>
+            <div className="phase2-document">
+              {id !== '10' && <p className="phase2-note">Nguồn nghiên cứu Phase 2. Ví dụ minh họa, có ghi rõ giả thiết và phạm vi sử dụng.</p>}
+              {id === '3' && <p className="phase2-note">[UNVERIFIED] Giá trị trung gian trong mẫu M7 và các hệ số tra thống kê cần đối chiếu. Bộ tính loại ngoại lai theo từng chỉ tiêu.</p>}
+              {id === '8' && <p className="phase2-note">[UNVERIFIED] Nhiệt độ lõi và tỷ số sàn đỡ trong biểu đồ là giá trị báo cáo nguồn. Đối chiếu mô hình nhiệt, hệ chống và mô đun theo tuổi trước khi áp dụng.</p>}
+              <Markdown components={markdownComponents} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]}>{body}</Markdown>
+            </div>
           </CollapsibleSection>
         );
       })}

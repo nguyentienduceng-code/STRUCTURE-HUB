@@ -150,13 +150,16 @@ const alphaR400 = xiR400 * (1 - 0.5 * xiR400);    // = 0.391111
   const Rbt = 1.05, h = 200, a = 30, bc = 300, hc = 300, F = 600;
   const d = h - a, uB = 2 * ((bc + d) + (hc + d)), Fult = Rbt * (uB * d) * 1e-3;
   const Rsw = 170, Asw = 4 * (Math.PI * 8 ** 2) / 4, qSw = (Rsw * Asw) / 75;
-  const Fsw = 0.8 * qSw * d * 2.0 * 1e-3;
+  const Fsw = 0.8 * qSw * uB * 1e-3;
   const FUltSw = Math.min(Fult + Fsw, 2 * Fult);
   const etaF = F / Fult;
-  const r = calculatePunchingShear({ h, a, columnB: bc, columnH: hc, columnPosition: 'interior', F, Mbx: 0, Mby: 0, concrete: 'B25', stirrupDia: 8, stirrupLegs: 4, stirrupSpacing: 75, stirrupRebar: 'CB240T' });
+  const r = calculatePunchingShear({ h, a, columnB: bc, columnH: hc, columnPosition: 'interior', F, Mbx: 0, Mby: 0, outerExtent: 200, outerF: F, outerMx: 0, outerMy: 0, concrete: 'B25', stirrupDia: 8, stirrupLegs: 4, stirrupSpacing: 75, stirrupRebar: 'CB240T' });
   assert.equal(r.hasStirrup, true);
   assert.ok(Math.abs(r.FStirrup - Fsw) < 0.1, `F_sw: engine=${r.FStirrup}, độc lập=${Fsw.toFixed(1)}`);
   assert.ok(Math.abs(r.FUltStirrup - FUltSw) < 0.1, `F_ult,sw: engine=${r.FUltStirrup}, độc lập=${FUltSw.toFixed(1)}`);
+  const outerCapacity = Rbt * (uB + 8 * 200) * d / 1000;
+  assert.ok(Math.abs(r.etaOuter - F / outerCapacity) < 0.001);
+  assert.ok(Math.abs(r.utilization.eta - Math.max(F / FUltSw, F / outerCapacity)) < 1e-9);
   assert.ok(r.etaPunchStirrup < r.etaPunch, 'Cốt đai phải GIẢM η so với không đai');
   console.log(`[PASS] B4-C (Chọc thủng có cốt đai): F_sw=${r.FStirrup} kN, F_ult,sw=${r.FUltStirrup} kN (≤2F_ult), η_đai=${r.etaPunchStirrup} < η=${r.etaPunch}.`);
 }

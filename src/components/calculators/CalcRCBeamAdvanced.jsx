@@ -1,3 +1,4 @@
+import { statusTextColor } from '../../utils/resultDisplay';
 import { useState } from 'react';
 import {
   Building,
@@ -162,7 +163,7 @@ export default function CalcRCBeamAdvanced() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 7: Dầm BTCT Toàn diện — Cốt đơn/Cốt kép + Cắt Cốt đai (<var>A<sub>s</sub>, A<sub>s</sub>&apos; &amp; V<sub>Rd</sub></var>)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Trích dẫn pháp lý: <strong>TCVN 5574:2018 — Điều 8.1.2 (uốn), Điều 8.1.3 (cắt) &amp; Điều 10.3 (cấu tạo)</strong>
             </span>
           </div>
@@ -173,7 +174,7 @@ export default function CalcRCBeamAdvanced() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -258,14 +259,14 @@ export default function CalcRCBeamAdvanced() {
 
           {/* TẦNG 2: KẾT QUẢ THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Trạng thái tiết diện</span>
                 <strong className="calc-metric-value" style={{ color: result.isDoubleLayer ? 'var(--text-warning, #f97316)' : '#60a5fa' }}>
                   {result.isDoubleLayer ? 'CỐT KÉP (As & As\')' : 'Cốt đơn (As)'}
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   &alpha;<sub>m</sub> = {result.alphaM} {result.isDoubleLayer ? '> α_R = ' : '≤ α_R = '}{result.alphaR}
                 </small>
               </div>
@@ -274,7 +275,7 @@ export default function CalcRCBeamAdvanced() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.AsDesignCm2} <small>cm²</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   As = {result.AsRequiredMm2} mm²{result.isDoubleLayer ? `, As' = ${result.AsPrimeRequiredMm2} mm²` : ''} | x = {result.x} mm
                 </small>
               </div>
@@ -283,14 +284,14 @@ export default function CalcRCBeamAdvanced() {
                 <strong className="calc-metric-value" style={{ color: result.VRd === null ? 'var(--text-muted)' : 'var(--green)' }}>
                   {result.VRd !== null ? `${result.VRd} kN` : 'CHƯA KẾT LUẬN'}
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   V_Rd,c = {result.VRdc} kN{result.VRds !== null ? ` + V_Rd,s = ${result.VRds} kN` : ` | q_sw cần ≥ ${result.qSwReq} N/mm`}
                 </small>
               </div>
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Khả năng chịu uốn M<sub>Rd</sub></span>
                 <strong className="calc-metric-value">{result.MRd} <small>kNm</small></strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>&xi; = {result.xi} (&xi;<sub>R</sub> = {result.xiR})</small>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>&xi; = {result.xi} (&xi;<sub>R</sub> = {result.xiR})</small>
               </div>
             </div>
           </div>
@@ -305,7 +306,7 @@ export default function CalcRCBeamAdvanced() {
             {/* PHẦN 1: THÉP DỌC CHỊU KÉO As */}
             <div style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <span style={{ fontSize: 'var(--font-detail)', fontWeight: 700, color: 'var(--text-primary)' }}>
                   1. Cốt thép dọc chịu kéo <var>A<sub>s</sub></var> (Yêu cầu: {result.AsDesignMm2} mm² / {result.AsDesignCm2} cm²)
                 </span>
                 {result.providedTension && (
@@ -336,7 +337,7 @@ export default function CalcRCBeamAdvanced() {
                       style={{
                         cursor: 'pointer',
                         padding: '4px 10px',
-                        fontSize: '0.8rem',
+                        fontSize: 'var(--font-detail)',
                         background: tensionCount === sug.count && tensionDia === sug.dia ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.05)',
                         color: tensionCount === sug.count && tensionDia === sug.dia ? '#fff' : 'var(--text-primary)',
                       }}
@@ -362,7 +363,7 @@ export default function CalcRCBeamAdvanced() {
             {result.isDoubleLayer && (
               <div style={{ marginBottom: '16px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: 'var(--font-detail)', fontWeight: 700, color: 'var(--text-primary)' }}>
                     2. Cốt thép dọc chịu nén <var>A&apos;<sub>s</sub></var> (Yêu cầu: {result.AsPrimeRequiredMm2} mm² / {result.AsPrimeCm2} cm²)
                   </span>
                   {result.providedComp && (
@@ -393,7 +394,7 @@ export default function CalcRCBeamAdvanced() {
                         style={{
                           cursor: 'pointer',
                           padding: '4px 10px',
-                          fontSize: '0.8rem',
+                          fontSize: 'var(--font-detail)',
                           background: compCount === sug.count && compDia === sug.dia ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.05)',
                           color: compCount === sug.count && compDia === sug.dia ? '#fff' : 'var(--text-primary)',
                         }}
@@ -430,7 +431,7 @@ export default function CalcRCBeamAdvanced() {
                 <CheckCircle size={16} color="#10b981" />
                 <span>Đánh giá Chi tiết Cấu tạo &amp; Thi công Cốt thép (TCVN 5574:2018):</span>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+              <ul style={{ margin: 0, paddingLeft: '18px', fontSize: 'var(--font-detail)', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
                 {result.providedTension && (
                   <li>
                     Thép kéo lớp dưới: {result.providedTension.label} (As = {result.providedTension.AsProvCm2} cm²), khoảng hở thông thủy s<sub>clear</sub> = {result.providedTension.sClear} mm {result.providedTension.clearanceOk ? '≥ [25 mm] đạt chuẩn Điều 10.3.1 (thuận tiện đầm dùi bê tông).' : '< [25 mm] QUÁ CHẬT, nguy cơ rỗ bê tông đáy dầm!'}
@@ -452,21 +453,21 @@ export default function CalcRCBeamAdvanced() {
 
           {/* TẦNG 3: η & POLICY */}
           <div className="calc-tier" style={{ background: result.utilization.bg, borderColor: result.utilization.border }}>
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng η (uốn + cắt + dải nén)
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {result.utilization.icon} η = {result.utilization.eta.toFixed(3)} — <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                {result.utilization.icon} η = {result.utilization.eta.toFixed(3)} — <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 η_uốn={result.etaFlex} · η_cắt={result.etaShear ?? '—'} · η_dải={result.etaStrut}
               </span>
             </div>
             <div className="eta-progress-track">
               <div className="eta-progress-fill" style={{ width: `${result.utilization.percent}%`, background: result.utilization.color }} />
             </div>
-            <div style={{ marginTop: '8px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+            <div style={{ marginTop: '8px', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)' }}>
               <strong>Nhận xét kỹ thuật:</strong> {result.statusMessage}
             </div>
             {result.utilization.eta <= 0.70 && (
@@ -481,7 +482,7 @@ export default function CalcRCBeamAdvanced() {
           {/* TẦNG 4: BƯỚC TÍNH & XUẤT BÁO CÁO */}
           <div className="calc-tier">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-              <div className="calc-tier-title" style={{ margin: 0 }}>4. Tầng Trình bày Bước tính &amp; Xuất Hồ sơ</div>
+              <div className="calc-tier-title" style={{ margin: 0 }}>4. Các bước tính và xuất kết quả</div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
@@ -493,7 +494,7 @@ export default function CalcRCBeamAdvanced() {
                   <span>📑 Xem Phụ lục Kỹ thuật (SKILL_PHULUC)</span>
                 </button>
                 <button type="button" className="calc-action-btn" onClick={() => setIsHandoffOpen(true)}>
-                  <Bot size={15} /> <span>Xuất Handoff JSON</span>
+                  <Bot size={15} /> <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />} <span>{copied ? 'Đã sao chép!' : 'Sao chép kết quả'}</span>
@@ -509,7 +510,7 @@ export default function CalcRCBeamAdvanced() {
             {showSummary && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Hạng mục kiểm toán</th><th style={{ textAlign: 'center' }}>Ký hiệu</th><th style={{ textAlign: 'right' }}>Giá trị tính</th><th style={{ textAlign: 'right' }}>Giới hạn</th><th style={{ textAlign: 'center' }}>η</th><th style={{ textAlign: 'center' }}>Kết luận</th>

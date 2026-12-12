@@ -1,6 +1,6 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -14,7 +14,7 @@ const chapterSections = [
 ];
 
 export default function LegalStandards() {
-  const [activeTab, setActiveTab] = useState('legal');
+  const [activeTab, setActiveTab] = useReadingSection('legal', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -172,6 +172,7 @@ export default function LegalStandards() {
           <CollapsibleSection title="2. Phân cấp Phục vụ Thiết kế Xây dựng (QCVN 03:2022/BXD)" icon={ShieldCheck} defaultOpen={true}>
             <div className="grid-half">
               <div className="formula-card">
+                <p>Chọn công năng và cấp hậu quả theo hồ sơ. Sau đó tra hệ số của phép kiểm đang xét và ghi rõ tổ hợp nào đã nhân hệ số.</p>
                 <h4 className="content-subtitle">Cấp hậu quả kết cấu (C1, C2, C3)</h4>
                 <ul className="bullet-list">
                   <li><strong>C1 (Thấp):</strong> γ<sub>n</sub> = 0,87 (nhà tạm, phụ trợ).</li>

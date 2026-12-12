@@ -1,3 +1,4 @@
+import { checkLabel, formatRatio } from '../../utils/resultDisplay';
 import { useState } from 'react';
 import {
   Layers,
@@ -8,7 +9,6 @@ import {
   Plus,
   Trash2,
   RotateCcw,
-  AlertTriangle,
 } from 'lucide-react';
 import {
   calculateDeadLoad,
@@ -75,6 +75,15 @@ export default function CalcDeadLoadBuilder() {
     allowableFloorGd,
   });
 
+  const { floor, wall } = result;
+  const floorIssues = floor.issues ?? [];
+  const wallIssues = wall.issues ?? [];
+  const layerInputId = (layer, key) => `CalcDeadLoadBuilder-l-${key}-${layer.id}`;
+  const firstIssue = floorIssues[0] ?? wallIssues[0];
+  const issueTarget = firstIssue && (firstIssue.row == null
+    ? `CalcDeadLoadBuilder-${firstIssue.key}`
+    : layerInputId(layers[firstIssue.row], firstIssue.key));
+
   const handleAddLayer = () => {
     const newId = layers.length > 0 ? Math.max(...layers.map((l) => l.id)) + 1 : 1;
     setLayers([
@@ -100,17 +109,17 @@ export default function CalcDeadLoadBuilder() {
     }
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!result.valid) return;
     const text = [
       `=== TÍCH LŨY TĨNH TẢI SÀN & TƯỜNG TRÊN DẦM (${result.standardRef}) ===`,
-      `- Tĩnh tải sàn: G_k = ${result.floorGk} kN/m², G_d = ${result.floorGd} kN/m² (Giới hạn: [G_d] = ${result.allowableFloorGd} kN/m², η = ${result.utilization.eta.toFixed(3)})`,
+      `- Tĩnh tải sàn: G_k = ${result.floorGk} kN/m², G_d = ${result.floorGd} kN/m² (Giới hạn: [G_d] = ${result.allowableFloorGd} kN/m², η = ${formatRatio(result.utilization.eta)})`,
       `- Tải tường xây: Loại gạch ${result.brickTypeName}, dày ${wallThickness} mm, H_w = ${result.netWallHeight} m (trừ ${openingPercent}% mở cửa)`,
       `=> q_w,k = ${result.wallQk} kN/m, q_w,d = ${result.wallQd} kN/m`,
-      `=> Đánh giá Policy Engine: ${result.utilization.icon} ${result.utilization.label}`,
+      `=> Kiểm tra điều kiện: ${checkLabel(result.utilization)} tải sàn`,
     ].join('\n');
     try {
-      navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -130,7 +139,7 @@ export default function CalcDeadLoadBuilder() {
     ? exportHandoffJSON({
         moduleName: 'Mô-đun 10: Tích lũy Tĩnh tải Sàn & Tường trên Dầm (A1)',
         standard: result.standardRef,
-        inputs: { storyHeight, beamHeight, wallThickness, brickType, plasterThickness, openingPercent, allowableFloorGd },
+        inputs: { floorLayers: layers, storyHeight, beamHeight, wallThickness, brickType, plasterThickness, openingPercent, allowableFloorGd },
         outputs: {
           floorGk_kNm2: result.floorGk,
           floorGd_kNm2: result.floorGd,
@@ -139,7 +148,7 @@ export default function CalcDeadLoadBuilder() {
           netWallHeight_m: result.netWallHeight,
           utilization_eta: result.utilization.eta,
         },
-        utilization: result.utilization,
+        utilization: { ...result.utilization, label: checkLabel(result.utilization), policyAdvice: 'Kết luận chỉ áp dụng cho giới hạn tải sàn đã nhập.' },
         steps: result.steps,
       })
     : null;
@@ -153,7 +162,7 @@ export default function CalcDeadLoadBuilder() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 10: Tích lũy Tĩnh tải Sàn Hoàn thiện &amp; Tường xây trên Dầm
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Trích dẫn pháp lý: <strong>TCVN 2737:2023 — Bảng 3 &amp; Mục 5 (Hệ số tin cậy γ<sub>f</sub> tra cứu chuẩn hóa)</strong>
             </span>
           </div>
@@ -174,7 +183,7 @@ export default function CalcDeadLoadBuilder() {
             className="calc-action-btn handoff-btn"
             onClick={() => setIsHandoffOpen(true)}
             disabled={!result.valid}
-            title="Xuất Handoff JSON chuẩn SKILL_BRIDGE"
+            title="Xuất dữ liệu kiểm tra (.json) chuẩn SKILL_BRIDGE"
           >
             <Bot size={16} />
             <span>Handoff JSON</span>
@@ -194,7 +203,7 @@ export default function CalcDeadLoadBuilder() {
 
       {/* Preset selector bar */}
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', margin: '14px 0 16px 0', padding: '10px 14px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.03))', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Mẫu sàn cấu tạo sẵn:</span>
+        <span style={{ fontSize: 'var(--font-detail)', fontWeight: 600, color: 'var(--text-secondary)' }}>Mẫu sàn cấu tạo sẵn:</span>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {Object.entries(PRESETS).map(([key, p]) => (
             <button
@@ -202,7 +211,7 @@ export default function CalcDeadLoadBuilder() {
               type="button"
               onClick={() => applyPreset(key)}
               style={{
-                fontSize: '0.8rem',
+                fontSize: 'var(--font-detail)',
                 padding: '4px 10px',
                 borderRadius: '6px',
                 border: '1px solid var(--border-glass)',
@@ -219,7 +228,7 @@ export default function CalcDeadLoadBuilder() {
             type="button"
             onClick={() => applyPreset('residential')}
             style={{
-              fontSize: '0.8rem',
+              fontSize: 'var(--font-detail)',
               padding: '4px 8px',
               borderRadius: '6px',
               border: '1px solid var(--border-glass)',
@@ -238,6 +247,14 @@ export default function CalcDeadLoadBuilder() {
         </div>
       </div>
 
+      {!result.valid && (
+        <div className="calc-input-summary" role="status">
+          <strong>{floor.valid || wall.valid ? 'Chỉ tính được một phần' : 'Cần sửa dữ liệu đầu vào'}</strong>
+          <p>{!floor.valid && 'Tải sàn chưa có kết quả. '}{!wall.valid && 'Tải tường chưa có kết quả. ' }Sửa dữ liệu để xuất kết quả tổng hợp.</p>
+          {issueTarget && <button type="button" className="calc-action-btn"
+            onClick={() => document.getElementById(issueTarget)?.focus()}>Đến ô cần sửa</button>}
+        </div>
+      )}
       {/* 2-Column Split: Floor Finish vs Masonry Wall */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '18px' }}>
         {/* Left Column: Floor Layers */}
@@ -249,9 +266,10 @@ export default function CalcDeadLoadBuilder() {
             </h4>
             <button
               type="button"
+              id="CalcDeadLoadBuilder-addLayer"
               onClick={handleAddLayer}
               style={{
-                fontSize: '0.78rem',
+                fontSize: 'var(--font-detail)',
                 padding: '3px 8px',
                 borderRadius: '5px',
                 border: '1px solid var(--accent-primary)',
@@ -269,7 +287,7 @@ export default function CalcDeadLoadBuilder() {
           </div>
 
           <div className="spec-table-container" tabIndex={0} role="region" aria-label="Bảng lớp hoàn thiện sàn">
-            <table style={{ width: '100%', minWidth: '24rem', fontSize: '0.82rem', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <table className="dead-load-table" style={{ width: '100%', minWidth: '30rem', fontSize: 'var(--font-detail)', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-glass)', color: 'var(--text-muted)' }}>
                   <th style={{ padding: '6px 4px' }}>Tên lớp cấu tạo</th>
@@ -280,76 +298,50 @@ export default function CalcDeadLoadBuilder() {
                 </tr>
               </thead>
               <tbody>
-                {layers.map((l) => (
-                  <tr key={l.id} style={{ borderBottom: '1px solid var(--border-color-soft, rgba(255,255,255,0.05))' }}>
-                    <td style={{ padding: '4px' }}>
-                      <input id={`CalcDeadLoadBuilder-l-name-${l.id}`} name="l.name" aria-label="Tên lớp cấu tạo"
-                        type="text"
-                        value={l.name}
-                        onChange={(e) => handleLayerChange(l.id, 'name', e.target.value)}
-                        style={{ width: '100%', padding: '4px 6px', fontSize: '0.8rem', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
-                      />
-                    </td>
-                    <td style={{ padding: '4px' }}>
-                      <input id={`CalcDeadLoadBuilder-l-thickness-${l.id}`} name="l.thickness" aria-label="Chiều dày lớp (mm)"
-                        type="number"
-                        value={l.thickness}
-                        onChange={(e) => handleLayerChange(l.id, 'thickness', Number(e.target.value))}
-                        style={{ width: '100%', padding: '4px 6px', fontSize: '0.8rem', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
-                      />
-                    </td>
-                    <td style={{ padding: '4px' }}>
-                      <input id={`CalcDeadLoadBuilder-l-density-${l.id}`} name="l.density" aria-label="Trọng lượng riêng"
-                        type="number"
-                        step="0.5"
-                        value={l.density}
-                        onChange={(e) => handleLayerChange(l.id, 'density', Number(e.target.value))}
-                        style={{ width: '100%', padding: '4px 6px', fontSize: '0.8rem', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
-                      />
-                    </td>
-                    <td style={{ padding: '4px' }}>
-                      <input id={`CalcDeadLoadBuilder-l-gammaF-${l.id}`} name="l.gammaF" aria-label="Hệ số tải trọng"
-                        type="number"
-                        step="0.05"
-                        value={l.gammaF}
-                        onChange={(e) => handleLayerChange(l.id, 'gammaF', Number(e.target.value))}
-                        style={{ width: '100%', padding: '4px 6px', fontSize: '0.8rem', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
-                      />
-                    </td>
-                    <td style={{ padding: '4px', textAlign: 'center' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveLayer(l.id)}
-                        disabled={layers.length <= 1}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: layers.length <= 1 ? 'var(--text-muted)' : 'var(--accent-red, #ef4444)',
-                          cursor: layers.length <= 1 ? 'not-allowed' : 'pointer',
-                          padding: '2px',
-                        }}
-                        title="Xóa lớp"
-                      >
+                {layers.map((layer, index) => {
+                  const direct = layer.loadK != null;
+                  const fields = direct ? ['loadK', 'gammaF'] : ['thickness', 'density', 'gammaF'];
+                  const labels = { thickness: 'Chiều dày lớp (mm)', density: 'Trọng lượng riêng (kN/m³)', gammaF: 'Hệ số tải trọng', loadK: 'Tải trực tiếp (kN/m²)' };
+                  return (
+                    <tr key={layer.id}>
+                      <td><input id={layerInputId(layer, 'name')} name="layerName" type="text" className="calc-input"
+                        aria-label={`Tên lớp ${index + 1}`} value={layer.name}
+                        onChange={event => handleLayerChange(layer.id, 'name', event.target.value)} /></td>
+                      {fields.map(key => {
+                        const id = layerInputId(layer, key);
+                        const issue = floorIssues.find(item => item.row === index && item.key === key);
+                        return <td key={key} colSpan={key === 'loadK' ? 2 : undefined}>
+                          {key === 'loadK' && <small>Tải trực tiếp (kN/m²)</small>}
+                          <input id={id} name={key} className="calc-input" type="number" step="any" value={layer[key]}
+                            aria-label={`Lớp ${index + 1} · ${labels[key]}`} aria-invalid={!!issue}
+                            aria-describedby={issue ? `${id}-error` : undefined}
+                            onChange={event => handleLayerChange(layer.id, key, event.target.value)} />
+                          {issue && <small id={`${id}-error`} className="calc-input-error">{issue.message}</small>}
+                        </td>;
+                      })}
+                      <td><button type="button" className="calc-action-btn" onClick={() => handleRemoveLayer(layer.id)}
+                        disabled={layers.length <= 1} aria-label={`Bỏ lớp ${index + 1}`} title={`Bỏ lớp ${index + 1}`}>
                         <Trash2 size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      </button></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }} htmlFor="CalcDeadLoadBuilder-allowableFloorGd">
+            <label style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }} htmlFor="CalcDeadLoadBuilder-allowableFloorGd">
               Giới hạn tĩnh tải cho phép [G<sub>d</sub>] (kN/m²):
             </label>
-            <input id="CalcDeadLoadBuilder-allowableFloorGd" name="allowableFloorGd"
+            <input id="CalcDeadLoadBuilder-allowableFloorGd" name="allowableFloorGd" aria-invalid={floorIssues.some(issue => issue.key === 'allowableFloorGd')} aria-describedby={'allowableFloorGd-errors'}
               type="number"
               step="0.5"
               value={allowableFloorGd}
-              onChange={(e) => setAllowableFloorGd(Number(e.target.value))}
-              style={{ width: '85px', padding: '4px 8px', fontSize: '0.82rem', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
+              onChange={(e) => setAllowableFloorGd(e.target.value)}
+              style={{ width: '85px', padding: '4px 8px', fontSize: 'var(--font-detail)', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
             />
+              <small id="allowableFloorGd-errors" className="calc-input-error">{floorIssues.find(issue => issue.key === 'allowableFloorGd')?.message}</small>
           </div>
         </div>
 
@@ -359,52 +351,56 @@ export default function CalcDeadLoadBuilder() {
             <span>🧱 Phần B: Tải trọng Tường xây trên Dầm (q<sub>w,k</sub>, q<sub>w,d</sub>)</span>
           </h4>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: 'var(--font-detail)' }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-storyHeight">Chiều cao tầng H<sub>t</sub> (m):</label>
-              <input id="CalcDeadLoadBuilder-storyHeight" name="storyHeight"
+              <input id="CalcDeadLoadBuilder-storyHeight" name="storyHeight" aria-invalid={wallIssues.some(issue => issue.key === 'storyHeight')} aria-describedby={'storyHeight-errors'}
                 type="number"
                 step="0.1"
                 value={storyHeight}
-                onChange={(e) => setStoryHeight(Number(e.target.value))}
+                onChange={(e) => setStoryHeight(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
               />
+              <small id="storyHeight-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'storyHeight')?.message}</small>
             </div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-beamHeight">Chiều cao dầm h<sub>d</sub> (m):</label>
-              <input id="CalcDeadLoadBuilder-beamHeight" name="beamHeight"
+              <input id="CalcDeadLoadBuilder-beamHeight" name="beamHeight" aria-invalid={wallIssues.some(issue => issue.key === 'beamHeight')} aria-describedby={'beamHeight-errors'}
                 type="number"
                 step="0.05"
                 value={beamHeight}
-                onChange={(e) => setBeamHeight(Number(e.target.value))}
+                onChange={(e) => setBeamHeight(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
               />
+              <small id="beamHeight-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'beamHeight')?.message}</small>
             </div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-wallThickness">Bề dày tường t<sub>w</sub> (mm):</label>
-              <input id="CalcDeadLoadBuilder-wallThickness" name="wallThickness"
+              <input id="CalcDeadLoadBuilder-wallThickness" name="wallThickness" aria-invalid={wallIssues.some(issue => issue.key === 'wallThickness')} aria-describedby={'wallThickness-errors'}
                 type="number"
                 step="10"
                 value={wallThickness}
-                onChange={(e) => setWallThickness(Number(e.target.value))}
+                onChange={(e) => setWallThickness(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
               />
+              <small id="wallThickness-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'wallThickness')?.message}</small>
             </div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-plasterThickness">Trát vữa 2 mặt t (mm):</label>
-              <input id="CalcDeadLoadBuilder-plasterThickness" name="plasterThickness"
+              <input id="CalcDeadLoadBuilder-plasterThickness" name="plasterThickness" aria-invalid={wallIssues.some(issue => issue.key === 'plasterThickness')} aria-describedby={'plasterThickness-errors'}
                 type="number"
                 step="5"
                 value={plasterThickness}
-                onChange={(e) => setPlasterThickness(Number(e.target.value))}
+                onChange={(e) => setPlasterThickness(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
               />
+              <small id="plasterThickness-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'plasterThickness')?.message}</small>
             </div>
           </div>
 
-          <div style={{ marginTop: '10px', fontSize: '0.82rem' }}>
+          <div style={{ marginTop: '10px', fontSize: 'var(--font-detail)' }}>
             <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-brickType">Chủng loại gạch xây (TCVN 2737):</label>
-            <select id="CalcDeadLoadBuilder-brickType" name="brickType"
+            <select id="CalcDeadLoadBuilder-brickType" name="brickType" aria-invalid={wallIssues.some(issue => issue.key === 'brickType')} aria-describedby={'brickType-errors'}
               value={brickType}
               onChange={(e) => setBrickType(e.target.value)}
               style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-glass)', borderRadius: '4px' }}
@@ -415,14 +411,15 @@ export default function CalcDeadLoadBuilder() {
                 </option>
               ))}
             </select>
+              <small id="brickType-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'brickType')?.message}</small>
           </div>
 
-          <div style={{ marginTop: '10px', fontSize: '0.82rem' }}>
+          <div style={{ marginTop: '10px', fontSize: 'var(--font-detail)' }}>
             <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcDeadLoadBuilder-openingPercent">
               Tỷ lệ mở cửa sổ/cửa đi (% diện tích tường):
             </label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input id="CalcDeadLoadBuilder-openingPercent" name="openingPercent"
+              <input id="CalcDeadLoadBuilder-openingPercent" name="openingPercent" aria-invalid={wallIssues.some(issue => issue.key === 'openingPercent')} aria-describedby={'openingPercent-errors'}
                 type="range"
                 min="0"
                 max="80"
@@ -431,93 +428,48 @@ export default function CalcDeadLoadBuilder() {
                 onChange={(e) => setOpeningPercent(Number(e.target.value))}
                 style={{ flex: 1 }}
               />
+              <small id="openingPercent-errors" className="calc-input-error">{wallIssues.find(issue => issue.key === 'openingPercent')?.message}</small>
               <span style={{ minWidth: '40px', fontWeight: 600, color: 'var(--text-primary)' }}>{openingPercent}%</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Results Display */}
-      {result.valid ? (
-        <div style={{ marginTop: '18px', padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '14px' }}>
-            {/* Tile 1: Floor Gk/Gd */}
-            <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-glass)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Tĩnh tải sàn G<sub>k</sub> / G<sub>d</sub></div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
-                {result.floorGk} / {result.floorGd} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kN/m²</span>
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                {result.processedLayers.length} lớp hoàn thiện
-              </div>
-            </div>
-
-            {/* Tile 2: Utilization Eta */}
-            <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-glass)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Hệ số sử dụng η (Sàn)</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.utilization.badgeColor || 'var(--text-primary)', marginTop: '4px' }}>
-                η = {result.utilization.eta.toFixed(3)}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                {result.utilization.icon} {result.utilization.label}
-              </div>
-            </div>
-
-            {/* Tile 3: Wall on Beam */}
-            <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-glass)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Tải tường trên dầm q<sub>w,k</sub> / q<sub>w,d</sub></div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
-                {result.wallQk} / {result.wallQd} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kN/m</span>
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                H<sub>w</sub> = {result.netWallHeight} m (trừ {openingPercent}% mở)
-              </div>
-            </div>
-
-            {/* Tile 4: Wall unit weight */}
-            <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-glass)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Trọng lượng tường m²</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
-                {result.gWallTotalK} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kN/m²</span>
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                Gạch: {result.gBrickK} + Trát: {result.gPlasterK}
-              </div>
-            </div>
+      <section className="calc-tier" aria-label="Kết quả tĩnh tải">
+        <h4>Kết quả</h4>
+        <div className="calc-results-grid">
+          <div className="calc-metric-box">
+            <span className="calc-metric-label">Tĩnh tải sàn G<sub>k</sub> / G<sub>d</sub></span>
+            <strong className="calc-metric-value">{floor.valid ? `${floor.floorGk} / ${floor.floorGd} kN/m²` : '—'}</strong>
+            <span>{floor.valid ? `${checkLabel(floor.utilization)} tải sàn · η = ${formatRatio(floor.utilization.eta)}` : 'Chưa tính tải sàn.'}</span>
           </div>
-
-          {/* Step-by-step Audit Trail */}
-          <div style={{ fontSize: '0.82rem', borderTop: '1px solid var(--border-glass)', paddingTop: '12px' }}>
-            <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
-              Trình tự tính toán &amp; kiểm chứng kỹ thuật:
-            </div>
-            <ol style={{ margin: 0, paddingLeft: '18px', color: 'var(--text-primary)', lineHeight: '1.6' }}>
-              {result.steps.map((step, idx) => (
-                <li key={idx} style={{ marginBottom: '4px' }}>{step}</li>
-              ))}
-            </ol>
+          <div className="calc-metric-box">
+            <span className="calc-metric-label">Tải tường trên dầm q<sub>w,k</sub> / q<sub>w,d</sub></span>
+            <strong className="calc-metric-value">{wall.valid ? `${wall.wallQk} / ${wall.wallQd} kN/m` : '—'}</strong>
+            <span>{wall.valid ? `Chiều cao tường ${wall.netWallHeight} m · Đã trừ ${openingPercent}% lỗ mở.` : 'Chưa tính tải tường.'}</span>
           </div>
         </div>
-      ) : (
-        <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid var(--accent-red, #ef4444)', borderRadius: '6px', color: 'var(--accent-red, #ef4444)', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <AlertTriangle size={18} />
-          <span>{result.errors.join('; ')}</span>
-        </div>
-      )}
+        {(floor.valid || wall.valid) && <details className="calc-detail">
+          <summary>Các bước tính</summary>
+          <ul className="calc-steps-list">
+            {(result.valid ? result.steps : floor.steps ?? wall.steps).map(step => <li key={step}>{step}</li>)}
+          </ul>
+        </details>}
+      </section>
 
       {/* Modals */}
       {phuLucData && (
         <PhuLucCalculationModal
           isOpen={isPhuLucOpen}
           onClose={() => setIsPhuLucOpen(false)}
-          data={phuLucData}
+          phuLucData={phuLucData}
         />
       )}
       {handoffData && (
         <HandoffModal
           isOpen={isHandoffOpen}
           onClose={() => setIsHandoffOpen(false)}
-          handoffData={handoffData}
+          data={handoffData}
         />
       )}
     </div>

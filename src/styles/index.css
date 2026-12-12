@@ -32,6 +32,8 @@
   --shadow-glow: 0 4px 20px rgba(0,0,0,0.05);
   --shadow-soft: 0 8px 30px rgba(0,0,0,0.08);
   --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-detail: .9rem;
+  --font-control: .9375rem;
   --font-main: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
   --font-doc: 'Times New Roman', 'Tinos', 'Times', 'Cambria', Georgia, serif;

@@ -1,3 +1,4 @@
+import { formatRatio } from '../../utils/resultDisplay';
 import CalculatorReferenceFigures from './CalculatorReferenceFigures';
 import { fieldsToValues } from './phase2Fields';
 import { useId, useState } from 'react';
@@ -145,7 +146,14 @@ function Fields({ fields, values, onChange }) {
   );
 }
 
-function ResultValue({ value }) {
+function outputLabel(key, group) {
+  if (key === 'eta_LT' && group === 'tankCrackCheck') return 'η nứt dài hạn thành bể';
+  if (key === 'eta_short' && group === 'tankCrackCheck') return 'η nứt ngắn hạn thành bể';
+  if (key === 'eta_ULS' && group === 'tankCrackCheck') return 'η uốn ULS thành bể';
+  return resultLabels[key] || key;
+}
+
+function ResultValue({ value, group }) {
   if (value == null) return <span className="phase2-note">Chưa nhập (Thiếu dữ liệu)</span>;
   if (typeof value === 'number') return formatNumber(value);
   if (typeof value === 'boolean') return value ? 'Có' : 'Không';
@@ -161,7 +169,7 @@ function ResultValue({ value }) {
         <table className="spec-table">
           <thead><tr>{keys.map(key => <th scope="col" key={key}>{resultLabels[key] || key}</th>)}</tr></thead>
           <tbody>{value.map((row, index) => (
-            <tr key={index}>{keys.map(key => <td key={key} className={typeof row[key] === 'number' ? 'numeric' : undefined}><ResultValue value={row[key]} /></td>)}</tr>
+            <tr key={index}>{keys.map(key => <td key={key} className={typeof row[key] === 'number' ? 'numeric' : undefined}><ResultValue value={row[key]} group={group} /></td>)}</tr>
           ))}</tbody>
         </table>
       </div>
@@ -170,28 +178,33 @@ function ResultValue({ value }) {
   return (
     <dl className="phase2-result-list">
       {Object.entries(value).map(([key, entry]) => (
-        <div key={key}><dt>{resultLabels[key] || key}</dt><dd><ResultValue value={entry} /></dd></div>
+        <div key={key}><dt>{outputLabel(key, group)}</dt><dd><ResultValue value={entry} group={group} /></dd></div>
       ))}
     </dl>
   );
 }
 
-function ResultSummary({ outputs }) {
+function ResultSummary({ outputs, title }) {
   const ratios = [];
   const statuses = new Set();
-  function visit(key, value) {
-    if (typeof value === 'number' && /^(eta($|_)|strut_eta$)/.test(key)) ratios.push([key, value]);
-    if (key === 'status' && typeof value === 'string') statuses.add(statusLabels[value] || value);
-    if (value && typeof value === 'object') Object.entries(value).forEach(([k, v]) => visit(k, v));
+  function visit(key, value, group) {
+    if (Number.isFinite(value) && /^(eta($|_)|strut_eta$)/.test(key)) ratios.push({ key, value, group });
+    if (key === 'status' && typeof value === 'string') {
+      const label = resultLabels[group];
+      statuses.add([label, statusLabels[value] || value].filter(Boolean).join(' · '));
+    }
+    if (value && typeof value === 'object') Object.entries(value).forEach(([name, entry]) => visit(name, entry, group));
   }
-  outputs.forEach(([key, value]) => visit(key, value));
-  const governing = ratios.sort((a, b) => b[1] - a[1])[0];
-  const eta = governing?.[1];
+  outputs.forEach(([key, value]) => visit(key, value, key));
+  const governing = ratios.reduce((max, item) => !max || item.value > max.value ? item : max, null);
+  const eta = governing?.value;
   const band = eta <= .70 ? '🟢' : eta <= .90 ? '🟡' : eta <= 1 ? '🟠' : '🔴';
   return <div className="phase2-summary" role="status">
-    {governing && <strong>{band} η lớn nhất = {formatNumber(eta)} · {resultLabels[governing[0]] || 'Chỉ số sử dụng'}</strong>}
+    <strong>{title}</strong>
+    {governing && <p>{band} {outputLabel(governing.key, governing.group)} = {formatRatio(eta)}
+      {' · '}{resultLabels[governing.group] || 'Phép kiểm chi phối'} · {eta > 1 ? 'Vượt giới hạn' : 'Trong giới hạn'} η ≤ 1.</p>}
     {[...statuses].map(status => <span key={status}>{status}</span>)}
-    {!governing && !statuses.size && <strong>{outputs.length} nhóm kết quả</strong>}
+    {!governing && !statuses.size && <span>{outputs.length} nhóm kết quả</span>}
   </div>;
 }
 
@@ -231,7 +244,7 @@ export default function Phase2Calculator({ moduleId, title, tabs }) {
 
   function edit(next) {
     setStates(states.map((item, i) => i === active ? next : item));
-    setOutcomes({ ...outcomes, [active]: null });
+    if (current) setOutcomes({ ...outcomes, [active]: { stale: true } });
     setNotice('');
   }
 
@@ -263,15 +276,20 @@ export default function Phase2Calculator({ moduleId, title, tabs }) {
         <Fields fields={tab.fields} values={states[active]} onChange={edit} />
         <button type="submit" className="btn-primary phase2-submit">Tính và kiểm tra</button>
       </form>
+      {current?.stale && <p className="calc-result-status pending" role="status">Cần tính lại. Dữ liệu đã thay đổi.</p>}
       {current?.error && <p role="alert" className="phase2-error">{current.error}</p>}
       {stats && (
         <section className="phase2-results" aria-label="Kết quả tính">
           <h4>Kết quả</h4>
-          <ResultSummary outputs={outputs} />
+          <ResultSummary outputs={outputs} title={tab.label} />
+          <details className="phase2-workings">
+            <summary>Các bước tính</summary>
+            <ol className="calc-steps-list">{stats.Calculation_Logs.map((log, index) => <li key={index}>{log.equation}</li>)}</ol>
+          </details>
           {outputs.map(([key, value]) => (
             <details open key={key}>
               <summary>{resultLabels[key] || key}</summary>
-              <ResultValue value={value} />
+              <ResultValue value={value} group={key} />
             </details>
           ))}
           <p className="phase2-note">{stats.Standard_Method}</p>

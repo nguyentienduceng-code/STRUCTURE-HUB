@@ -1,6 +1,6 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -22,7 +22,7 @@ const chapterSections = [
 ];
 
 export default function ParametersDefinitions() {
-  const [activeTab, setActiveTab] = useState('concrete');
+  const [activeTab, setActiveTab] = useReadingSection('concrete', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -42,6 +42,7 @@ export default function ParametersDefinitions() {
         <div className="chapter-content">
           <div className="grid-layout">
             <CollapsibleSection defaultOpen={false} title="Phương pháp luận Xác định Cường độ Bê tông">
+              <p>Khi tra cường độ, ghi loại mẫu thử, đơn vị và trạng thái giới hạn. Theo dõi từ kết quả mẫu đến giá trị đặc trưng rồi đến cường độ tính toán dùng trong biểu thức.</p>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>Cách tiếp cận TCVN (Mẫu Lập phương):</h4>
                 <p>Cường độ dựa trên việc nén mẫu lập phương <strong>150x150x150 mm</strong> dưỡng hộ 28 ngày (TCVN 3118:1993):</p>
@@ -217,7 +218,7 @@ export default function ParametersDefinitions() {
                     <ShieldAlert size={16} />
                     <span>CẢNH BÁO MUA SẮM VẬT TƯ CHÊNH LỆCH TIÊU CHUẨN</span>
                   </div>
-                  <div className="alert-box-content" style={{ fontSize: '0.85rem' }}>
+                  <div className="alert-box-content" style={{ fontSize: 'var(--font-detail)' }}>
                     Tránh nhầm lẫn CT38 và A36 do các con số tương đồng. CT38 là thép TCVN có giới hạn bền kéo 380 MPa và giới hạn chảy 250 MPa, trong khi ASTM A36 là thép Mỹ có giới hạn chảy 250 MPa (36 ksi) và giới hạn bền kéo 400 MPa. Cặp tương đương thay thế chuẩn xác nhất là ASTM A36 &harr; TCVN CT38.
                   </div>
                 </div>
@@ -404,7 +405,7 @@ export default function ParametersDefinitions() {
                 <p>Đặt tên trực tiếp theo tiêu chuẩn danh định. Mỗi cấp quy định một phạm vi vật liệu và cơ lý tính đặc thù.</p>
                 
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.85rem', marginTop: '12px' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', marginTop: '12px' }}>
                     <thead>
                       <tr>
                         <th>Cấp TCVN / ISO</th>
@@ -482,7 +483,7 @@ export default function ParametersDefinitions() {
                   <div className="formula-card">
                     <var>Q</var><sub><var>a</var></sub> = <var>Q</var><sub><var>u</var></sub> / &gamma;<sub><var>g</var></sub>
                   </div>
-                  Tra hệ số theo TCVN 10304:2025 cho móng cọc và TCVN 9362:2026 cho nền móng. Xác định riêng hệ số theo phương pháp thí nghiệm và điều kiện áp dụng. [UNVERIFIED — Cần đối chiếu PDF gốc]
+                  Tra hệ số theo đúng nhóm móng và phương pháp xác định sức chịu tải. Với cọc, γk phụ thuộc phương pháp và số cọc thử theo TCVN 10304:2025, Điều 7.1.6 và 7.1.6.1.
                 </li>
               </ul>
             </CollapsibleSection>

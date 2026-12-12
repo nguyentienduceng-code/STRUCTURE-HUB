@@ -1,3 +1,4 @@
+import { matchesSearch } from '../utils/searchText';
 import { chapterGroups } from '../config/chapterGroups';
 import { moduleSearch } from '../config/moduleSearch';
 import { phase2ModuleLinks } from './phase2ModuleLinks';
@@ -12,7 +13,6 @@ const searchIndex = [
   })),
   { title: 'Mô men quán tính, tiết diện và vòng tròn Mohr', path: '/engineering-foundations' },
 ];
-const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Menu, Sun, Moon, LogIn, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
@@ -39,6 +39,22 @@ export default function Header({ isSidebarOpen, toggleSidebar, theme, toggleThem
 
   const getInitial = (name) => name ? name.charAt(0).toUpperCase() : 'U';
 
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key !== 'Escape') return;
+      if (dropdownOpen) {
+        setDropdownOpen(false);
+        dropdownRef.current?.querySelector('button')?.focus();
+      }
+      if (isSidebarOpen) {
+        toggleSidebar();
+        document.querySelector('.menu-toggle')?.focus();
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [dropdownOpen, isSidebarOpen, toggleSidebar]);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
@@ -59,7 +75,7 @@ export default function Header({ isSidebarOpen, toggleSidebar, theme, toggleThem
     setSearchQuery(query);
     if (query.trim()) {
       const results = searchIndex.filter(item => 
-        normalize(item.title + ' ' + (item.keywords || '')).includes(normalize(query.trim()))
+        matchesSearch(query, [item.title, item.keywords, item.alias, item.code, item.standard])
       );
       setSearchResults(results);
       setShowSearch(true);
@@ -85,8 +101,8 @@ export default function Header({ isSidebarOpen, toggleSidebar, theme, toggleThem
           <Search size={18} aria-hidden="true" />
           <input
             type="search"
-            aria-label="Tìm kiếm chuyên đề"
-            placeholder="Tìm chuyên đề, máy tính"
+            aria-label="Tìm trên toàn ứng dụng"
+            placeholder="Tìm kiếm"
             value={searchQuery}
             onChange={handleSearch}
             onFocus={() => { if (searchQuery.trim()) setShowSearch(true); }}
@@ -99,7 +115,7 @@ export default function Header({ isSidebarOpen, toggleSidebar, theme, toggleThem
                 <Link
                   key={index}
                   to={result.path}
-                  onClick={() => { setShowSearch(false); setSearchQuery(''); }}
+                  onClick={() => setShowSearch(false)}
                   className="search-result-item"
                 >
                   {result.title}

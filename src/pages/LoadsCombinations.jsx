@@ -1,6 +1,6 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -28,7 +28,7 @@ const chapterSections = [
 ];
 
 export default function LoadsCombinations() {
-  const [activeTab, setActiveTab] = useState('tcvn_philosophy');
+  const [activeTab, setActiveTab] = useReadingSection('tcvn_philosophy', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -190,6 +190,7 @@ export default function LoadsCombinations() {
             </CollapsibleSection>
 
             <CollapsibleSection title="3.2.2. Gió chính ULS γf = 2,1 theo TCVN 2737:2023">
+              <p>Đọc theo thứ tự W₀ → áp lực quy đổi → áp lực tiêu chuẩn tại cao độ xét → áp lực thiết kế. Kiểm tra tên trường tải trong mô hình trước khi đưa hệ số vào tổ hợp để tránh nhân hai lần.</p>
               <p>Điều 10.1.6 quy định γ<sub>f</sub> = 2,1 cho gió chính khi áp lực tiêu chuẩn tính từ W<sub>3s,10</sub> theo Điều 10.2.2. Hệ số 1,0 trong Điều 10.1.6 áp dụng khi tính kích động xoáy cộng hưởng.</p>
               <p>Ở ví dụ PEB 30 m, dùng 1,25 cho gió chính làm giảm khoảng 45,9% lực bốc mái ròng của tổ hợp minh họa. Mức giảm phụ thuộc vào tỷ lệ giữa tĩnh tải giữ ổn định và gió hút.</p>
               <p>Kiểm tra trạng thái giới hạn sử dụng theo tổ hợp và điều kiện chuyển vị hoặc gia tốc tương ứng ở Phụ lục G.</p>
@@ -659,7 +660,7 @@ export default function LoadsCombinations() {
                   <span>Cấp hậu quả & Hệ số tầm quan trọng &gamma;<sub><var>I</var></sub></span>
                 </div>
                 <div className="param-table-container">
-                  <table className="param-table" style={{ fontSize: '0.85rem' }}>
+                  <table className="param-table" style={{ fontSize: 'var(--font-detail)' }}>
                     <thead>
                       <tr>
                         <th>Cấp</th>
@@ -704,7 +705,7 @@ export default function LoadsCombinations() {
                 Rung chấn bị ảnh hưởng cực lớn bởi đặc điểm nền đất. Nền đất rời xốp sẽ khuếch đại biên độ sóng nghiêm trọng.
               </p>
               <div className="param-table-container">
-                <table className="param-table" style={{ fontSize: '0.85rem' }}>
+                <table className="param-table" style={{ fontSize: 'var(--font-detail)' }}>
                   <thead>
                     <tr>
                       <th>Loại Nền</th>

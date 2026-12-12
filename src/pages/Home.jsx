@@ -1,3 +1,4 @@
+import { calculatorGroupIds, moduleSearch } from '../config/moduleSearch';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Mail, Phone, User } from 'lucide-react';
 import { chapterGroups } from '../config/chapterGroups';
@@ -7,7 +8,7 @@ export default function Home() {
     <div className="hub-directory">
       <h1>Tra cứu kết cấu</h1>
       <Link to="/calculators" className="directory-tools">
-        <span><strong>Máy tính kết cấu</strong><small>19 công cụ theo 5 nhóm chuyên môn</small></span>
+        <span><strong>Máy tính kết cấu</strong><small>{moduleSearch.length} công cụ theo {calculatorGroupIds.length} nhóm chuyên môn</small></span>
         <ArrowRight aria-hidden="true" />
       </Link>
       <h2>Thư viện chuyên đề</h2>

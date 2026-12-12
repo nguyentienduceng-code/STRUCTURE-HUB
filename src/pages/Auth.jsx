@@ -113,7 +113,7 @@ export default function Auth() {
           align-items: center;
           justify-content: center;
           min-height: calc(100vh - 120px);
-          padding: 20px;
+          padding: 0;
           animation: fadeIn 0.4s ease-out;
         }
 
@@ -125,7 +125,7 @@ export default function Auth() {
           border-radius: var(--radius);
           box-shadow: var(--shadow-glow);
           backdrop-filter: blur(var(--glass-blur));
-          padding: 32px 28px;
+          padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 2vw, 1.75rem);
           position: relative;
           overflow: hidden;
         }
@@ -154,7 +154,7 @@ export default function Auth() {
         }
 
         .auth-subtitle {
-          font-size: 0.88rem;
+          font-size: var(--font-detail);
           color: var(--text-secondary);
         }
 
@@ -193,7 +193,7 @@ export default function Auth() {
 
         .auth-input-label {
           display: block;
-          font-size: 0.85rem;
+          font-size: var(--font-control);
           font-weight: 600;
           color: var(--text-secondary);
           margin-bottom: 6px;
@@ -219,7 +219,7 @@ export default function Auth() {
           border-radius: 8px;
           padding: 12px 40px 12px 44px;
           color: var(--text-primary);
-          font-size: 0.95rem;
+          font-size: 1rem;
           transition: all 0.2s ease;
         }
 
@@ -252,7 +252,7 @@ export default function Auth() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          font-size: 0.85rem;
+          font-size: var(--font-control);
           margin-bottom: 24px;
         }
 
@@ -287,7 +287,7 @@ export default function Auth() {
           padding: 14px;
           color: #ffffff;
           font-weight: 700;
-          font-size: 0.95rem;
+          font-size: 1rem;
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -313,7 +313,7 @@ export default function Auth() {
           gap: 10px;
           padding: 12px 14px;
           border-radius: 8px;
-          font-size: 0.88rem;
+          font-size: var(--font-detail);
           margin-bottom: 20px;
           line-height: 1.4;
           animation: slideDown 0.2s ease-out;

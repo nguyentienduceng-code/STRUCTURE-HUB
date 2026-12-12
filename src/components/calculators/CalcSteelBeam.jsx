@@ -24,12 +24,14 @@ export default function CalcSteelBeam() {
   const [Lcr, setLcr] = useState(6.0);
   const [hasDeckBracing, setHasDeckBracing] = useState(false);
 
+  const [estimateService, setEstimateService] = useState(true);
+  const [serviceLoad, setServiceLoad] = useState('');
   const [copied, setCopied] = useState(false);
   const [isHandoffOpen, setIsHandoffOpen] = useState(false);
   const [isPhuLucOpen, setIsPhuLucOpen] = useState(false);
 
   const result = calculateSteelBeam({
-    profile, L, steelGrade, q, Lcr, hasDeckBracing,
+    profile, L, steelGrade, q, Lcr, hasDeckBracing, serviceLoad: estimateService ? null : serviceLoad,
   });
 
   const handleCopy = () => {
@@ -41,8 +43,8 @@ export default function CalcSteelBeam() {
       `=> Bền uốn: M_c,Rd = ${result.McRd} kNm (η = ${result.etaFlex})`,
       `=> Bền cắt: V_c,Rd = ${result.VcRd} kN (η = ${result.etaShear})`,
       `=> Ổn định LTB: M_b,Rd = ${result.MbRd} kNm (χ_LT = ${result.chiLT})`,
-      `=> Độ võng SLS: f = ${result.fCalc} mm ≤ [f] = ${result.fAllow} mm (η = ${result.etaDeflection})`,
-      `=> Policy Engine: η = ${result.utilization.eta} (${result.utilization.icon} ${result.utilization.label})`,
+      `=> Võng SLS (${result.qSerMethod}, ${result.qSer} kN/m): f = ${result.fCalc} mm ${result.fCalc <= result.fAllow ? '≤' : '>'} [f] = ${result.fAllow} mm (η = ${result.etaDeflection})`,
+      `=> Kiểm tra điều kiện: η = ${result.utilization.eta} (${result.utilization.icon} ${result.utilization.label})`,
     ].join('\n');
     try {
       navigator.clipboard.writeText(text);
@@ -61,7 +63,7 @@ export default function CalcSteelBeam() {
     ? exportHandoffJSON({
         moduleName: 'Mô-đun 13: Dầm thép hình chữ I & Ổn định LTB',
         standard: result.standardRef,
-        inputs: { profile, L, steelGrade, q, Lcr, hasDeckBracing },
+        inputs: { profile, L, steelGrade, q, Lcr, hasDeckBracing, q_SLS: result.qSer, serviceLoadMethod: result.qSerMethod },
         outputs: {
           Med_kNm: result.Med,
           Ved_kN: result.Ved,
@@ -85,7 +87,7 @@ export default function CalcSteelBeam() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 3.1: Kiểm toán Dầm Thép hình chữ I (Bền Uốn, Cắt &amp; Ổn định LTB)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Trích dẫn pháp lý: <strong>TCVN 5575:2024 — Mục 8.1, 8.2 &amp; Phụ lục D (Mômen uốn xoắn tới hạn M_cr &amp; χ_LT)</strong>
             </span>
           </div>
@@ -106,7 +108,7 @@ export default function CalcSteelBeam() {
             className="calc-action-btn handoff-btn"
             onClick={() => setIsHandoffOpen(true)}
             disabled={!result.valid}
-            title="Xuất Handoff JSON chuẩn SKILL_BRIDGE"
+            title="Xuất dữ liệu kiểm tra (.json) chuẩn SKILL_BRIDGE"
           >
             <Bot size={16} />
             <span>Handoff JSON</span>
@@ -128,7 +130,7 @@ export default function CalcSteelBeam() {
         {/* Tier 1: Tiết diện & Mác thép */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Tiết diện Định hình &amp; Mác thép</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', fontSize: 'var(--font-detail)' }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-profile">Quy cách dầm I:</label>
               <select id="CalcSteelBeam-profile" name="profile" value={profile} onChange={(e) => setProfile(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
@@ -150,7 +152,7 @@ export default function CalcSteelBeam() {
         {/* Tier 2: Nhịp dầm & Giằng cánh nén */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Chiều dài nhịp &amp; Giằng ổn định</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: 'var(--font-detail)' }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcSteelBeam-L">Nhịp dầm L (m):</label>
               <input id="CalcSteelBeam-L" name="L" type="number" step="0.5" value={L} onChange={(e) => setL(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
@@ -161,7 +163,7 @@ export default function CalcSteelBeam() {
             </div>
             <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
               <input type="checkbox" id="deckBracing" name="deckBracing" checked={hasDeckBracing} onChange={(e) => setHasDeckBracing(e.target.checked)} />
-              <label htmlFor="deckBracing" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+              <label htmlFor="deckBracing" style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 Bản sàn BTCT / tôn deck giằng liên tục cánh nén (Không mất ổn định LTB)
               </label>
             </div>
@@ -170,19 +172,23 @@ export default function CalcSteelBeam() {
 
         {/* Tier 3: Tải trọng tác dụng */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-          <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Tải trọng tác dụng ULS</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
+          <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Tải phân bố trên dầm hai gối</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: 'var(--font-detail)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <label htmlFor="CalcSteelBeam-q" style={{ color: 'var(--text-muted)' }}>Tải phân bố q (kN/m):</label>
+              <label htmlFor="CalcSteelBeam-q" style={{ color: 'var(--text-muted)' }}>Tải thiết kế ULS (kN/m)</label>
               <input id="CalcSteelBeam-q" name="q" type="number" step="2" value={q} onChange={(e) => setQ(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
             </div>
+            <label><input type="checkbox" checked={estimateService} onChange={e => setEstimateService(e.target.checked)} /> Ước lượng sơ bộ tải SLS bằng tải ULS chia 1,25</label>
+            {!estimateService && <label>Tải từ tổ hợp sử dụng (kN/m)
+              <input className="calc-input" name="serviceLoad" type="number" min="0" step="any" value={serviceLoad} onChange={e => setServiceLoad(e.target.value)} />
+            </label>}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '6px' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Mômen uốn M_Ed:</span>
-              <span style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{result.Med} kNm</span>
+              <span style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{result.valid ? `${result.Med} kN·m` : '—'}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Lực cắt V_Ed:</span>
-              <span style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{result.Ved} kN</span>
+              <span style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{result.valid ? `${result.Ved} kN` : '—'}</span>
             </div>
           </div>
         </div>
@@ -192,47 +198,47 @@ export default function CalcSteelBeam() {
         <div style={{ padding: '16px', background: 'var(--bg-card-secondary, rgba(255,255,255,0.02))', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Kháng uốn dầm M_b,Rd</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Kháng uốn dầm M_b,Rd</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
-                {result.MbRd} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kNm</span>
+                {result.MbRd} <span style={{ fontSize: 'var(--font-detail)', fontWeight: 400 }}>kNm</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 M_c,Rd = {result.McRd} kNm (χ_LT = {result.chiLT})
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Kháng cắt bản bụng V_c,Rd</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Kháng cắt bản bụng V_c,Rd</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
-                {result.VcRd} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kN</span>
+                {result.VcRd} <span style={{ fontSize: 'var(--font-detail)', fontWeight: 400 }}>kN</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 V_Ed = {result.Ved} kN (η_V = {result.etaShear})
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Kiểm tra Võng SLS</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Kiểm tra Võng SLS</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.etaDeflection <= 1.0 ? 'var(--accent-green)' : 'var(--accent-red)', marginTop: '4px' }}>
-                {result.fCalc} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>/ {result.fAllow} mm</span>
+                {result.fCalc} <span style={{ fontSize: 'var(--font-detail)', fontWeight: 400 }}>/ {result.fAllow} mm</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                [f] = L/400 (η_võng = {result.etaDeflection})
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                {result.qSerMethod} · q = {result.qSer} kN/m · [f] = L/400 (η_võng = {result.etaDeflection})
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Hệ số sử dụng η</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Hệ số sử dụng η</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.utilization.badgeColor || 'var(--text-primary)', marginTop: '4px' }}>
                 η = {result.utilization.eta}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 {result.utilization.icon} {result.utilization.label}
               </div>
             </div>
           </div>
 
-          <div style={{ fontSize: '0.82rem', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
+          <div style={{ fontSize: 'var(--font-detail)', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
             <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
               Trình tự tính toán &amp; kiểm chứng kỹ thuật:
             </div>
@@ -250,8 +256,8 @@ export default function CalcSteelBeam() {
         </div>
       )}
 
-      {phuLucData && <PhuLucCalculationModal isOpen={isPhuLucOpen} onClose={() => setIsPhuLucOpen(false)} data={phuLucData} />}
-      {handoffData && <HandoffModal isOpen={isHandoffOpen} onClose={() => setIsHandoffOpen(false)} handoffData={handoffData} />}
+      {phuLucData && <PhuLucCalculationModal isOpen={isPhuLucOpen} onClose={() => setIsPhuLucOpen(false)} phuLucData={phuLucData} />}
+      {handoffData && <HandoffModal isOpen={isHandoffOpen} onClose={() => setIsHandoffOpen(false)} data={handoffData} />}
     </div>
   );
 }

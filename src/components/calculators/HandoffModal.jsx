@@ -1,16 +1,24 @@
+import { formatRatio } from '../../utils/resultDisplay';
+import { useModalFocus } from '../../utils/useModalFocus';
 import { useState } from 'react';
 import { Bot, Copy, Check, Download, X, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export default function HandoffModal({ isOpen, onClose, data }) {
   const [copied, setCopied] = useState(false);
 
+  const modalRef = useModalFocus(isOpen && !!data, onClose);
+
   if (!isOpen || !data) return null;
 
   const jsonString = JSON.stringify(data, null, 2);
+  const hasRatio = Number.isFinite(data.utilization_ratio_eta);
+  const statusLabel = hasRatio
+    ? (data.status === 'PASS' ? 'Đạt' : data.status === 'FAIL' ? 'Không đạt' : 'Cần kiểm tra')
+    : 'Chưa đánh giá η';
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     try {
-      navigator.clipboard.writeText(jsonString);
+      await navigator.clipboard.writeText(jsonString);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch (err) {
@@ -47,8 +55,8 @@ export default function HandoffModal({ isOpen, onClose, data }) {
       }}
       onClick={onClose}
     >
-      <div
-        className="card"
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Xuất dữ liệu kiểm tra" tabIndex={-1}
+        className="card calc-handoff-dialog"
         style={{
           width: '100%',
           maxWidth: '820px',
@@ -64,7 +72,7 @@ export default function HandoffModal({ isOpen, onClose, data }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div
+        <div className="calc-dialog-toolbar"
           style={{
             padding: '18px 24px',
             borderBottom: '1px solid var(--border-glass)',
@@ -91,9 +99,9 @@ export default function HandoffModal({ isOpen, onClose, data }) {
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                Handoff JSON cho AI Agent <Sparkles size={16} color="var(--accent-gold)" />
+                Xuất dữ liệu kiểm tra <Sparkles size={16} color="var(--accent-gold)" />
               </h3>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
                 Chuẩn dữ liệu liên Skill <code>SKILL_BRIDGE v2.1.0</code> — Tương thích 100% với AI Agents
               </span>
             </div>
@@ -101,6 +109,7 @@ export default function HandoffModal({ isOpen, onClose, data }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng hộp xuất dữ liệu"
             style={{
               background: 'transparent',
               border: 'none',
@@ -115,11 +124,11 @@ export default function HandoffModal({ isOpen, onClose, data }) {
         </div>
 
         {/* Body */}
-        <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
+        <div className="calc-handoff-body" style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))',
               gap: '12px',
               marginBottom: '16px',
             }}
@@ -130,8 +139,8 @@ export default function HandoffModal({ isOpen, onClose, data }) {
             </div>
             <div className="calc-metric-box" style={{ padding: '10px 14px' }}>
               <span className="calc-metric-label">Hệ số &eta; / Trạng thái</span>
-              <strong style={{ fontSize: '0.95rem', color: data.status === 'PASS' ? '#10b981' : '#ef4444' }}>
-                &eta; = {typeof data.utilization_ratio_eta === 'number' ? data.utilization_ratio_eta.toFixed(3) : data.utilization_ratio_eta} ({data.status})
+              <strong style={{ fontSize: '0.95rem', color: !hasRatio ? 'var(--text-warning)' : data.status === 'PASS' ? 'var(--text-success)' : 'var(--text-danger)' }}>
+                {hasRatio && <>η = {formatRatio(data.utilization_ratio_eta)} · </>}{statusLabel}
               </strong>
             </div>
             <div className="calc-metric-box" style={{ padding: '10px 14px' }}>
@@ -149,7 +158,7 @@ export default function HandoffModal({ isOpen, onClose, data }) {
               borderRadius: '8px',
               padding: '12px 16px',
               marginBottom: '16px',
-              fontSize: '0.85rem',
+              fontSize: 'var(--font-detail)',
               color: 'var(--text-secondary)',
               lineHeight: 1.5,
             }}
@@ -173,7 +182,7 @@ export default function HandoffModal({ isOpen, onClose, data }) {
                 background: 'rgba(15, 23, 42, 0.85)',
                 border: '1px solid var(--border-glass)',
                 color: '#e2e8f0',
-                fontSize: '0.8rem',
+                fontSize: 'var(--font-detail)',
                 fontFamily: 'Consolas, Monaco, "Courier New", monospace',
                 maxHeight: '320px',
                 overflow: 'auto',
@@ -186,7 +195,7 @@ export default function HandoffModal({ isOpen, onClose, data }) {
         </div>
 
         {/* Footer */}
-        <div
+        <div className="calc-dialog-toolbar"
           style={{
             padding: '14px 24px',
             borderTop: '1px solid var(--border-glass)',
@@ -196,10 +205,10 @@ export default function HandoffModal({ isOpen, onClose, data }) {
             background: 'var(--overlay-very-light)',
           }}
         >
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
             Schema: <code>SKILL_BRIDGE_SCHEMA_v2.1</code>
           </span>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="calc-dialog-actions" style={{ display: 'flex', gap: '10px' }}>
             <button
               type="button"
               className="calc-action-btn"

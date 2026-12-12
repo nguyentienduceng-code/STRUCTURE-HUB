@@ -1,3 +1,4 @@
+import { statusTextColor } from '../../utils/resultDisplay';
 import { useState } from 'react';
 import {
   Hammer,
@@ -112,7 +113,7 @@ export default function CalcBoltCapacity() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 4: Kiểm tra Bu lông Cường độ cao (<var>N<sub>bs</sub>, N<sub>bp</sub>, N<sub>b</sub></var>)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Căn cứ pháp lý: <strong>TCVN 5575:2024 — Điều 14.2, Bảng B.8 &amp; B.9 (Thay thế TCVN 5575:2012)</strong>
             </span>
           </div>
@@ -123,7 +124,7 @@ export default function CalcBoltCapacity() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -233,14 +234,14 @@ export default function CalcBoltCapacity() {
         <>
           {/* TẦNG 2: KẾT QUẢ TÍNH TOÁN THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Khả năng chịu cắt <var>N<sub>bs</sub></var></span>
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>
                   {result.Nbs.toFixed(2)} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   n_v = {nv}, f_vb = {result.fvb} MPa
                 </small>
               </div>
@@ -250,7 +251,7 @@ export default function CalcBoltCapacity() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>
                   {result.Nbp.toFixed(2)} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   d = {result.d} mm, ∑t = {sumTMin} mm, f_cb = {result.fcb} MPa
                 </small>
               </div>
@@ -260,7 +261,7 @@ export default function CalcBoltCapacity() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.Nb.toFixed(2)} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   {result.governingMode}
                 </small>
               </div>
@@ -270,7 +271,7 @@ export default function CalcBoltCapacity() {
                 <strong className="calc-metric-value">
                   {result.Nbt.toFixed(2)} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   A_bn = {result.Abn} mm² (Tham khảo)
                 </small>
               </div>
@@ -285,15 +286,15 @@ export default function CalcBoltCapacity() {
               borderColor: result.utilization.border,
             }}
           >
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng &eta; = V / N_b
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {result.utilization.icon} &eta; = {result.utilization.eta.toFixed(3)} ({(result.utilization.eta * 100).toFixed(1)}%) —{' '}
-                <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 V = {result.shearForceV} / N_b = {result.Nb} kN
               </span>
             </div>
@@ -322,7 +323,7 @@ export default function CalcBoltCapacity() {
                   <Lightbulb size={16} />
                   <span>💡 Khuyến nghị Tối ưu Value Engineering (Cost_Estimator):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Hệ số sử dụng bu lông &eta; = {result.utilization.eta.toFixed(2)} &le; 0.70 cho thấy liên kết đang dư nhiều sức chịu tải. Có thể xem xét giảm bớt số lượng bu lông trong liên kết, hoặc chuyển từ bu lông {boltCode} sang đường kính nhỏ hơn (hoặc giảm cấp bền 10.9 xuống 8.8) để tiết kiệm chi phí phụ kiện và công gia công khoan lỗ.
                 </div>
               </div>
@@ -342,7 +343,7 @@ export default function CalcBoltCapacity() {
                   <ShieldAlert size={16} />
                   <span>⚠️ Cảnh báo An toàn &amp; Khắc phục (Policy Engine):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Lực cắt tác dụng <var>V</var> = {shearForceV} kN vượt sức chịu lực thiết kế của 1 bu lông (<var>N<sub>b</sub></var> = {result.Nb} kN, &eta; = {result.utilization.eta.toFixed(2)}). Khuyến nghị: (1) Tăng số lượng bu lông trong nút khung; (2) Tăng đường kính bu lông lên cấp tiếp theo; hoặc (3) Tăng bề dày bản ghép <var>(&sum;t)<sub>min</sub></var> nếu phá hoại do ép mặt chi phối.
                 </div>
               </div>
@@ -377,7 +378,7 @@ export default function CalcBoltCapacity() {
                   }}
                 >
                   <Bot size={15} />
-                  <span>Xuất Handoff JSON</span>
+                  <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -400,7 +401,7 @@ export default function CalcBoltCapacity() {
             {showSummary && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Hạng mục kiểm toán</th>
@@ -438,7 +439,7 @@ export default function CalcBoltCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{result.Nb} kN</td>
                         <td style={{ textAlign: 'right' }}>{shearForceV} kN</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.utilization.eta.toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.utilization.color, fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: statusTextColor(result.utilization), fontWeight: 700 }}>
                           {result.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>

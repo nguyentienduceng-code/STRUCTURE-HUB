@@ -1,5 +1,5 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -13,7 +13,7 @@ const chapterSections = [
 ];
 
 export default function MasonryComponents() {
-  const [activeTab, setActiveTab] = useState('materials');
+  const [activeTab, setActiveTab] = useReadingSection('materials', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -121,7 +121,8 @@ export default function MasonryComponents() {
             <div className="formula-card">
               <div className="formula-line">1. Tải gió: W<sub>k</sub> = W<sub>3s,10</sub> · k(z<sub>e</sub>) · c<sub>net</sub> · G<sub>f</sub> ; &nbsp; W<sub>tt</sub> = 2,1 · γ<sub>n</sub> · W<sub>k</sub></div>
               <div className="formula-line space-before-small">2. Độ mảnh giới hạn (Bảng 28–30): H / h ≤ k<sub>đc</sub> · [β]</div>
-              <div className="formula-line space-before-small">3. Uốn 2 phương: σ<sub>t,đứng</sub> = M<sub>đứng</sub>/W − 0,9·N<sub>mid</sub>/(b·h) ≤ R<sub>tb,ng</sub> ; &nbsp; σ<sub>t,ngang</sub> = M<sub>ngang</sub>/W ≤ R<sub>tb,g</sub></div>
+              <div className="formula-line space-before-small">3. Uốn 2 phương: σ<sub>t,đứng</sub> = M<sub>đứng</sub>/W − 0,9·N<sub>mid</sub>/(b·h) ≤ R<sub>tb,ng</sub></div>
+              <div className="formula-line">Theo phương ngang: σ<sub>t,ngang</sub> = M<sub>ngang</sub>/W ≤ R<sub>tb,g</sub></div>
               <div className="formula-units">4. Kiểm tra phản lực nhổ/cắt tại gối tựa pát thép &amp; tắc kê neo vào khung BTCT.</div>
             </div>
 

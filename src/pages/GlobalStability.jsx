@@ -1,5 +1,5 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
-import { useState } from 'react';
 import TechnicalFigure from '../components/TechnicalFigure';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
@@ -17,7 +17,6 @@ import {
   ClipboardList } from 'lucide-react';
 
 export default function GlobalStability() {
-  const [activeTab, setActiveTab] = useState(0);
 
   const stabilityChecks = [
     {
@@ -34,6 +33,7 @@ export default function GlobalStability() {
           <var>M<sub>cl</sub></var> &ge; <var>M<sub>gl</sub></var>
         </div>
       ),
+      interpretation: 'Mô men chống lật phải bằng hoặc lớn hơn mô men gây lật trong cùng tổ hợp.',
       criterion: 'M_cl >= M_gl',
       formula: 'M_{cl} \\ge M_{gl}',
       parameters: [
@@ -61,6 +61,7 @@ export default function GlobalStability() {
           <var>F<sub>ct</sub></var> &ge; <var>F<sub>gt</sub></var>
         </div>
       ),
+      interpretation: 'Lực chống trượt phải bằng hoặc lớn hơn lực gây trượt theo phương đang xét.',
       criterion: 'F_ct >= F_gt',
       formula: 'F_{ct} \\ge F_{gt}',
       parameters: [
@@ -88,6 +89,7 @@ export default function GlobalStability() {
           <var>&Delta;<sub>đỉnh</sub></var> &le; <span className="fraction"><span className="numerator"><var>H</var></span><span className="denominator">500</span></span>
         </div>
       ),
+      interpretation: 'So sánh chuyển vị đỉnh với giới hạn cho tổ hợp gió tĩnh.',
       criterion: 'Δ_dinh <= [u]_dinh (thường là H/500)',
       formula: '\\Delta_{đỉnh} \\le \\frac{H}{500}',
       parameters: [
@@ -115,6 +117,7 @@ export default function GlobalStability() {
           <var>&Delta;<sub>đỉnh,động</sub></var> &le; <span className="fraction"><span className="numerator"><var>H</var></span><span className="denominator">500</span></span>
         </div>
       ),
+      interpretation: 'So sánh chuyển vị đỉnh có kể thành phần động với giới hạn đã chọn.',
       criterion: 'Δ_dinh_dong <= H/500',
       formula: '\\Delta_{đỉnh, động} \\le \\frac{H}{500}',
       parameters: [
@@ -141,6 +144,7 @@ export default function GlobalStability() {
           <span className="fraction"><span className="numerator"><var>&Delta;u</var></span><span className="denominator"><var>h</var></span></span> &le; <span className="fraction"><span className="numerator">1</span><span className="denominator"><var>X</var></span></span>
         </div>
       ),
+      interpretation: 'Lấy hiệu chuyển vị hai sàn liên tiếp rồi chia cho chiều cao chính tầng đó.',
       criterion: 'Δu / h <= 1/X (thường là 1/450 - 1/500)',
       formula: '\\frac{\\text{Demand}}{\\text{Capacity}} \\le 1.0',
       parameters: [
@@ -168,6 +172,7 @@ export default function GlobalStability() {
           <span className="fraction"><span className="numerator"><var>d<sub>r</sub></var> &bull; &nu;</span><span className="denominator"><var>h</var></span></span> &le; <var>[u]<sub>lệch</sub></var>
         </div>
       ),
+      interpretation: 'Dùng chuyển vị tương đối đã nhân hệ số ν và giới hạn của loại vách đang xét.',
       criterion: 'd_r * ν / h <= Giới hạn (từ 0.005 đến 0.010)',
       formula: '\\frac{d_r \\cdot \\nu}{h} \\le [u]_{lệch}',
       parameters: [
@@ -197,6 +202,7 @@ export default function GlobalStability() {
           <var>a<sub>peak</sub></var> &le; <var>a<sub>lim</sub></var>(<var>f<sub>0</sub></var>)
         </div>
       ),
+      interpretation: 'Đối chiếu gia tốc đỉnh với giới hạn ứng với tần số và công năng sử dụng.',
       criterion: 'a_peak <= a_lim (phụ thuộc tần số f_0)',
       formula: 'a_{peak} \\le a_{lim}(f_0)',
       parameters: [
@@ -224,6 +230,7 @@ export default function GlobalStability() {
           &theta; = <span className="fraction"><span className="numerator"><var>P<sub>tot</sub></var> &bull; <var>d<sub>r</sub></var></span><span className="denominator"><var>V<sub>tot</sub></var> &bull; <var>h</var></span></span> &le; 0.3
         </div>
       ),
+      interpretation: 'Dùng θ để chọn cách xét hiệu ứng bậc hai theo các khoảng bên dưới.',
       criterion: 'θ <= 0.3 (Hệ số nhạy cảm chuyển vị ngang)',
       formula: '\\theta = \\frac{P_{tot} \\cdot d_r}{V_{tot} \\cdot h}',
       parameters: [
@@ -254,6 +261,7 @@ export default function GlobalStability() {
           &sum;<var>M<sub>Rc</sub></var> &ge; 1.3 &bull; &sum;<var>M<sub>Rb</sub></var>
         </div>
       ),
+      interpretation: 'Tại cùng nút và cùng phương, so tổng sức kháng uốn của cột với tổng sức kháng uốn của dầm đã nhân hệ số.',
       criterion: '∑M_Rc >= 1.3 * ∑M_Rb (tại các nút khung)',
       formula: '\\sum M_{Rc} \\ge 1.3 \\sum M_{Rb}',
       parameters: [
@@ -283,6 +291,7 @@ export default function GlobalStability() {
           <var>u<sub>d</sub></var> = <span className="fraction"><span className="numerator">Demand</span><span className="denominator">Capacity</span></span> &le; 1.0
         </div>
       ),
+      interpretation: 'Ghép tác động và sức kháng của cùng cấu kiện, cùng phép kiểm. Tỷ số vượt 1 báo vượt giới hạn.',
       criterion: 'ud = Demand / Capacity <= 1.0',
       formula: 'u_d = \\frac{\\text{Demand}}{\\text{Capacity}} \\le 1.0',
       parameters: [
@@ -300,6 +309,7 @@ export default function GlobalStability() {
 
   
 
+  const [activeTab, setActiveTab] = useReadingSection(0, stabilityChecks.map((_, index) => index));
   const activeCheck = stabilityChecks[activeTab];
 
   return (
@@ -335,7 +345,7 @@ export default function GlobalStability() {
                 {activeCheck.criterionHtml}
               </div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.5, margin: 0, marginTop: '12px' }}>
-                Điều kiện: Trị số tính toán &le; Trị số giới hạn cho phép.
+                {activeCheck.interpretation}
               </p>
             </div>
 

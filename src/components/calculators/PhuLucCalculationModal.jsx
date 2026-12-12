@@ -1,3 +1,5 @@
+import { formatRatio, statusTextColor } from '../../utils/resultDisplay';
+import { useModalFocus } from '../../utils/useModalFocus';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -16,24 +18,12 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
   const [styleMode, setStyleMode] = useState('times'); // 'times' | 'tvtk'
   const [copied, setCopied] = useState(false);
 
+  const modalRef = useModalFocus(isOpen && !!phuLucData, onClose);
   useEffect(() => {
-    if (!isOpen) return;
-
+    if (!isOpen || !phuLucData) return undefined;
     document.body.classList.add('phuluc-modal-open');
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.classList.remove('phuluc-modal-open');
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+    return () => document.body.classList.remove('phuluc-modal-open');
+  }, [isOpen, phuLucData]);
 
   if (!isOpen || !phuLucData) return null;
 
@@ -95,7 +85,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
       onClick={onClose}
     >
       <div
-        className="phuluc-modal-window"
+        className="phuluc-modal-window" ref={modalRef} role="dialog" aria-modal="true" aria-label="Phụ lục tính toán" tabIndex={-1}
         style={{
           width: '100%',
           maxWidth: '960px',
@@ -112,7 +102,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
       >
         {/* MODAL CONTROL HEADER (NO PRINT) */}
         <div
-          className="no-print"
+          className="no-print calc-dialog-toolbar"
           style={{
             padding: '14px 20px',
             borderBottom: '1px solid var(--border-glass)',
@@ -142,21 +132,22 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
               <FileText size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                Thuyết minh Phụ lục Tính toán (Chuẩn SKILL_PHULUC v2.0)
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                Phụ lục tính toán
                 <Sparkles size={16} color="var(--accent-gold)" />
               </h3>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
                 Định dạng Hồ sơ Kỹ thuật Chuẩn Pháp lý Xây dựng Việt Nam
               </span>
             </div>
           </div>
 
           {/* Style Mode Switcher */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="calc-dialog-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div
               style={{
                 display: 'inline-flex',
+                flexWrap: 'wrap',
                 padding: '3px',
                 borderRadius: '8px',
                 background: 'var(--overlay-hover)',
@@ -172,7 +163,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                   border: 'none',
                   background: isTimes ? '#002060' : 'transparent',
                   color: isTimes ? '#fff' : 'var(--text-secondary)',
-                  fontSize: '0.8rem',
+                  fontSize: 'var(--font-detail)',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s',
@@ -189,7 +180,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                   border: 'none',
                   background: !isTimes ? '#2563eb' : 'transparent',
                   color: !isTimes ? '#fff' : 'var(--text-secondary)',
-                  fontSize: '0.8rem',
+                  fontSize: 'var(--font-detail)',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s',
@@ -202,10 +193,11 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
             <button
               type="button"
               onClick={onClose}
+              aria-label="Đóng phụ lục"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#555555',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
                 padding: '6px',
                 borderRadius: '6px',
@@ -256,11 +248,11 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: isTimes ? '#002060' : '#2563eb', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     CÔNG TY CP TƯ VẤN THIẾT KẾ KẾT CẤU XÂY DỰNG
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#4b5563' }}>
+                  <div style={{ fontSize: 'var(--font-detail)', color: '#4b5563' }}>
                     PHÒNG KỸ THUẬT &amp; THẨM TRA KẾT CẤU CÔNG TRÌNH
                   </div>
                 </div>
-                <div style={{ textAlign: 'right', fontSize: '0.8rem', color: '#6b7280' }}>
+                <div style={{ textAlign: 'right', fontSize: 'var(--font-detail)', color: '#6b7280' }}>
                   <div>Ngày lập: <strong>{dateStr}</strong></div>
                   <div>Hồ sơ số: <strong>PL-{new Date().getFullYear()}-01</strong></div>
                 </div>
@@ -291,7 +283,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                     padding: '4px 12px',
                     borderRadius: '999px',
                     background: isTimes ? 'rgba(0, 32, 96, 0.08)' : 'rgba(37, 99, 235, 0.08)',
-                    fontSize: '0.82rem',
+                    fontSize: 'var(--font-detail)',
                     fontWeight: 600,
                     color: isTimes ? '#002060' : '#2563eb',
                   }}
@@ -311,12 +303,17 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                       borderRadius: '999px',
                       background: utilization.bg,
                       border: `1px solid ${utilization.border}`,
-                      fontSize: '0.82rem',
+                      fontSize: 'var(--font-detail)',
                       fontWeight: 700,
-                      color: utilization.color,
+                      color: statusTextColor(utilization),
                     }}
                   >
-                    <span>{utilization.icon} Hệ số sử dụng: &eta; = {utilization.eta.toFixed(3)} ({utilization.label})</span>
+                    <span>
+                      {utilization.icon}{' '}
+                      {Number.isFinite(utilization.eta)
+                        ? `Hệ số sử dụng η = ${formatRatio(utilization.eta)} (${utilization.label})`
+                        : utilization.label}
+                    </span>
                   </div>
                 )}
               </div>
@@ -332,23 +329,23 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                   marginTop: '20px',
                   textAlign: 'center',
                   background: '#f8fafc',
-                  fontSize: '0.8rem',
+                  fontSize: 'var(--font-detail)',
                 }}
               >
                 <div style={{ padding: '8px', borderRight: '1px solid #e2e8f0' }}>
                   <div style={{ fontWeight: 700, color: '#555555', textTransform: 'uppercase' }}>Thực hiện</div>
                   <div style={{ fontWeight: 600, marginTop: '4px', color: '#111827' }}>Trợ lý AI Antigravity</div>
-                  <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>Mô-đun Tính toán Tự động</div>
+                  <div style={{ fontSize: 'var(--font-detail)', color: '#6b7280' }}>Mô-đun Tính toán Tự động</div>
                 </div>
                 <div style={{ padding: '8px', borderRight: '1px solid #e2e8f0' }}>
                   <div style={{ fontWeight: 700, color: '#555555', textTransform: 'uppercase' }}>Kiểm tra</div>
                   <div style={{ fontWeight: 600, marginTop: '4px', color: '#111827' }}>Kỹ sư Kết cấu</div>
-                  <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>Kiểm tra mô hình &amp; công thức</div>
+                  <div style={{ fontSize: 'var(--font-detail)', color: '#6b7280' }}>Kiểm tra mô hình &amp; công thức</div>
                 </div>
                 <div style={{ padding: '8px' }}>
                   <div style={{ fontWeight: 700, color: '#555555', textTransform: 'uppercase' }}>Chủ trì Thiết kế</div>
                   <div style={{ fontWeight: 600, marginTop: '4px', color: isTimes ? '#0070C0' : '#2563eb' }}>Kỹ sư Chủ trì CCHN</div>
-                  <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>Phê duyệt hồ sơ thiết kế</div>
+                  <div style={{ fontSize: 'var(--font-detail)', color: '#6b7280' }}>Phê duyệt hồ sơ thiết kế</div>
                 </div>
               </div>
             </div>
@@ -370,7 +367,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                 <span>1. Thông số Hình học, Tải trọng &amp; Cơ lý Vật liệu</span>
               </h2>
               <div className="spec-table-container">
-                <table className="spec-table" style={{ fontSize: '0.86rem', width: '100%' }}>
+                <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                   <thead>
                     <tr style={{ background: isTimes ? '#002060' : '#2563eb', color: '#fff' }}>
                       <th style={{ width: '50px', textAlign: 'center' }}>STT</th>
@@ -393,7 +390,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                           {row.value}
                         </td>
                         <td style={{ textAlign: 'center', color: '#4b5563' }}>{row.unit}</td>
-                        <td style={{ fontSize: '0.8rem', color: '#6b7280' }}>{row.ref}</td>
+                        <td style={{ fontSize: 'var(--font-detail)', color: '#6b7280' }}>{row.ref}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -475,7 +472,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                 <span>3. Bảng Tổng hợp Kết quả Kiểm toán Khả năng Chịu lực (&eta;)</span>
               </h2>
               <div className="spec-table-container">
-                <table className="spec-table" style={{ fontSize: '0.86rem', width: '100%' }}>
+                <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                   <thead>
                     <tr style={{ background: isTimes ? '#002060' : '#2563eb', color: '#fff' }}>
                       <th style={{ width: '50px', textAlign: 'center' }}>STT</th>
@@ -516,7 +513,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                               display: 'inline-block',
                               padding: '2px 8px',
                               borderRadius: '4px',
-                              fontSize: '0.8rem',
+                              fontSize: 'var(--font-detail)',
                               fontWeight: 700,
                               background: row.status.includes('ĐẠT') ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                               color: row.status.includes('ĐẠT') ? '#10b981' : '#ef4444',
@@ -540,7 +537,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
                 marginTop: '32px',
                 paddingTop: '16px',
                 borderTop: '1px dashed #cbd5e1',
-                fontSize: '0.78rem',
+                fontSize: 'var(--font-detail)',
                 color: '#555555',
                 lineHeight: 1.5,
               }}
@@ -558,7 +555,7 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
 
         {/* MODAL FOOTER CONTROLS (NO PRINT) */}
         <div
-          className="no-print"
+          className="no-print calc-dialog-toolbar"
           style={{
             padding: '12px 20px',
             borderTop: '1px solid var(--border-glass)',
@@ -570,11 +567,11 @@ export default function PhuLucCalculationModal({ isOpen, onClose, phuLucData }) 
             gap: '10px',
           }}
         >
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
             Tiêu chuẩn xuất bản: <strong>{isTimes ? 'Bộ 1 (Times New Roman)' : 'TVTK (Arial)'}</strong> | Khổ giấy: <strong>A4</strong>
           </span>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="calc-dialog-actions" style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
               className="calc-action-btn"

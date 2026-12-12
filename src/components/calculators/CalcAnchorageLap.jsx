@@ -1,3 +1,4 @@
+import { statusTextColor } from '../../utils/resultDisplay';
 import { useState } from 'react';
 import {
   Compass,
@@ -119,7 +120,7 @@ export default function CalcAnchorageLap() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 6: Chiều dài Neo (<var>L<sub>an</sub></var>) &amp; Nối Chồng (<var>L<sub>lap</sub></var>) Cốt thép
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Căn cứ pháp lý: <strong>TCVN 5574:2018 — Mục 10.3.5 &amp; Mục 10.3.6 (Công thức 255 – 259)</strong>
             </span>
           </div>
@@ -130,7 +131,7 @@ export default function CalcAnchorageLap() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -280,14 +281,14 @@ export default function CalcAnchorageLap() {
         <>
           {/* TẦNG 2: KẾT QUẢ TÍNH TOÁN THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Cường độ bám dính <var>R<sub>bond</sub></var></span>
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>
                   {result.Rbond} <small>MPa</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   &eta;₁ = {result.eta1}, &eta;₂ = {result.eta2}, R_bt = {result.Rbt} MPa
                 </small>
               </div>
@@ -297,7 +298,7 @@ export default function CalcAnchorageLap() {
                 <strong className="calc-metric-value">
                   {result.L0an} <small>mm</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   Tương đương <strong>{result.L0anD}d</strong> (CT 255)
                 </small>
               </div>
@@ -307,7 +308,7 @@ export default function CalcAnchorageLap() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.Lan} <small>mm</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   Tương đương <strong>{result.LanD}d</strong> (&alpha;_an = {result.alphaAn})
                 </small>
               </div>
@@ -317,7 +318,7 @@ export default function CalcAnchorageLap() {
                 <strong className="calc-metric-value" style={{ color: 'var(--green)' }}>
                   {result.Llap} <small>mm</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   Tương đương <strong>{result.LlapD}d</strong> (&alpha;_lap = {result.alphaLap})
                 </small>
               </div>
@@ -333,7 +334,7 @@ export default function CalcAnchorageLap() {
                 display: 'flex',
                 gap: '16px',
                 flexWrap: 'wrap',
-                fontSize: '0.82rem',
+                fontSize: 'var(--font-detail)',
                 color: 'var(--text-secondary)',
               }}
             >
@@ -357,15 +358,15 @@ export default function CalcAnchorageLap() {
               borderColor: result.utilization.border,
             }}
           >
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng &eta; = L_an / L_thực tế
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {result.utilization.icon} &eta; = {result.utilization.eta.toFixed(3)} ({(result.utilization.eta * 100).toFixed(1)}%) —{' '}
-                <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 L_an = {result.Lan} mm / L_bố trí = {result.actualLength} mm
               </span>
             </div>
@@ -409,7 +410,7 @@ export default function CalcAnchorageLap() {
                   {result.veAdvice.type === 'VE_OPTIMIZE' ? <Lightbulb size={16} /> : <ShieldAlert size={16} />}
                   <span>{result.veAdvice.title}</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {result.veAdvice.message}
                 </div>
               </div>
@@ -453,7 +454,7 @@ export default function CalcAnchorageLap() {
                   }}
                 >
                   <Bot size={15} />
-                  <span>Xuất Handoff JSON</span>
+                  <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -480,7 +481,7 @@ export default function CalcAnchorageLap() {
             {showSummary && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Hạng mục kiểm toán</th>
@@ -522,7 +523,7 @@ export default function CalcAnchorageLap() {
                         <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{result.Lan} mm</td>
                         <td style={{ textAlign: 'right' }}>{result.LanD}d (Bố trí: {result.actualLength} mm)</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.utilization.eta.toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.utilization.color, fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: statusTextColor(result.utilization), fontWeight: 700 }}>
                           {result.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>

@@ -1,3 +1,5 @@
+import { deadLoadFloorIssues, inputNumber, liveLoadAreaMax, punchingStirrupIssues, windHeightMax } from '../config/calculatorInputs.js';
+
 // ============================================================================
 // HỆ THỐNG MÁY TÍNH KẾT CẤU TƯƠNG TÁC CHUẨN 4 TẦNG (TCVN)
 // TCVN 2737:2023 | TCVN 5574:2018 | TCVN 5575:2024 | TCVN 10304:2014
@@ -14,8 +16,8 @@ export function evaluateUtilization(eta) {
       color: '#10b981',
       bg: 'rgba(16, 185, 129, 0.12)',
       border: 'rgba(16, 185, 129, 0.35)',
-      label: 'An toàn, có thể tối ưu tiết diện (η ≤ 0.70)',
-      policyAdvice: 'Value Engineering — An toàn cao, xem xét giảm tiết diện hoặc giảm hàm lượng thép để tiết kiệm chi phí CAPEX.',
+      label: 'Đạt điều kiện đang xét (η ≤ 0,70)',
+      policyAdvice: 'Kết quả áp dụng cho phép kiểm đang hiển thị. Chỉ xem xét tối ưu (Value Engineering) sau khi đối chiếu các điều kiện liên quan.',
       passed: true,
     };
   }
@@ -28,8 +30,8 @@ export function evaluateUtilization(eta) {
       color: '#eab308',
       bg: 'rgba(234, 179, 8, 0.12)',
       border: 'rgba(234, 179, 8, 0.35)',
-      label: 'Hợp lý, thiết kế tối ưu (0.70 < η ≤ 0.90)',
-      policyAdvice: 'Thiết kế tối ưu — Tiết diện và khả năng chịu lực cân bằng kỹ thuật & kinh tế.',
+      label: 'Đạt điều kiện đang xét (0,70 < η ≤ 0,90)',
+      policyAdvice: 'Tỷ số nằm dưới giới hạn của phép kiểm đang hiển thị.',
       passed: true,
     };
   }
@@ -42,7 +44,7 @@ export function evaluateUtilization(eta) {
       color: '#f97316',
       bg: 'rgba(249, 115, 22, 0.12)',
       border: 'rgba(249, 115, 22, 0.35)',
-      label: 'Sát giới hạn cho phép (0.90 < η ≤ 1.00)',
+      label: 'Đạt, sát giới hạn đang xét (0,90 < η ≤ 1,00)',
       policyAdvice: 'Cảnh báo sát ngưỡng cho phép — Cần kiểm tra kỹ các giả định liên kết và sai số thi công.',
       passed: true,
     };
@@ -55,8 +57,8 @@ export function evaluateUtilization(eta) {
     color: '#ef4444',
     bg: 'rgba(239, 68, 68, 0.15)',
     border: 'rgba(239, 68, 68, 0.45)',
-    label: 'KHÔNG ĐẠT — Nguy hiểm, vượt giới hạn chịu lực (η > 1.00)',
-    policyAdvice: 'HOLD POINT — KHÔNG ĐẠT (η > 1.00). Bắt buộc dừng hồ sơ và điều chỉnh tăng tiết diện hoặc mác vật liệu.',
+    label: 'Không đạt điều kiện đang xét (η > 1,00)',
+    policyAdvice: 'Cần kiểm tra lại phép tính (HOLD POINT). Xem đại lượng chi phối và dữ liệu liên quan trước khi chọn biện pháp xử lý.',
     passed: false,
   };
 }
@@ -119,8 +121,8 @@ export function calculateWindTCVN2737({
 
   if (!WIND_ZONES_TCVN2737[zone]) errors.push('Vùng gió không hợp lệ.');
   if (!TERRAIN_TYPES_TCVN2737[terrain]) errors.push('Dạng địa hình không hợp lệ.');
-  if (!Number.isFinite(numZ) || numZ <= 0 || numZ > 300) {
-    errors.push('Chiều cao tính toán z phải nằm trong khoảng (0 < z ≤ 300 m).');
+  if (!Number.isFinite(numZ) || numZ <= 0 || numZ > windHeightMax) {
+    errors.push(`Phần mềm hỗ trợ cao độ 0 < z ≤ ${windHeightMax} m.`);
   }
   if (!Number.isFinite(numC) || numC === 0 || Math.abs(numC) > 3.5) {
     errors.push('Hệ số khí động c phải khác 0 và |c| ≤ 3.5.');
@@ -247,8 +249,8 @@ export function calculateLiveLoadReduction({
   const numCap = Number(designCapacityPd);
 
   if (!LIVE_LOAD_CATEGORIES[category]) errors.push('Loại công năng không hợp lệ.');
-  if (!Number.isFinite(numA) || numA <= 0 || numA > 5000) {
-    errors.push('Diện tích chịu tải A phải nằm trong khoảng (0 < A ≤ 5000 m²).');
+  if (!Number.isFinite(numA) || numA <= 0 || numA > liveLoadAreaMax) {
+    errors.push(`Phần mềm hỗ trợ diện tích 0 < A ≤ ${liveLoadAreaMax} m².`);
   }
   if (!Number.isFinite(numN) || numN < 1 || numN > 150 || !Number.isInteger(numN)) {
     errors.push('Số tầng truyền tải n phải là số nguyên từ 1 đến 150.');
@@ -1774,6 +1776,26 @@ export function calculateLoadCombination({
 // MÔ-ĐUN 9 (B4): KIỂM TOÁN CHỌC THỦNG SÀN NẤM / ĐÀI CỌC (TCVN 5574:2018 Mục 8.1.6)
 // Kế thừa calc_punching_shear.py
 // ============================================================================
+// Rectangular control line. At a free edge the segment on that edge is absent.
+function punchingContour(width, height, offset, position) {
+  const x = width + (position === 'interior' ? 2 : 1) * offset;
+  const y = height + (position === 'corner' ? 1 : 2) * offset;
+  // Length, midpoint and extents of each line segment (mm).
+  const segments = [[y, x, y / 2, 0, y], [x, x / 2, y, x, 0]];
+  if (position !== 'corner') segments.push([x, x / 2, 0, x, 0]);
+  if (position === 'interior') segments.push([y, 0, y / 2, 0, y]);
+  const u = segments.reduce((sum, [length]) => sum + length, 0);
+  const cx = segments.reduce((sum, [l, xc]) => sum + l * xc, 0) / u;
+  const cy = segments.reduce((sum, [l, , yc]) => sum + l * yc, 0) / u;
+  let ix = 0;
+  let iy = 0;
+  for (const [length, xc, yc, dx, dy] of segments) {
+    ix += length * ((yc - cy) ** 2 + dy ** 2 / 12);
+    iy += length * ((xc - cx) ** 2 + dx ** 2 / 12);
+  }
+  return { u, wx: ix / Math.max(cy, y - cy), wy: iy / Math.max(cx, x - cx) };
+}
+
 export function calculatePunchingShear({
   h = 200,
   a = 30,
@@ -1784,27 +1806,35 @@ export function calculatePunchingShear({
   Mbx = 0,
   Mby = 0,
   concrete = 'B25',
+  checkStirrups,
+  outerExtent, outerF, outerMx, outerMy,
   stirrupDia,
   stirrupLegs,
   stirrupSpacing,
   stirrupRebar = 'CB240T',
 }) {
-  const errors = [];
-  const numH = Number(h);
-  const numA = Number(a);
-  const numCb = Number(columnB);
-  const numCh = Number(columnH);
-  const numF = Number(F);
-  const numMbx = Number(Mbx);
-  const numMby = Number(Mby);
+  const hasStirrup = checkStirrups ?? [stirrupDia, stirrupLegs, stirrupSpacing].some(value => value != null);
+  const errors = hasStirrup ? punchingStirrupIssues({ stirrupDia, stirrupLegs, stirrupSpacing, outerExtent, outerF, outerMx, outerMy }).map(issue => issue.message) : [];
+  const numH = inputNumber(h);
+  const numA = inputNumber(a);
+  const numCb = inputNumber(columnB);
+  const numCh = inputNumber(columnH);
+  const numF = inputNumber(F);
+  const numMbx = inputNumber(Mbx);
+  const numMby = inputNumber(Mby);
 
   if (!CONCRETE_GRADES_TCVN5574[concrete]) errors.push('Cấp bê tông không hợp lệ.');
-  if (!REBAR_GRADES_TCVN5574[stirrupRebar]) errors.push('Nhóm cốt đai không hợp lệ.');
+  if (hasStirrup && !REBAR_GRADES_TCVN5574[stirrupRebar]) errors.push('Nhóm cốt đai không hợp lệ.');
   if (!Number.isFinite(numH) || numH < 100 || numH > 1500) errors.push('Chiều cao sàn h phải nằm trong [100, 1500] mm.');
   if (!Number.isFinite(numA) || numA < 10 || numA >= numH / 2) errors.push('a phải nằm trong [10 mm, h/2).');
   if (!Number.isFinite(numCb) || numCb < 100 || numCb > 3000) errors.push('Kích thước cột b_c phải nằm trong [100, 3000] mm.');
   if (!Number.isFinite(numF) || numF < 0) errors.push('Lực tập trung F phải ≥ 0 kN.');
 
+  if (!Number.isFinite(numCh) || numCh < 100 || numCh > 3000) errors.push('Kích thước cột h_c phải nằm trong [100, 3000] mm.');
+  if (!Number.isFinite(numMbx) || !Number.isFinite(numMby)) errors.push('Nhập cả hai mô men bằng số hữu hạn, dùng 0 khi không có mô men.');
+  if (!['interior', 'edge', 'corner'].includes(columnPosition)) errors.push('Vị trí cột không hợp lệ.');
+  if (numF === 0 && (numMbx !== 0 || numMby !== 0)) errors.push('Mô men đơn thuần nằm ngoài phạm vi phép kiểm lực tập trung.');
+  if (hasStirrup && inputNumber(outerF) === 0 && (inputNumber(outerMx) !== 0 || inputNumber(outerMy) !== 0)) errors.push('Đường bao ngoài có mô men cần lực tập trung dương.');
   if (errors.length > 0) return { valid: false, errors };
 
   const conc = CONCRETE_GRADES_TCVN5574[concrete];
@@ -1812,41 +1842,14 @@ export function calculatePunchingShear({
   const d = numH - numA;
   const warnings = [];
 
-  let Lx, Ly, uB;
-  if (columnPosition === 'edge') {
-    Lx = numCb + 0.5 * d;
-    Ly = numCh + d;
-    uB = 2 * Lx + Ly;
-  } else if (columnPosition === 'corner') {
-    Lx = numCb + 0.5 * d;
-    Ly = numCh + 0.5 * d;
-    uB = Lx + Ly;
-  } else {
-    Lx = numCb + d;
-    Ly = numCh + d;
-    uB = 2 * (Lx + Ly);
-  }
-
-  // Mô đun kháng uốn đường bao (Điều 8.1.6.2 CT 199–203)
-  let WBx, WBy;
-  if (columnPosition === 'interior') {
-    WBx = Ly * (Ly / 3 + Lx);
-    WBy = Lx * (Lx / 3 + Ly);
-  } else if (columnPosition === 'edge') {
-    WBx = Ly * (Ly / 6 + Lx);
-    WBy = Lx * (Lx / 3 + 0.5 * Ly);
-  } else {
-    WBx = Ly * (Ly / 6 + 0.5 * Lx);
-    WBy = Lx * (Lx / 6 + 0.5 * Ly);
-  }
-
+  const { u: uB, wx: WBx, wy: WBy } = punchingContour(numCb, numCh, d / 2, columnPosition);
   const Ac = uB * d;
   const Fult = Rbt * Ac * 1e-3; // kN
   const MBxUlt = Rbt * WBx * d * 1e-6; // kNm
   const MByUlt = Rbt * WBy * d * 1e-6;
 
   const hasMoment = numMbx !== 0 || numMby !== 0;
-  const etaF = Fult > 0 ? numF / Fult : 999;
+  const etaF = numF / Fult;
   let etaMraw = 0;
   let etaPunch = etaF;
   if (hasMoment) {
@@ -1856,57 +1859,82 @@ export function calculatePunchingShear({
     etaPunch = etaF + etaMCapped;
   }
 
-  // Cốt đai chống chọc thủng (Điều 8.1.6.3 CT 204–205) — có tùy chọn
-  const hasStirrup = Number.isFinite(Number(stirrupDia)) && Number.isFinite(Number(stirrupSpacing)) && Number.isFinite(Number(stirrupLegs));
   let FStirrup = null;
   let FUltStirrup = null;
   let etaPunchStirrup = null;
+  let etaOuter = null;
+  const reinforcedSteps = [];
   if (hasStirrup) {
     const Rsw = REBAR_GRADES_TCVN5574[stirrupRebar].Rsw;
-    const Asw = Number(stirrupLegs) * (Math.PI * Number(stirrupDia) ** 2) / 4;
-    const qSw = (Rsw * Asw) / Number(stirrupSpacing);
-    FStirrup = 0.8 * qSw * d * 2.0 * 1e-3;
-    FUltStirrup = Math.min(Fult + FStirrup, 2.0 * Fult);
-    const Feq = etaPunch * Fult; // lực tương đương
-    etaPunchStirrup = FUltStirrup > 0 ? Feq / FUltStirrup : 999;
-  } else if (etaPunch > 1.0) {
-    warnings.push(`η_chọc thủng = ${etaPunch.toFixed(2)} > 1.0 → cần cốt đai chống chọc thủng hoặc mũ cột (Điểm 8.1.6.3).`);
-  }
+    const Asw = Number(stirrupLegs) * Math.PI * Number(stirrupDia) ** 2 / 4;
+    const qSw = Rsw * Asw / Number(stirrupSpacing);
+    FStirrup = 0.8 * qSw * uB / 1000;
+    const credited = FStirrup >= 0.25 * Fult;
+    const added = credited ? Math.min(FStirrup, Fult) : 0;
+    FUltStirrup = Fult + added;
+    // Uniform links on the whole line: Wsw = Wb (8.1.6.3.4).
+    const momentResistance = w => Rbt * w * d / 1e6 + (credited ? Math.min(0.8 * qSw * w, Rbt * w * d) / 1e6 : 0);
+    const axial = numF / FUltStirrup;
+    const bending = Math.abs(numMbx) / momentResistance(WBx) + Math.abs(numMby) / momentResistance(WBy);
+    etaPunchStirrup = axial + Math.min(bending, 0.5 * axial);
 
-  const eta = hasStirrup ? etaPunchStirrup : etaPunch;
+    const outer = punchingContour(numCb, numCh, Number(outerExtent) + d / 2, columnPosition);
+    const outerAxial = Number(outerF) / (Rbt * outer.u * d / 1000);
+    const outerBending = (Math.abs(Number(outerMx)) / outer.wx + Math.abs(Number(outerMy)) / outer.wy) * 1e6 / (Rbt * d);
+    etaOuter = outerAxial + Math.min(outerBending, 0.5 * outerAxial);
+    reinforcedSteps.push(
+      `Đai đều trên toàn đường bao. q_sw = R_sw·A_sw/s = ${qSw.toFixed(2)} N/mm. F_sw,u = 0,8·q_sw·u = ${FStirrup.toFixed(1)} kN (127–128).`,
+      `Ngưỡng kể đai 0,25 F_b,u = ${(0.25 * Fult).toFixed(1)} kN. Phần được kể sau giới hạn = ${added.toFixed(1)} kN. Sức kháng lực trong = ${FUltStirrup.toFixed(1)} kN.`,
+      `Đường bao trong (132). Với W_sw = W_b, η = ${axial.toFixed(3)} + min(${bending.toFixed(3)}, ${(0.5 * axial).toFixed(3)}) = ${etaPunchStirrup.toFixed(3)}.`,
+      `Đường bao ngoài cách hàng đai cuối h₀/2. u = ${outer.u.toFixed(1)} mm. Chỉ kể bê tông. η = ${outerAxial.toFixed(3)} + min(${outerBending.toFixed(3)}, ${(0.5 * outerAxial).toFixed(3)}) = ${etaOuter.toFixed(3)}.`
+    );
+  } else if (etaPunch > 1) {
+    warnings.push('Bê tông tại đường bao đang xét vượt giới hạn. Kiểm tra hình học, nội lực và phương án bố trí cốt đai hoặc mũ cột.');
+  }
+  const eta = hasStirrup ? Math.max(etaPunchStirrup, etaOuter) : etaPunch;
+  if (!Number.isFinite(eta) || (hasStirrup && !Number.isFinite(FUltStirrup))) {
+    return { valid: false, errors: ['Không tính được tỷ số chọc thủng từ các giá trị đã nhập.'] };
+  }
   const utilization = evaluateUtilization(eta);
 
+  const positionName = { interior: 'cột giữa', edge: 'cột sát biên', corner: 'cột sát góc' }[columnPosition];
+  const scope = 'Cột chữ nhật, đường bao không có lỗ mở. Với cột biên, cạnh song song trục y nằm trên biên tự do. Nội lực nhập tại trọng tâm từng đường bao, đã xét phân bổ mô men và lệch tâm.';
   const steps = [
-    `Bước 1 [Đường bao cách mép cột h₀/2 — TCVN 5574:2018 Mục 8.1.6]: Vị trí ${columnPosition} → u_b = ${uB.toFixed(1)} mm, A_c = u_b·h₀ = ${Ac.toFixed(0)} mm².`,
+    scope,
+    `Bước 1 [Đường bao cách mép cột h₀/2 — TCVN 5574:2018 Mục 8.1.6]: Vị trí ${positionName} → u_b = ${uB.toFixed(1)} mm, A_c = u_b·h₀ = ${Ac.toFixed(0)} mm².`,
     `Bước 2 [Khả năng bê tông]: F_b,ult = R_bt·u_b·h₀ = ${Rbt.toFixed(2)}·${uB.toFixed(1)}·${d}·10⁻³ = ${Fult.toFixed(1)} kN; M_bx,ult = ${MBxUlt.toFixed(1)} kNm; M_by,ult = ${MByUlt.toFixed(1)} kNm.`,
     hasMoment
-      ? `Bước 3 [Chọc thủng 2 phương — CT 198]: η = F/F_b,ult + min(M_x/M_x,ult + M_y/M_y,ult, 0.5·F/F_b,ult) = ${etaF.toFixed(3)} + min(${etaMraw.toFixed(3)}, ${(0.5 * etaF).toFixed(3)}) = ${etaPunch.toFixed(3)}.`
+      ? `Bước 3 [Chọc thủng 2 phương — CT 129–131]: η = F/F_b,ult + min(|M_x|/M_x,ult + |M_y|/M_y,ult, 0.5·F/F_b,ult) = ${etaF.toFixed(3)} + min(${etaMraw.toFixed(3)}, ${(0.5 * etaF).toFixed(3)}) = ${etaPunch.toFixed(3)}.`
       : `Bước 3 [Chọc thủng đúng tâm]: η = F/F_b,ult = ${etaF.toFixed(3)}.`,
-    hasStirrup
-      ? `Bước 4 [Có cốt đai — CT 205]: F_b,ult,sw = min(F_b,ult + 0.8·q_sw·u_sw, 2.0·F_b,ult) = ${FUltStirrup.toFixed(1)} kN; η = ${etaPunchStirrup.toFixed(3)}.`
-      : `Bước 4 [Chưa nhập cốt đai]: ${etaPunch > 1 ? '⚠️ Cần bố trí cốt đai/mũ cột' : 'Không cần cốt đai bổ sung'}.`,
-    `Bước 5 [Đánh giá η]: η = ${eta.toFixed(3)} → ${utilization.icon} ${utilization.label}.`,
+    ...reinforcedSteps,
+    `Kết luận đường bao đang xét: η = ${eta.toFixed(3)} → ${utilization.passed ? 'Đạt' : 'Không đạt'} điều kiện chọc thủng (η ≤ 1).`,
   ];
 
+  // Retain the side of the acceptance limit even when three decimals would read 1.
+  const displayRatio = value => {
+    const rounded = Number(value.toFixed(3));
+    return rounded === 1 && value !== 1 ? value : rounded;
+  };
   return {
     valid: true,
     errors: [],
     warnings,
-    h: numH, d,
+    h: numH, d, Rbt,
     columnB: numCb, columnH: numCh,
     uB: +uB.toFixed(1),
     Fult: +Fult.toFixed(1),
     MBxUlt: +MBxUlt.toFixed(1),
     MByUlt: +MByUlt.toFixed(1),
-    etaF: +etaF.toFixed(3),
-    etaPunch: +etaPunch.toFixed(3),
+    etaF: displayRatio(etaF),
+    etaPunch: displayRatio(etaPunch),
     FStirrup: FStirrup !== null ? +FStirrup.toFixed(1) : null,
     FUltStirrup: FUltStirrup !== null ? +FUltStirrup.toFixed(1) : null,
-    etaPunchStirrup: etaPunchStirrup !== null ? +etaPunchStirrup.toFixed(3) : null,
+    etaPunchStirrup: etaPunchStirrup !== null ? displayRatio(etaPunchStirrup) : null,
+    etaOuter: etaOuter == null ? null : displayRatio(etaOuter),
     hasStirrup,
     utilization,
     steps,
-    standardRef: 'TCVN 5574:2018 — Mục 8.1.6 (Chọc thủng)',
+    standardRef: 'TCVN 5574:2018 — Điều 8.1.6.2–3 — trang 86–92 — sức kháng và tương tác lực–mô men trên đường bao',
   };
 }
 
@@ -1954,22 +1982,22 @@ export function calculateDeadLoad({
   openingPercent = 15,
   allowableFloorGd = 6.0,
 }) {
-  const errors = [];
-  const numStoryH = Number(storyHeight);
-  const numBeamH = Number(beamHeight);
-  const numWallT = Number(wallThickness);
-  const numPlasterT = Number(plasterThickness);
-  const numOpening = Number(openingPercent);
+  const floor = calculateDeadLoadFloor(floorLayers, allowableFloorGd);
+  const wall = calculateDeadLoadWall({ storyHeight, beamHeight, wallThickness, brickType, plasterThickness, openingPercent });
+  const errors = [...floor.errors, ...wall.errors];
+  if (errors.length) return { valid: false, errors, floor, wall };
+
+  return {
+    ...floor, ...wall, valid: true, errors, floor, wall,
+    steps: [floor.steps[0], ...wall.steps, floor.steps[1]],
+    standardRef: 'TCVN 2737:2023 — Bảng 3 & Mục 5 (Tĩnh tải công trình)',
+  };
+}
+
+function calculateDeadLoadFloor(floorLayers, allowableFloorGd) {
+  const issues = deadLoadFloorIssues(floorLayers, allowableFloorGd);
+  if (issues.length) return { valid: false, issues, errors: issues.map(issue => issue.message) };
   const numAllowable = Number(allowableFloorGd);
-
-  if (!BRICK_TYPES_TCVN2737[brickType]) errors.push('Loại gạch xây không hợp lệ.');
-  if (numStoryH <= 0 || numStoryH > 20) errors.push('Chiều cao tầng phải trong khoảng (0, 20] m.');
-  if (numBeamH < 0 || numBeamH >= numStoryH) errors.push('Chiều cao dầm phải nhỏ hơn chiều cao tầng.');
-  if (numWallT < 50 || numWallT > 500) errors.push('Bề dày tường phải trong khoảng [50, 500] mm.');
-  if (numOpening < 0 || numOpening > 90) errors.push('Tỷ lệ mở cửa phải trong khoảng [0, 90] %.');
-
-  if (errors.length > 0) return { valid: false, errors };
-
   // 1. Tính tĩnh tải sàn
   let totalFloorGk = 0;
   let totalFloorGd = 0;
@@ -1977,7 +2005,7 @@ export function calculateDeadLoad({
     const t = Number(l.thickness) || 0;
     const rho = Number(l.density) || 0;
     const lk = Number(l.loadK) || 0;
-    const gf = Number(l.gammaF) || 1.15;
+    const gf = Number(l.gammaF);
     const gk = t > 0 ? (t / 1000) * rho : lk;
     const gd = gk * gf;
     totalFloorGk += gk;
@@ -1987,12 +2015,43 @@ export function calculateDeadLoad({
       name: l.name,
       thickness: t,
       density: rho,
+      loadK: t > 0 ? null : lk,
       gammaF: gf,
       gk: +gk.toFixed(3),
       gd: +gd.toFixed(3),
     };
   });
 
+  const eta = totalFloorGd / numAllowable;
+  if (!Number.isFinite(eta)) return { valid: false, issues: [], errors: ['Không tính được tải sàn từ các giá trị đã nhập.'] };
+  const utilization = evaluateUtilization(eta);
+  return {
+    valid: true, errors: [], processedLayers,
+    floorGk: +totalFloorGk.toFixed(3),
+    floorGd: +totalFloorGd.toFixed(3),
+    allowableFloorGd: numAllowable,
+    utilization,
+    steps: [
+      `Bước 1 [Tĩnh tải sàn]: ${processedLayers.length} lớp. G_k = ${totalFloorGk.toFixed(3)} kN/m², G_d = ${totalFloorGd.toFixed(3)} kN/m².`,
+      `Bước 5 [Giới hạn tải sàn]: η = G_d / [G_d] = ${totalFloorGd.toFixed(3)} / ${numAllowable} = ${eta}. ${utilization.passed ? 'Đạt' : 'Không đạt'} giới hạn đã nhập.`,
+    ],
+  };
+}
+
+function calculateDeadLoadWall({ storyHeight, beamHeight, wallThickness, brickType, plasterThickness, openingPercent }) {
+  const numStoryH = inputNumber(storyHeight);
+  const numBeamH = inputNumber(beamHeight);
+  const numWallT = inputNumber(wallThickness);
+  const numPlasterT = inputNumber(plasterThickness);
+  const numOpening = inputNumber(openingPercent);
+  const issues = [];
+  if (!BRICK_TYPES_TCVN2737[brickType]) issues.push({ key: 'brickType', message: 'Loại gạch xây không hợp lệ.' });
+  if (!(numStoryH > 0 && numStoryH <= 20)) issues.push({ key: 'storyHeight', message: 'Chiều cao tầng phải trong khoảng (0, 20] m.' });
+  if (!(numBeamH >= 0 && numBeamH < numStoryH)) issues.push({ key: 'beamHeight', message: 'Chiều cao dầm phải không âm và nhỏ hơn chiều cao tầng.' });
+  if (!(numWallT >= 50 && numWallT <= 500)) issues.push({ key: 'wallThickness', message: 'Bề dày tường phải trong khoảng [50, 500] mm.' });
+  if (!(numOpening >= 0 && numOpening <= 90)) issues.push({ key: 'openingPercent', message: 'Tỷ lệ mở cửa phải trong khoảng [0, 90] %.' });
+  if (!Number.isFinite(numPlasterT) || numPlasterT < 0) issues.push({ key: 'plasterThickness', message: 'Chiều dày lớp trát phải là số không âm (mm).' });
+  if (issues.length) return { valid: false, issues, errors: issues.map(issue => issue.message) };
   // 2. Tính tải tường xây trên dầm
   const brick = BRICK_TYPES_TCVN2737[brickType];
   const netWallHeight = Math.max(0, numStoryH - numBeamH); // m
@@ -2003,24 +2062,9 @@ export function calculateDeadLoad({
   const wallQk = gWallTotalK * netWallHeight * openingFactor; // kN/m
   const wallQd = wallQk * brick.gammaF; // kN/m
 
-  // 3. Đánh giá Policy Engine
-  const eta = numAllowable > 0 ? totalFloorGd / numAllowable : 0;
-  const utilization = evaluateUtilization(eta);
-
-  const steps = [
-    `Bước 1 [TCVN 2737:2023 — Bảng 3 & Mục 5]: Tích lũy ${processedLayers.length} lớp hoàn thiện sàn → Tĩnh tải tiêu chuẩn G_k = ${totalFloorGk.toFixed(3)} kN/m²; Tĩnh tải tính toán G_d = ${totalFloorGd.toFixed(3)} kN/m².`,
-    `Bước 2 [Tường xây trên dầm]: Chiều cao tường thực H_w = H_t − h_d = ${numStoryH.toFixed(2)} − ${numBeamH.toFixed(2)} = ${netWallHeight.toFixed(2)} m.`,
-    `Bước 3 [Trọng lượng riêng tường]: ${brick.name} (dày ${numWallT} mm, γ = ${brick.density} kN/m³) + Trát 2 mặt (${numPlasterT} mm × 2, γ = 18 kN/m³) → g_tường = ${gBrickK.toFixed(2)} + ${gPlasterK.toFixed(2)} = ${gWallTotalK.toFixed(2)} kN/m².`,
-    `Bước 4 [Tải phân bố trên dầm]: Giảm trừ ${numOpening}% cửa mở (hệ số ${(openingFactor).toFixed(2)}) → Tải tiêu chuẩn q_w,k = ${wallQk.toFixed(2)} kN/m; Tải tính toán q_w,d = ${wallQd.toFixed(2)} kN/m (γ_f = ${brick.gammaF}).`,
-    `Bước 5 [Đánh giá tải sàn η]: η = G_d / [G_d] = ${totalFloorGd.toFixed(3)} / ${numAllowable.toFixed(2)} = ${eta.toFixed(3)} → ${utilization.icon} ${utilization.label}.`,
-  ];
-
+  if (!Number.isFinite(wallQd)) return { valid: false, issues: [], errors: ['Không tính được tải tường từ các giá trị đã nhập.'] };
   return {
-    valid: true,
-    errors: [],
-    processedLayers,
-    floorGk: +totalFloorGk.toFixed(3),
-    floorGd: +totalFloorGd.toFixed(3),
+    valid: true, errors: [],
     netWallHeight: +netWallHeight.toFixed(2),
     gBrickK: +gBrickK.toFixed(2),
     gPlasterK: +gPlasterK.toFixed(2),
@@ -2029,10 +2073,11 @@ export function calculateDeadLoad({
     wallQd: +wallQd.toFixed(2),
     brickTypeName: brick.name,
     openingFactor: +openingFactor.toFixed(2),
-    allowableFloorGd: numAllowable,
-    utilization,
-    steps,
-    standardRef: 'TCVN 2737:2023 — Bảng 3 & Mục 5 (Tĩnh tải công trình)',
+    steps: [
+      `Bước 2 [Tường xây trên dầm]: Chiều cao tường thực H_w = H_t − h_d = ${numStoryH.toFixed(2)} − ${numBeamH.toFixed(2)} = ${netWallHeight.toFixed(2)} m.`,
+      `Bước 3 [Trọng lượng riêng tường]: ${brick.name} (dày ${numWallT} mm, γ = ${brick.density} kN/m³) + Trát 2 mặt (${numPlasterT} mm × 2, γ = 18 kN/m³) → g_tường = ${gBrickK.toFixed(2)} + ${gPlasterK.toFixed(2)} = ${gWallTotalK.toFixed(2)} kN/m².`,
+      `Bước 4 [Tải phân bố trên dầm]: Giảm trừ ${numOpening}% cửa mở (hệ số ${(openingFactor).toFixed(2)}) → Tải tiêu chuẩn q_w,k = ${wallQk.toFixed(2)} kN/m; Tải tính toán q_w,d = ${wallQd.toFixed(2)} kN/m (γ_f = ${brick.gammaF}).`,
+    ],
   };
 }
 
@@ -2344,7 +2389,7 @@ export function calculateTwoWaySlab({
     `Bước 2 [Tổ hợp tải trọng sàn]: Tải ULS q_u = 1.2×${numG} + 1.3×${numQ} = ${qUls} kN/m²; Tải SLS q_s = ${qSls} kN/m².`,
     `Bước 3 [Mômen uốn Marcus dải 1m]: Nhịp ngắn M_{1,pos} = ${M1Pos} kNm, Gối M_{1,neg} = ${M1Neg} kNm; Nhịp dài M_{2,pos} = ${M2Pos} kNm, Gối M_{2,neg} = ${M2Neg} kNm.`,
     `Bước 4 [Diện tích thép dải 1m]: Nhịp ngắn A_{s1} = ${As1Pos} mm²/m (Gối: ${As1Neg} mm²/m); Nhịp dài A_{s2} = ${As2Pos} mm²/m (Gối: ${As2Neg} mm²/m).`,
-    `Bước 5 [Kiểm tra võng SLS & Policy Engine]: f = ${fCalc} mm ≤ [f] = ${fAllow} mm (η_f = ${etaDeflection}) → Tổng thể η = ${eta} (${utilization.icon} ${utilization.label}).`,
+    `Bước 5 [Kiểm tra võng SLS & Policy Engine]: f = ${fCalc} mm ${fCalc <= fAllow ? '≤' : '>'} [f] = ${fAllow} mm (η_f = ${etaDeflection}) → Tổng thể η = ${eta} (${utilization.icon} ${utilization.label}).`,
   ];
 
   return {
@@ -2410,6 +2455,7 @@ export function calculateSteelBeam({
   L = 6.0,
   steelGrade = 'SS400',
   q = 25.0,
+  serviceLoad,
   Lcr = 6.0,
   hasDeckBracing = false,
 }) {
@@ -2420,7 +2466,11 @@ export function calculateSteelBeam({
 
   if (!STEEL_PROFILES_I[profile]) errors.push('Quy cách tiết diện dầm thép không hợp lệ.');
   if (numL <= 0 || numL > 30) errors.push('Nhịp dầm thép L phải trong khoảng (0, 30] m.');
-  if (numQ <= 0) errors.push('Tải trọng tác dụng q phải lớn hơn 0 kN/m.');
+  const estimateService = serviceLoad == null;
+  const qSer = estimateService ? numQ / 1.25 : inputNumber(serviceLoad);
+  const qSerMethod = estimateService ? 'Ước lượng q_ULS/1,25' : 'Tải từ tổ hợp SLS đã nhập';
+  if (!Number.isFinite(qSer) || qSer < 0) errors.push('Nhập tải phân bố SLS hữu hạn, không âm.');
+  if (!Number.isFinite(numQ) || numQ <= 0) errors.push('Tải trọng tác dụng q phải lớn hơn 0 kN/m.');
 
   if (errors.length > 0) return { valid: false, errors };
 
@@ -2469,7 +2519,7 @@ export function calculateSteelBeam({
   const MbRd = +(chiLT * McRd).toFixed(2);
 
   // Độ võng SLS
-  const qSer = numQ / 1.25; // xấp xỉ tải tiêu chuẩn
+
   const fCalc = +((5 * qSer * Math.pow(numL * 1000, 4)) / (384 * E * Ix)).toFixed(2); // mm
   const fAllow = +((numL * 1000) / 400).toFixed(2); // L/400
 
@@ -2484,7 +2534,7 @@ export function calculateSteelBeam({
     `Bước 2 [Nội lực ULS]: Nhịp L = ${numL} m, q = ${numQ} kN/m → M_{Ed} = ${Med} kNm; V_{Ed} = ${Ved} kN.`,
     `Bước 3 [Khả năng chịu cắt & Uốn bền]: V_{c,Rd} = ${VcRd} kN (η_V = ${etaShear}); M_{c,Rd} = ${McRd} kNm.`,
     `Bước 4 [Ổn định uốn xoắn LTB]: ${hasDeckBracing ? 'Có bản sàn giằng cánh nén liên tục → χ_LT = 1.0 (Không mất ổn định)' : `L_{cr} = ${numLcr} m → M_{cr} = ${Mcr} kNm, χ_{LT} = ${chiLT} → M_{b,Rd} = ${MbRd} kNm`}.`,
-    `Bước 5 [Độ võng & Policy Engine]: f = ${fCalc} mm ≤ [f] = ${fAllow} mm (L/400) → Hệ số sử dụng tổng thể η = ${eta} (${utilization.icon} ${utilization.label}).`,
+    `Bước 5 [Võng SLS]: ${qSerMethod}, q_SLS = ${qSer} kN/m. f = ${fCalc} mm ${fCalc <= fAllow ? '≤' : '>'} [f] = ${fAllow} mm (L/400) → Hệ số sử dụng tổng thể η = ${eta} (${utilization.icon} ${utilization.label}).`,
   ];
 
   return {
@@ -2497,7 +2547,7 @@ export function calculateSteelBeam({
     hasDeckBracing,
     steelGrade,
     fy,
-    q: numQ,
+    q: numQ, qSer, qSerMethod,
     Med,
     Ved,
     McRd,
@@ -2742,6 +2792,9 @@ export function buildSkillBridgePayload(param) {
   }
 
   const timestamp = new Date().toISOString();
+  const status = utilization.level === 'INFO' && utilization.eta == null
+    ? 'NEED_REVIEW'
+    : utilization.passed ? 'PASS' : 'FAIL';
   return {
     schema_id: 'SKILL_BRIDGE_SCHEMA_v2.1',
     schema_version: '2.1.0',
@@ -2750,7 +2803,7 @@ export function buildSkillBridgePayload(param) {
     module_name: moduleName,
     standard_reference: standard,
     standard_method: standard,
-    status: utilization.passed ? 'PASS' : 'FAIL',
+    status,
     utilization_ratio_eta: utilization.eta,
     confidence_level: 'HIGH',
     policy_evaluation: {
@@ -2764,7 +2817,7 @@ export function buildSkillBridgePayload(param) {
       name: moduleName,
       standard: standard,
       confidence_level: 'HIGH',
-      status: utilization.passed ? 'PASS' : 'FAIL',
+      status,
     },
     inputs: sanitizePayloadValue(inputs),
     outputs: sanitizePayloadValue(outputs),

@@ -1,3 +1,4 @@
+import { statusTextColor } from '../../utils/resultDisplay';
 import { useState } from 'react';
 import {
   Layers,
@@ -147,7 +148,7 @@ export default function CalcPileCapacity() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 5: Tính Sức chịu tải Cọc đơn theo SPT (<var>Q<sub>b</sub>, Q<sub>s</sub>, R<sub>c</sub></var>)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Căn cứ pháp lý: <strong>{result.valid ? result.standardRef : 'TCVN 10304:2025 / 2014'}</strong>
             </span>
           </div>
@@ -160,7 +161,7 @@ export default function CalcPileCapacity() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -269,21 +270,21 @@ export default function CalcPileCapacity() {
         {/* BẢNG ĐỊA TẦNG ĐẤT */}
         <div style={{ marginTop: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', fontWeight: 600, color: 'var(--text-primary)' }}>
               Phân chia các lớp địa tầng dọc thân cọc ({layers.length} lớp, tổng chiều dài: {result.valid ? result.totalLength : 0} m):
             </span>
             <button
               type="button"
               className="calc-action-btn"
               onClick={handleAddLayer}
-              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+              style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
             >
               <Plus size={14} /> Thêm lớp đất
             </button>
           </div>
 
           <div className="spec-table-container">
-            <table className="spec-table" style={{ fontSize: '0.82rem' }}>
+            <table className="spec-table" style={{ fontSize: 'var(--font-detail)' }}>
               <thead>
                 <tr>
                   <th style={{ width: '50px' }}>STT</th>
@@ -304,7 +305,7 @@ export default function CalcPileCapacity() {
                         value={layer.name}
                         onChange={(e) => handleLayerChange(layer.id, 'name', e.target.value)}
                         className="calc-input"
-                        style={{ padding: '4px 8px', fontSize: '0.82rem' }}
+                        style={{ padding: '4px 8px', fontSize: 'var(--font-detail)' }}
                       />
                     </td>
                     <td>
@@ -312,7 +313,7 @@ export default function CalcPileCapacity() {
                         value={layer.soilType}
                         onChange={(e) => handleLayerChange(layer.id, 'soilType', e.target.value)}
                         className="calc-select"
-                        style={{ padding: '4px 8px', fontSize: '0.82rem' }}
+                        style={{ padding: '4px 8px', fontSize: 'var(--font-detail)' }}
                       >
                         <option value="clay">Đất dính (Sét)</option>
                         <option value="sand">Đất rời (Cát)</option>
@@ -327,7 +328,7 @@ export default function CalcPileCapacity() {
                         value={layer.length}
                         onChange={(e) => handleLayerChange(layer.id, 'length', e.target.value)}
                         className="calc-input"
-                        style={{ padding: '4px 8px', fontSize: '0.82rem' }}
+                        style={{ padding: '4px 8px', fontSize: 'var(--font-detail)' }}
                       />
                     </td>
                     <td>
@@ -339,7 +340,7 @@ export default function CalcPileCapacity() {
                         value={layer.Ns}
                         onChange={(e) => handleLayerChange(layer.id, 'Ns', e.target.value)}
                         className="calc-input"
-                        style={{ padding: '4px 8px', fontSize: '0.82rem' }}
+                        style={{ padding: '4px 8px', fontSize: 'var(--font-detail)' }}
                       />
                     </td>
                     <td style={{ textAlign: 'center' }}>
@@ -381,14 +382,14 @@ export default function CalcPileCapacity() {
         <>
           {/* TẦNG 2: KẾT QUẢ TÍNH TOÁN THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Kháng mũi cực hạn <var>Q<sub>b</sub></var></span>
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>
                   {result.Qb} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   q_b = {result.qb} kPa (A_p = {result.Ap} m²)
                 </small>
               </div>
@@ -398,7 +399,7 @@ export default function CalcPileCapacity() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>
                   {result.Qs} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   u = {result.u} m ({layers.length} lớp đất)
                 </small>
               </div>
@@ -408,7 +409,7 @@ export default function CalcPileCapacity() {
                 <strong className="calc-metric-value">
                   {result.Rcu} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   R_cu = Q_b + Q_s
                 </small>
               </div>
@@ -418,7 +419,7 @@ export default function CalcPileCapacity() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.Rc} <small>kN</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   {result.standardVersion === '2025'
                     ? `R_c = R_cu / (${result.gammaK} × ${result.gammaN})`
                     : `R_c = R_cu / ${result.gammaK}`}
@@ -428,12 +429,12 @@ export default function CalcPileCapacity() {
 
             {/* CHI TIẾT MA SÁT TỪNG LỚP */}
             <div style={{ marginTop: '12px' }}>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+              <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 Chi tiết ma sát thành bên từng lớp:
               </span>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
                 {result.layerDetails.map((l) => (
-                  <span key={l.index} className="spec-badge" style={{ fontSize: '0.8rem' }}>
+                  <span key={l.index} className="spec-badge" style={{ fontSize: 'var(--font-detail)' }}>
                     <strong>{l.name}</strong> ({l.soilLabel}, l={l.length}m, N={l.Ns}): f_s = {l.fsi} kPa &rarr; Q_si = {l.Qsi} kN
                   </span>
                 ))}
@@ -449,15 +450,15 @@ export default function CalcPileCapacity() {
               borderColor: result.utilization.border,
             }}
           >
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng &eta; = P_d / R_c
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {result.utilization.icon} &eta; = {result.utilization.eta.toFixed(3)} ({(result.utilization.eta * 100).toFixed(1)}%) —{' '}
-                <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 P_d = {result.designLoadP} / R_c = {result.Rc} kN
               </span>
             </div>
@@ -486,7 +487,7 @@ export default function CalcPileCapacity() {
                   <Lightbulb size={16} />
                   <span>💡 Khuyến nghị Tối ưu Value Engineering (Cost_Estimator):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Hệ số sử dụng cọc &eta; = {result.utilization.eta.toFixed(2)} &le; 0.70 cho thấy sức chịu tải cọc đang dư nhiều ({((1 - result.utilization.eta) * 100).toFixed(0)}% dư thừa). Có thể xem xét: (1) Rút ngắn chiều dài cọc ngàm vào lớp chịu lực; (2) Giảm bớt số cọc trong mỗi đài móng; hoặc (3) Giảm tiết diện cọc từ {D} mm xuống cấp nhỏ hơn để tiết kiệm đáng kể chi phí ép cọc và bê tông móng.
                 </div>
               </div>
@@ -506,7 +507,7 @@ export default function CalcPileCapacity() {
                   <ShieldAlert size={16} />
                   <span>⚠️ Cảnh báo An toàn &amp; Khắc phục (Policy Engine):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Tải trọng tác dụng đầu cọc <var>P<sub>d</sub></var> = {designLoadP} kN vượt quá sức chịu tải tính toán của cọc (<var>R<sub>c</sub></var> = {result.Rc} kN, &eta; = {result.utilization.eta.toFixed(2)}). Nguy cơ lún lệch móng hoặc phá hoại đất nền. Khuyến nghị: (1) Kéo dài cọc cắm sâu hơn vào lớp chịu lực có SPT cao; (2) Tăng kích thước tiết diện cọc <var>D</var>; hoặc (3) Bố trí thêm cọc vào đài để phân tán tải trọng.
                 </div>
               </div>
@@ -541,7 +542,7 @@ export default function CalcPileCapacity() {
                   }}
                 >
                   <Bot size={15} />
-                  <span>Xuất Handoff JSON</span>
+                  <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -564,7 +565,7 @@ export default function CalcPileCapacity() {
             {showSummary && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Thành phần sức kháng</th>
@@ -598,7 +599,7 @@ export default function CalcPileCapacity() {
                         <td style={{ textAlign: 'right', fontWeight: 700 }}>{result.Rcu} kN</td>
                         <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{result.Rc} kN</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.utilization.eta.toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.utilization.color, fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: statusTextColor(result.utilization), fontWeight: 700 }}>
                           {result.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>

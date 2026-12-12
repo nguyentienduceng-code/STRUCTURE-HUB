@@ -1,3 +1,4 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
@@ -22,7 +23,7 @@ const chapterSections = [
 ];
 
 export default function RCComponents() {
-  const [activeTab, setActiveTab] = useState('theory');
+  const [activeTab, setActiveTab] = useReadingSection('theory', chapterSections.map(([id]) => id));
 
   // Seismic Calculator States
   const [agr, setAgr] = useState(0.082);
@@ -319,7 +320,7 @@ export default function RCComponents() {
                 <div className="formula-line"><var>M<sub>x</sub></var> = &int;<sub><var>A<sub>b</sub></var></sub> &sigma;<sub>b</sub> &bull; <var>y</var> d<var>A</var> + &sum; &sigma;<sub><var>s,i</var></sub> &bull; <var>A<sub>s,i</sub></var> &bull; <var>y<sub>i</sub></var></div>
                 <div className="formula-line"><var>M<sub>y</sub></var> = &int;<sub><var>A<sub>b</sub></var></sub> &sigma;<sub>b</sub> &bull; <var>x</var> d<var>A</var> + &sum; &sigma;<sub><var>s,i</var></sub> &bull; <var>A<sub>s,i</sub></var> &bull; <var>x<sub>i</sub></var></div>
               </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '8px' }}>
+              <p style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '8px' }}>
                 (Lực dọc N mang dấu dương khi nén, âm khi kéo. y, x là tọa độ của phân tố diện tích hoặc cốt thép so với trục trung hòa).
               </p>
               <ul className="bullet-list" style={{ marginTop: '12px', fontSize: '0.9rem' }}>
@@ -367,12 +368,12 @@ export default function RCComponents() {
           <div className="grid-half">
             <CollapsibleSection defaultOpen={false} title="4.4.1. Kháng Chọc Thủng (Punching Shear)">
               <p style={{ lineHeight: 1.6 }}>
-                Tại nút giao sàn phẳng không dầm và cột, toàn bộ lực cắt dồn nén cục bộ dễ gây phá hoại chọc thủng giòn theo hình tháp cụt nghiêng góc 45°. Sức kháng chọc thủng giới hạn:
+                Tại nút giao sàn phẳng không dầm và cột, toàn bộ lực cắt dồn nén cục bộ dễ gây phá hoại chọc thủng giòn theo hình tháp cụt nghiêng góc 45°. Dựng đường bao cách mép diện truyền lực h₀/2. Khi chỉ có lực tập trung, kiểm tra theo (123)–(128), Điều 8.1.6.2, trang 86–88. Khi có mô men, xét tương tác lực và mô men theo Điều 8.1.6.3, trang 89–91.
               </p>
 
               <div className="formula-card">
                 <div className="formula-line"><var>F</var> &le; <var>F<sub>b</sub></var> + <var>F<sub>sw</sub></var></div>
-                <div className="formula-line"><var>F<sub>b</sub></var> = 0.5 &bull; <var>R<sub>bt</sub></var> &bull; <var>u</var> &bull; <var>h<sub>0</sub></var></div>
+                <div className="formula-line"><var>F<sub>b</sub></var> = <var>R<sub>bt</sub></var> &bull; <var>u</var> &bull; <var>h<sub>0</sub></var></div>
                 <div className="formula-line"><var>F<sub>sw</sub></var> = 0.8 &bull; <var>q<sub>sw</sub></var> &bull; <var>u</var></div>
                 <div className="formula-units">Đơn vị lực: N hoặc kN (1 kN = 1000 N)</div>
               </div>
@@ -381,7 +382,7 @@ export default function RCComponents() {
               <ul className="params-list">
                 <li><span className="bullet-blue">»</span> <strong>u:</strong> Chu vi tiết diện tính toán chọc thủng trung bình, cách mép cột một khoảng bằng <strong>0.5 h_0</strong> (mm).</li>
                 <li><span className="bullet-blue">»</span> <strong>h_0:</strong> Chiều cao làm việc trung bình của bản sàn (mm).</li>
-                <li><span className="bullet-blue">»</span> <strong>q_sw:</strong> Lượng cốt thép đai chọc thủng trên một đơn vị chu vi u (N/mm).</li>
+                <li><span className="bullet-blue">»</span> <strong>q_sw:</strong> Nội lực trong cốt ngang trên một đơn vị chiều dài đường bao (N/mm).</li>
               </ul>
 
               <div className="alert-box" style={{ marginTop: '16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
@@ -394,7 +395,7 @@ export default function RCComponents() {
                   <div style={{ color: 'var(--text-danger)', fontWeight: 'bold', margin: '8px 0', textAlign: 'center', fontSize: '1.15rem', fontFamily: '\'Cambria Math\', \'Times New Roman\', Times, serif' }}>
                     <var>F<sub>sw</sub></var> &le; 1.0 &bull; <var>F<sub>b</sub></var> &nbsp; | &nbsp; <var>F</var> &le; 2.0 &bull; <var>F<sub>b</sub></var>
                   </div>
-                  (Giảm đáng kể so với mức F_sw ≤ 1.5 * F_b ở tiêu chuẩn 2012 cũ để chống phá hoại giòn nén vỡ chéo).
+                  Chỉ kể cốt ngang khi Fsw,u ≥ 0,25 Fb,u. Với đai đều, dùng toàn chu vi. Với đai tập trung, dùng đoạn có đai thực tế. Kiểm tra bê tông ngoài vùng đai trên đường bao cách hàng đai cuối h₀/2.
                 </div>
               </div>
               <IllustrationSet codes={['4-06']} />
@@ -407,7 +408,7 @@ export default function RCComponents() {
               </p>
               <div style={{ textAlign: 'center', margin: '16px 0', padding: '16px', background: 'var(--overlay-very-light)', borderRadius: '8px', border: '1px dashed var(--border-glass)' }}>
                 <div style={{ fontWeight: 'bold', color: 'var(--accent-primary)', marginBottom: '8px' }}>Mô hình neo cốt thép vùng biên mép sàn</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   [Cốt dọc lớp trên] ──┐ <br/>
                   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; │ &lt;── Thép chữ U ôm viền mép <br/>
                   [Cốt dọc lớp dưới] ──┘
@@ -448,7 +449,7 @@ export default function RCComponents() {
                   </ul>
                 </div>
                 <div className="param-table-container" style={{ marginTop: '16px' }}>
-                  <table className="param-table" style={{ fontSize: '0.85rem' }}>
+                  <table className="param-table" style={{ fontSize: 'var(--font-detail)' }}>
                     <thead>
                       <tr>
                         <th>Phân loại Sàn</th>
@@ -575,7 +576,7 @@ export default function RCComponents() {
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Gia tốc nền tham chiếu a<sub>gR</sub> (g)</label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Gia tốc nền tham chiếu a<sub>gR</sub> (g)</label>
                     <input 
                       type="number" 
                       step="0.001"
@@ -586,7 +587,7 @@ export default function RCComponents() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Hệ số tầm quan trọng γ<sub>I</sub></label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Hệ số tầm quan trọng γ<sub>I</sub></label>
                     <select 
                       value={importance} 
                       onChange={(e) => setImportance(parseFloat(e.target.value) || 1.0)}
@@ -601,11 +602,11 @@ export default function RCComponents() {
                 </div>
                 
                 <div style={{ background: 'rgba(102,126,234,0.12)', padding: '12px', borderRadius: '6px', border: '1px solid rgba(102,126,234,0.2)' }}>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Gia tốc thiết kế tính toán:</div>
+                  <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)' }}>Gia tốc thiết kế tính toán:</div>
                   <div style={{ fontSize: '1.15rem', fontWeight: 'bold', color: 'var(--text-primary)', margin: '4px 0', fontFamily: '\'Cambria Math\', \'Times New Roman\', Times, serif' }}>
                     <var>a<sub>g</sub></var> = {calculatedAg}<var>g</var>
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--accent-secondary)', fontWeight: '600', lineHeight: 1.4 }}>
+                  <div style={{ fontSize: 'var(--font-detail)', color: 'var(--accent-secondary)', fontWeight: '600', lineHeight: 1.4 }}>
                     Kết luận: {seismicRecommendation}
                   </div>
                 </div>
@@ -621,7 +622,7 @@ export default function RCComponents() {
               <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Cấu kiện</label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Cấu kiện</label>
                     <select 
                       value={calcElement} 
                       onChange={(e) => setCalcElement(e.target.value)}
@@ -632,7 +633,7 @@ export default function RCComponents() {
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Kích thước h_d / b_col (mm)</label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Kích thước h_d / b_col (mm)</label>
                     <input 
                       type="number" 
                       value={calcDimension} 
@@ -644,7 +645,7 @@ export default function RCComponents() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Đường kính thép dọc d_bL (mm)</label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Đường kính thép dọc d_bL (mm)</label>
                     <input 
                       type="number" 
                       value={calcDbl} 
@@ -653,7 +654,7 @@ export default function RCComponents() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Cấp độ dẻo kết cấu</label>
+                    <label style={{ display: 'block', fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '4px' }}>Cấp độ dẻo kết cấu</label>
                     <select 
                       value={calcDuctility} 
                       onChange={(e) => setCalcDuctility(e.target.value)}
@@ -666,11 +667,11 @@ export default function RCComponents() {
                 </div>
 
                 <div style={{ background: 'rgba(118,75,162,0.12)', padding: '12px', borderRadius: '6px', border: '1px solid rgba(118,75,162,0.2)' }}>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Khoảng cách cốt đai tối đa cho phép (s<sub>max</sub>):</div>
+                  <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)' }}>Khoảng cách cốt đai tối đa cho phép (s<sub>max</sub>):</div>
                   <div style={{ fontSize: '1.15rem', fontWeight: 'bold', color: 'var(--text-primary)', margin: '4px 0', fontFamily: '\'Cambria Math\', \'Times New Roman\', Times, serif' }}>
                     <var>s</var> &le; {calculatedSpacing} mm
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--accent-secondary)' }}>
+                  <div style={{ fontSize: 'var(--font-detail)', color: 'var(--accent-secondary)' }}>
                     {calcElement === 'beam' 
                       ? `Công thức: min(h_d / 4, ${calcDuctility === 'DCH' ? '6d_bL, 150mm' : '8d_bL, 225mm'}, 24d_bw) [Đai đầu tiên cách mép gối ≤ 50mm]` 
                       : `Công thức: min(b_0 / ${calcDuctility === 'DCH' ? '3, 6d_bL, 125mm' : '2, 8d_bL, 175mm'}) (giả thiết lõi b_0 = b_col - 50mm)`}
@@ -705,7 +706,7 @@ export default function RCComponents() {
                 <li><strong>Cột:</strong> Chiết giảm còn <strong>50%</strong> độ cứng tiết diện nguyên (<code>0.5 E * I<sub>g</sub></code>).</li>
                 <li><strong>Vách cứng:</strong> Chiết giảm còn <strong>50%</strong> độ cứng tiết diện nguyên (<code>0.5 E * I<sub>g</sub></code>).</li>
               </ul>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '8px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '8px', lineHeight: 1.5 }}>
                 Chú ý: Sự suy giảm độ cứng này làm tăng chu kỳ dao động riêng T của công trình, dẫn đến thay đổi lực động đất thiết kế (lực cắt đáy) thu được từ phổ phản ứng địa chấn.
               </p>
             </CollapsibleSection>
@@ -882,19 +883,19 @@ export default function RCComponents() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 13rem), 1fr))', gap: '16px', marginTop: '12px' }}>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                   <strong style={{ color: 'var(--accent-primary)' }}>1. Phương và vị trí của vách</strong>
-                  <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
+                  <p style={{ fontSize: 'var(--font-detail)', marginTop: '6px' }}>
                     Trên mặt bằng, tô các vách cùng phương. Xem hệ vách nào chịu lực ngang và cặp vách nào tạo được cánh tay đòn chống xoắn.
                   </p>
                 </div>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                   <strong style={{ color: 'var(--accent-primary)' }}>2. Tâm cứng và tâm khối lượng</strong>
-                  <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
+                  <p style={{ fontSize: 'var(--font-detail)', marginTop: '6px' }}>
                     Khoảng cách giữa tâm cứng và tâm khối lượng giúp giải thích xu hướng xoắn của sàn. Phân biệt độ lệch tâm thực tế với độ lệch tâm ngẫu nhiên trong bài toán động đất.
                   </p>
                 </div>
                 <div style={{ background: 'var(--overlay-very-light)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
                   <strong style={{ color: 'var(--accent-primary)' }}>3. So sánh phương án bố trí</strong>
-                  <p style={{ fontSize: '0.85rem', marginTop: '6px' }}>
+                  <p style={{ fontSize: 'var(--font-detail)', marginTop: '6px' }}>
                     Giữ cùng tải trọng khi so hai phương án. Đọc chuyển vị ở hai mép sàn và nội lực từng vách để thấy ảnh hưởng của vị trí và độ cứng.
                   </p>
                 </div>

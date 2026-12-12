@@ -1,6 +1,6 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -22,7 +22,7 @@ const chapterSections = [
 ];
 
 export default function SteelComponents() {
-  const [activeTab, setActiveTab] = useState('tcvn');
+  const [activeTab, setActiveTab] = useReadingSection('tcvn', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -40,6 +40,7 @@ export default function SteelComponents() {
       {/* Tab Content: TCVN 5575:2024 */}
       {activeTab === 'tcvn' && (
         <div className="chapter-content">
+          <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
           <div className="sub-grid">
             <CollapsibleSection defaultOpen={false} title="Phân nhóm Kết cấu & Chọn Vật liệu (Mục 4.3.1)">
               <ul className="bullet-list">
@@ -93,7 +94,8 @@ export default function SteelComponents() {
                 Cường độ tính toán vật liệu thép được giảm trừ thông qua hệ số độ tin cậy vật liệu &gamma;<sub>m</sub> (thường là 1.05 cho thép cán nóng tiêu chuẩn): <strong><var>f<sub>yd</sub></var> = <span className="fraction"><span className="numerator"><var>f<sub>y</sub></var></span><span className="denominator">&gamma;<sub>m</sub></span></span></strong>.
               </p>
               
-              <div className="sub-grid">
+              <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
+          <div className="sub-grid">
                 <div>
                   <strong>Chịu Nén/Kéo lệch tâm đồng thời (Mục 9.1.1):</strong>
                   <p>Khi cấu kiện chịu đồng thời lực dọc <var>N</var>, mô-men uốn <var>M<sub>x</sub></var>, <var>M<sub>y</sub></var> và lực xoắn sinh ra Bi-moment <var>B</var> (đặc biệt quan trọng với dầm chữ I, H hở):</p>
@@ -103,7 +105,7 @@ export default function SteelComponents() {
                     <span className="fraction"><span className="numerator"><var>M<sub>y</sub></var></span><span className="denominator"><var>W<sub>yn</sub></var> &bull; <var>f<sub>yd</sub></var> &bull; &gamma;<sub>c</sub></span></span> + 
                     <span className="fraction"><span className="numerator"><var>B</var></span><span className="denominator"><var>W<sub>&omega;n</sub></var> &bull; <var>f<sub>yd</sub></var> &bull; &gamma;<sub>c</sub></span></span> &le; 1.0
                   </div>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
                     *Chú ý: Bỏ qua ảnh hưởng của Bi-moment xoắn quạt (<var>B</var>) khi cấu kiện chịu xoắn có thể dẫn đến kết quả tính toán thiếu an toàn nghiêm trọng.
                   </span>
                 </div>
@@ -128,7 +130,8 @@ export default function SteelComponents() {
               <span>Tính toán Ổn định Tổng thể & Cục bộ</span>
             </h2>
             <div className="card-content">
-              <div className="sub-grid">
+              <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
+          <div className="sub-grid">
                 <div>
                   <strong>Ổn định chịu Nén đúng tâm (Mục 7.1.2.1):</strong>
                   <div className="formula-block">
@@ -195,7 +198,8 @@ export default function SteelComponents() {
               <span>Thiết kế Liên kết Kết cấu Thép theo TCVN</span>
             </h2>
             <div className="card-content">
-              <div className="sub-grid">
+              <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
+          <div className="sub-grid">
                 <div>
                   <strong>Liên kết Hàn góc (Mục 14.9):</strong>
                   <p>Đường hàn góc được tính toán sức kháng cắt theo hai tiết diện phá hoại nguy hiểm:</p>
@@ -345,6 +349,7 @@ export default function SteelComponents() {
             </CollapsibleSection>
           </div>
 
+          <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
           <div className="sub-grid">
             <CollapsibleSection title="Cấu kiện Chịu Uốn (Chương F)">
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '12px' }}>
@@ -487,7 +492,7 @@ export default function SteelComponents() {
                     <td>
                       <div><var>L</var> &le; 6m : <var>L</var>/500</div>
                       <div><var>L</var> &ge; 12m : <var>L</var>/750</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)'}}>(Yêu cầu cấu tạo tránh nứt)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)'}}>(Yêu cầu cấu tạo tránh nứt)</div>
                     </td>
                     <td>
                       <div><var>L</var>/360 (Hoạt tải)</div>
@@ -554,11 +559,11 @@ export default function SteelComponents() {
                     <td><strong>Khung nhà một tầng, bọc tôn kim loại (Tường mềm)</strong></td>
                     <td>
                       <div>Chuyển vị đỉnh cột: <var>h<sub>s</sub></var>/300</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(Dùng áp lực gió tiêu chuẩn)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(Dùng áp lực gió tiêu chuẩn)</div>
                     </td>
                     <td>
                       <div>Chuyển vị khung hở: <var>H</var>/60 đến <var>H</var>/100</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(Dùng gió chu kỳ 10 năm)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(Dùng gió chu kỳ 10 năm)</div>
                     </td>
                     <td>Mức chênh lệch khổng lồ (gấp 3-5 lần). Đây là lý do chính khiến nhà thép Mỹ luôn rẻ và nhẹ hơn nhà thiết kế theo tiêu chuẩn Việt Nam.</td>
                   </tr>
@@ -578,11 +583,11 @@ export default function SteelComponents() {
                     <td><strong>Khung nhà nhiều tầng (Drift)</strong></td>
                     <td>
                       <div>Chuyển vị đỉnh: <var>H</var>/500</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(Xét lún nghiêng móng nếu nhà cao &gt; 40m)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(Xét lún nghiêng móng nếu nhà cao &gt; 40m)</div>
                     </td>
                     <td>
                       <div>Chuyển vị đỉnh: <var>H</var>/400 đến <var>H</var>/500</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(Căn cứ theo mặt đứng cladding)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(Căn cứ theo mặt đứng cladding)</div>
                     </td>
                     <td>Hai tiêu chuẩn đều đồng thuận mức &sim; <var>H</var>/500 do yêu cầu chống lật P-Delta và các rung động lan truyền ở cao tầng.</td>
                   </tr>
@@ -591,7 +596,7 @@ export default function SteelComponents() {
                     <td>Không quy định riêng, sử dụng chuẩn độ võng dầm chung.</td>
                     <td>
                       <div>Độ võng ngang (vào trong nhà): <var>L</var>/120</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(Gió 10 năm)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(Gió 10 năm)</div>
                     </td>
                     <td>Giới hạn <var>L</var>/120 của MBMA giúp các thanh xà gồ chữ C, Z có thể giảm chiều dày xuống dưới 2.0mm.</td>
                   </tr>
@@ -601,7 +606,7 @@ export default function SteelComponents() {
                       <div>Nhóm A1-A3: <var>h<sub>s</sub></var>/500</div>
                       <div>Nhóm A4-A6: <var>h<sub>s</sub></var>/1000</div>
                       <div>Nhóm A7-A8: <var>h<sub>s</sub></var>/2000</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px'}}>(tối thiểu 6mm)</div>
+                      <div style={{fontSize: 'var(--font-detail)', color: 'var(--text-muted)', marginTop: '4px'}}>(tối thiểu 6mm)</div>
                     </td>
                     <td>
                       <div>Cầu trục Cabin: <var>H</var>/240 hoặc &le; 5.08cm</div>
@@ -630,7 +635,8 @@ export default function SteelComponents() {
               <Crosshair size={20} color="var(--accent-primary)" />
               <span>Phân Tích Ứng Dụng Thực Tiễn Từ Các Dự Án Tiêu Biểu</span>
             </h2>
-            <div className="sub-grid">
+            <p>Đọc riêng sức kháng tiết diện, ổn định cánh nén và độ võng. Xác định cánh chịu nén theo chiều mô men, đo khoảng cách giữa hai điểm giữ cánh đó, rồi chọn tải sử dụng cho phép kiểm võng.</p>
+          <div className="sub-grid">
               <div style={{ background: 'rgba(239, 68, 68, 0.05)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                 <h4 style={{ color: 'var(--red)', marginBottom: '12px', fontSize: '1.05rem' }}>Trường hợp 1: Dự Án A</h4>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '8px' }}><strong>Hệ thống:</strong> TCVN 2737:2023 & TCVN 5574:2018/5575</p>

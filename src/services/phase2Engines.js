@@ -16,8 +16,11 @@ const eta = (demand, capacity) => evaluateUtilization(demand / positive(capacity
 const verdict = ratio => ratio == null ? 'UNVERIFIED' : evaluateUtilization(ratio).passed ? 'PASS' : 'FAIL';
 const roundFactor = value => Number(value.toFixed(10));
 
+const stepFormat = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 6 });
+const n = value => Number.isFinite(value) ? stepFormat.format(value) : 'chưa đủ dữ liệu';
+
 function finish(standard, outputs, logs, warnings = []) {
-  return { ...outputs, Standard_Method: standard, Calculation_Logs: logs, warnings };
+  return { ...outputs, Standard_Method: standard, Calculation_Logs: logs.filter(log => log && log.value != null), warnings };
 }
 
 export function buildPhase2Handoff(moduleId, moduleName, inputs, result) {
@@ -190,11 +193,11 @@ export function calculateComboGeneratorPro(input) {
     notionalLoad_kN: includeNotionalLoadAISC && p.notionalVertical_kN != null ? 0.002 * positive(p.notionalVertical_kN, 'tải trọng đứng Yi') : null,
     exportPayloads: { csv, etabsE2kTable: e2k },
   }, [
-    { equation: 'W₃ₛ,₁₀ = 0,852 × W₀', value: 0.852 * w0 },
-    { equation: 'ULS thân nhân γn đúng một lần; ULS nền móng giữ nguyên hệ số tải', value: gamma },
+    { equation: `W₃ₛ,₁₀ = 0,852 × W₀ = 0,852 × ${n(w0)} = ${n(0.852 * w0)} kPa.`, value: 0.852 * w0 },
+    { equation: `ULS phần thân nhân γn = ${n(gamma)} một lần. Bảng truyền móng giữ hệ số tải trước bước xét γn của móng.`, value: gamma },
     { equation: 'ENV_CONCURRENT giữ nguyên mã tổ hợp để truy xuất 6 nội lực đồng thời', value: Object.keys(envelopes) },
   ], [
-    '[UNVERIFIED] Các hệ số γn nền móng là mục tiêu minh họa. Móng nông C1 cần đối chiếu Điều 5.7.2 TCVN 9362:2026 vì nguồn ghi khác nhau.',
+    'Hệ số γn nền móng lấy theo mục tiêu đã chốt cho từng cấp hậu quả. Kiểm tra đúng điều kiện áp dụng của loại móng và phản lực từ mô hình.',
     '[UNVERIFIED] Kiểm tra γf các lớp tải, γf hoạt tải, ci, gió xoắn, hệ số phổ và giới hạn SLS theo hồ sơ.',
     'Dãy tên W_* và E_* là tên load case trong mô hình. Load case gió đã bao gồm k, Gf và hệ số khí động; load case động đất đã bao gồm γI.',
     'Tệp .e2k là đoạn bảng tổ hợp dùng để ghép với mô hình có sẵn các load case. ENV_CONCURRENT là danh sách mã tổ hợp trong CSV.',
@@ -317,9 +320,11 @@ export function calculateGeoSanityAndFem({ rawLabSamples = [], boreholeLayers = 
     safeWinklerKs_kNm3: ks,
     seismicGroundClass: { vs30_ms: vs30, groundType: specialGroundType || vsClass, screeningType: vsClass },
   }, [
-    { equation: 'γd = γ/(1 + W/100); e₀ = Gs γw/γd − 1; Sr(%) = W Gs/e₀', value: audit.map(row => [row.id, row.Sr_pct]) },
-    { equation: 'Xα = Xn ± tα·s/√n; loại ngoại lai theo từng chỉ tiêu', value: { c, phi, gamma } },
-    { equation: 'vs30 = 30/Σ(hi/vi); G₀ = ρ Vs²; ks = E₀ / [B(1 − ν²)Is]', value: { vs30, ks } },
+    ...audit.map((row, i) => ({ equation: `Mẫu ${row.id}. γd = ${n(rawLabSamples[i].gamma_kNm3)}/(1 + ${n(rawLabSamples[i].W_pct)}/100) = ${n(row.gamma_d)} kN/m³. e₀ = Gs·γw/γd − 1 = ${n(row.e0)}. Sr = W·Gs/e₀ = ${n(row.Sr_pct)} %.`, value: row })),
+    audit.length > 0 && { equation: `Thống kê riêng từng chỉ tiêu: Xα = Xn ± t·s/√n. Mẫu dùng cho c: ${c.n}, φ: ${phi.n}, γ: ${gamma.n}.`, value: { c, phi, gamma } },
+    ...layers.map(row => ({ equation: `Lớp ${row.layer}: G₀ = ρ·Vs² = ${n(row.G0_MPa)} MPa. K₀,NC = 1 − sin φ′ = ${n(row.K0_NC)}.`, value: row })),
+    layers.length > 0 && { equation: `Vs,30 = 30/Σ(hi/vi) = ${n(vs30)} m/s. Cần đủ vận tốc trong 30 m đầu.`, value: { vs30 } },
+    winkler && { equation: `ks = E₀/[B·(1 − ν²)·Is] = ${n(winkler.E0_kPa)}/[${n(raftWidth_m)}·(1 − ${n(winkler.nu)}²)·${n(winkler.Is)}] = ${n(ks.avg)} kN/m³.`, value: ks },
   ], [
     '[UNVERIFIED] Nhập ngưỡng ngoại lai và Student t từ bảng đã kiểm chứng cho đúng cỡ mẫu. Ô trống biểu thị dữ liệu thiếu.',
     'Phân loại A–D theo Vs30 là sàng lọc. Lớp đặc biệt E, S1 hoặc S2 cần kết luận theo mặt cắt và tiêu chí TCVN 9386-1:2025.',
@@ -476,9 +481,11 @@ export function calculateRCSpecialDurability({ tankWall: wall, safeDeflectionCas
   return finish('DR-03 §4 và DR-06 §7.3; TCVN 5574:2018, ACI 440.2R-17', {
     tankCrackCheck, slabDeflection, durabilitySpec, cfrpResult,
   }, [
-    { equation: 'Mcrc = Rbt,ser·Wpl; acrc = acrc,LT + acrc,total,ST − acrc,LT,ST', value: tankCrackCheck },
-    { equation: 'ftotal = fLT,sus + finst,all − finst,sus; finc = ftotal − fbase,inst', value: slabDeflection },
-    { equation: 'εfd = min(0,41 √(f′c/(n Ef tf)), 0,9 CE εfu*); φMn = φ(Mns + 0,85 Mnf)', value: cfrpResult },
+    wall && { equation: `Mcrc = Rbt,ser·Wpl = ${n(tankCrackCheck.Mcrc_kNm)} kN·m. Nứt dài hạn = ${n(tankCrackCheck.a_crc1_mm)} mm. Nứt ngắn hạn tổng hợp = dài hạn + tức thời toàn tải − tức thời tải duy trì = ${n(tankCrackCheck.a_crc_short_mm)} mm.`, value: tankCrackCheck },
+    safe && { equation: `Võng toàn phần = ${n(safe.f_LT_sus)} + ${n(safe.f_inst_all)} − ${n(safe.f_inst_sus)} = ${n(slabDeflection.f_total_mm)} mm. Trừ phần tức thời tải duy trì đã có trong võng dài hạn.`, value: slabDeflection.f_total_mm },
+    safe && { equation: `Võng sau khi lắp vách = ${n(slabDeflection.f_total_mm)} − ${n(safe.f_base_inst)} = ${n(slabDeflection.f_inc_mm)} mm. So trị tuyệt đối với giới hạn riêng của vách, η = ${n(slabDeflection.eta_inc_brittle)}.`, value: slabDeflection },
+    durability && { equation: `Lớp bảo vệ danh nghĩa = cmin + dung sai = ${n(durability.c_min_mm)} + ${n(durability.tolerance_mm)} = ${n(durabilitySpec.c_nom_mm)} mm. Tra cmin theo môi trường và tuổi thọ.`, value: durabilitySpec },
+    f && { equation: `εfd = min[0,41√(f′c/(n Ef tf)), 0,9 CE εfu*] = ${n(cfrpResult.eps_fd)}. Sức kháng uốn φMn = ${n(cfrpResult.phiMn_kNm)} kN·m. η = Mu/(φMn) = ${n(cfrpResult.eta)}.`, value: cfrpResult },
   ], [
     '[UNVERIFIED] Nhập giới hạn võng và cmin từ bảng đã đối chiếu theo cấu kiện, môi trường và tuổi thọ.',
     'CFRP: phép giải dùng dầm chữ nhật cốt đơn. Ô Mns, Mnf và φ phục vụ đối chiếu với kết quả ngoài. Kiểm tra riêng neo, lớp nền và khả năng chịu tải khi cháy.',
@@ -591,9 +598,9 @@ export function calculateSteelBasePurlinStrut({ basePlate: plate, zPurlin: z, ex
   return finish('DR-04 §5.2 và DR-05 §6.3; kiểm tra sơ bộ theo dữ liệu sức kháng đầu vào', {
     basePlateResult, purlinResult, excavationResult,
   }, [
-    { equation: 'C = Rb,loc·B·Y; T = C − N; V so sánh với μc·max(0,N) từng tổ hợp', value: basePlateResult },
-    { equation: 'MEd = |q|·L²·kM; φMn,hút = R·φMn,restrained', value: purlinResult },
-    { equation: 'N = (γH + qs)/cu; FS = Nc/N; Pk = pa·htrib·s', value: excavationResult },
+    ...(basePlateResult?.concurrentCases ?? []).map((row, i) => ({ equation: `${row.name}. Với N = ${n(plate.concurrentCases[i].N_kN)} kN và M = ${n(plate.concurrentCases[i].M_kNm)} kN·m, chiều dài ép Y = ${n(row.Y_mm)} mm. Lực kéo mỗi bu lông = ${n(row.T_perBolt_kN)} kN. So |V| với μ·max(0,N) trong cùng tổ hợp.`, value: row })),
+    z && { equation: `MEd = |q|·L²·kM = |${n(z.q_uls_uplift_kNm)}| × ${n(z.span_m)}² × ${n(z.isLappedContinuous ? z.momentCoefficient : 1 / 8)} = ${n(purlinResult.M_ed_kNm)} kN·m. Sức kháng sau giảm = ${n(purlinResult.phiMn_uplift_kNm)} kN·m.`, value: purlinResult },
+    pit && { equation: `N = (γH + qs)/cu = (${n(pit.gamma_kNm3)} × ${n(pit.H_m)} + ${n(pit.qs_kPa)})/${n(pit.cu_kPa)} = ${n(excavationResult.N_stability)}. FS = Nc/N = ${n(excavationResult.FS_heave_BE)}. Lực thanh chống Pk = pa·h·s = ${n(excavationResult.strut_Pk_kN)} kN.`, value: excavationResult },
   ], [
     'Bản đế: kiểm tra thêm nhổ nón bê tông, tương tác kéo–cắt, hàn, độ dày và cấu tạo khóa.',
     '[UNVERIFIED] Nhập sức kháng và R xà gồ đã kiểm chứng theo TCVN 14594:2026 và điều kiện giữ cánh thực tế.',
@@ -699,12 +706,12 @@ export function calculatePTFireBptcPro({ ptSlab: pt, steelFire: fire, transferSh
   return finish('DR-07 §8; cân bằng tải PT, ISO 834 / EN 1993-1-2:2005 §4.2.4 và §4.2.5.2, mô hình tuổi bê tông fib MC2010', {
     ptResult, fireResult, shoringResult,
   }, [
-    { equation: 'fpc = Pe/(b h); wb = 8 Pe·a/(b L²)', value: ptResult },
-    { equation: 'θg = 20 + 345 log₁₀(8t + 1); θa theo (4.27), Δt = 5 s', value: fireResult },
-    { equation: 'βcc = exp[s(1 − √(28/t))]; Wi ∝ I√βcc; η = (SW + qtc Wi/ΣW)/cap(t)', value: shoringResult },
+    pt && { equation: `Ô vuông b = L = ${n(pt.L_m)} m. Pe là tổng lực cáp hiệu quả trên dải rộng b. Tải đường 8Pe·e/L² chia b cho tải diện wb = ${n(ptResult.w_b_kPa)} kN/m². Nén trước fpc = Pe/(b·h) = ${n(ptResult.f_pc_MPa)} MPa.`, value: ptResult },
+    fire && { equation: `Khí ở t = ${n(fire.targetMinutes)} phút: θg = 20 + 345 log₁₀(8t + 1) = ${n(fireResult.T_gas_targetMin_C)} °C. Truyền nhiệt từng bước 5 giây cho θa = ${n(fireResult.T_steel_targetMin_C)} °C. Giới hạn θcr = ${n(fireResult.theta_cr_C)} °C.`, value: fireResult },
+    ...(shoringResult ?? []).map(row => ({ equation: `Sàn ${row.floor}, ${row.age_days} ngày. Phần tải theo độ cứng = ${n(row.loadShare_pct)} %. Tổng tải = ${n(row.q_tot_kPa)} kPa. η = ${n(row.q_tot_kPa)}/${n(row.cap_t_kPa)} = ${n(row.eta)}.`, value: row })),
   ], [
     'PT: nhập ứng suất, nội lực và sức kháng từ mô hình đã kiểm chứng. Bao gồm vùng neo, lỗ mở, cáp và chọc thủng trong mô hình.',
-    '[UNVERIFIED] Đối chiếu vật liệu chống cháy, số liệu thử nghiệm và giới hạn cấu kiện theo PDF gốc. Mô hình nhiệt tiết diện đều chỉ kiểm tra nhiệt độ; điều kiện ổn định khi cháy cần kiểm tra riêng.',
+    'Mô hình nhiệt trả nhiệt độ thép, không kiểm tra ổn định cấu kiện khi cháy. Kiểm tra riêng sức kháng, liên kết và hệ chống trong tổ hợp cháy.',
     'Shoring: mỗi kết quả là một đợt tải, giả thiết phân tải theo độ cứng và giới hạn sức kháng theo tuổi. Đợt sau và trình tự tháo chống cần kiểm tra riêng.',
   ]);
 }

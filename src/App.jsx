@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import Skeleton from './components/Skeleton';
@@ -37,18 +37,60 @@ function PageFallback() {
 
 function PageContent({ children }) {
   const container = useRef(null);
-  const { pathname } = useLocation();
+  const body = useRef(null);
+  const positions = useRef(new Map());
+  const { pathname, search, state } = useLocation();
+  const navigationType = useNavigationType();
+  const params = new URLSearchParams(search);
+  const pageKey = pathname + (pathname === '/calculators' ? ':' + (params.get('module') || params.get('view') || '') : '');
+  const restore = navigationType === 'POP' || state?.restoreReading === true;
 
   useLayoutEffect(() => {
-    container.current.scrollTop = 0;
-  }, [pathname]);
+    const viewport = container.current;
+    const position = restore ? positions.current.get(pageKey) ?? 0 : 0;
+    viewport.scrollTop = position;
+    // A lazy route or its images may not have their final height yet.
+    if (viewport.scrollTop === position) return undefined;
+    const observer = new ResizeObserver(() => {
+      viewport.scrollTop = position;
+      if (viewport.scrollTop === position) observer.disconnect();
+    });
+    observer.observe(body.current);
+    const stop = () => observer.disconnect();
+    viewport.addEventListener('wheel', stop, { once: true, passive: true });
+    viewport.addEventListener('touchstart', stop, { once: true, passive: true });
+    return () => {
+      stop();
+      viewport.removeEventListener('wheel', stop);
+      viewport.removeEventListener('touchstart', stop);
+    };
+  }, [pageKey, restore]);
 
-  return <div className="page-content" ref={container}>{children}</div>;
+  return <div className="page-content" ref={container}
+    onScroll={event => positions.current.set(pageKey, event.currentTarget.scrollTop)}>
+    <div ref={body}>{children}</div>
+  </div>;
 }
 
 import './styles/index.css';
 import './styles/layout.css';
 import './styles/phase2.css';
+
+function formulaText(node) {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+  if (node.nodeType !== Node.ELEMENT_NODE || node.matches('button, svg')) return '';
+  const content = () => Array.from(node.childNodes, formulaText).join('');
+  if (node.matches('.katex')) return node.querySelector('annotation[encoding="application/x-tex"]')?.textContent || node.textContent;
+  if (node.matches('.fraction')) {
+    const top = node.querySelector(':scope > .numerator');
+    const bottom = node.querySelector(':scope > .denominator');
+    if (top && bottom) return `(${formulaText(top)})/(${formulaText(bottom)})`;
+  }
+  if (node.matches('sub')) return `_{${content()}}`;
+  if (node.matches('sup')) return `^{${content()}}`;
+  if (node.matches('br')) return '\n';
+  return node.matches('div, p, li') ? `\n${content()}\n` : content();
+}
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -68,22 +110,23 @@ function App() {
 
   // Global Formula Copy functionality
   useEffect(() => {
-    const handleCopy = (e) => {
+    const handleCopy = async (e) => {
       const btn = e.target.closest('.formula-copy-button');
       if (!btn) return;
-      
-      const container = btn.parentElement;
-      const clone = container.cloneNode(true);
-      const btnClone = clone.querySelector('.copy-btn');
-      if (btnClone) btnClone.remove();
-      
-      let text = clone.textContent.trim();
-      text = text.replace(/\n/g, ' '); 
-      
-      navigator.clipboard.writeText(text);
-      
+      const text = formulaText(btn.parentElement).trim().replace(/[^\S\n]+/g, ' ').replace(/\n{2,}/g, '\n');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        btn.title = 'Sao chép chưa thành công. Chọn biểu thức và sao chép thủ công.';
+        btn.setAttribute('aria-label', btn.title);
+        return;
+      }
+
       const svg = btn.querySelector('svg');
-      const originalHtml = svg.innerHTML;
+      const originalHtml = btn.dataset.copyIcon ?? svg.innerHTML;
+      btn.dataset.copyIcon = originalHtml;
+      btn.title = 'Sao chép công thức';
+      btn.setAttribute('aria-label', btn.title);
       svg.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>'; 
       setTimeout(() => {
         svg.innerHTML = originalHtml;

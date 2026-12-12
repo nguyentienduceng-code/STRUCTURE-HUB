@@ -1,3 +1,5 @@
+import { statusTextColor } from '../../utils/resultDisplay';
+import { windHeightMax } from '../../config/calculatorInputs';
 import { useState } from 'react';
 import {
   Wind,
@@ -104,7 +106,7 @@ export default function CalcWindTCVN2737() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 1: Tính Tải trọng Gió Động TCVN 2737:2023 (<var>W<sub>k</sub>, W<sub>d</sub></var>)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Căn cứ pháp lý: <strong>TCVN 2737:2023 — Điều 10.2 &amp; Bảng F.1 (Thay thế TCVN 2737:1995)</strong>
             </span>
           </div>
@@ -115,7 +117,7 @@ export default function CalcWindTCVN2737() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -149,12 +151,13 @@ export default function CalcWindTCVN2737() {
           </div>
 
           <div className="calc-field">
-            <label htmlFor="CalcWindTCVN2737-z">Cao độ điểm tính toán <var>z</var> (m) [1 – 500]</label>
+            <label htmlFor="CalcWindTCVN2737-z">Cao độ điểm tính toán (m)</label>
+            <small id="z-scope">Phạm vi phần mềm: 0 &lt; z ≤ {windHeightMax} m.</small>
             <input id="CalcWindTCVN2737-z" name="z"
               type="number"
-              min="1"
-              max="500"
-              step="1"
+              required aria-describedby="z-scope" aria-invalid={!(z > 0 && z <= windHeightMax)}
+              max={windHeightMax}
+              step="any"
               value={z}
               onChange={(e) => setZ(e.target.value)}
               className="calc-input"
@@ -230,18 +233,18 @@ export default function CalcWindTCVN2737() {
         <>
           {/* TẦNG 2: KẾT QUẢ TÍNH TOÁN THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Gió cơ sở <var>W₀</var> &rarr; <var>W<sub>3s,10</sub></var></span>
                 <strong className="calc-metric-value">{result.W3s10} <small>kN/m²</small></strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>0.852 × {result.W0} ({WIND_ZONES_TCVN2737[zone].name})</small>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>0.852 × {result.W0} ({WIND_ZONES_TCVN2737[zone].name})</small>
               </div>
 
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Hệ số độ cao <var>k(z)</var></span>
                 <strong className="calc-metric-value">{result.kz}</strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Dạng địa hình {terrain} (z_eff = {result.zEff} m)</small>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>Dạng địa hình {terrain} (z_eff = {result.zEff} m)</small>
               </div>
 
               <div className="calc-metric-box highlight">
@@ -249,7 +252,7 @@ export default function CalcWindTCVN2737() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.Wk} <small>kN/m²</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>≈ {(result.Wk * 100).toFixed(1)} daN/m²</small>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>≈ {(result.Wk * 100).toFixed(1)} daN/m²</small>
               </div>
 
               <div className="calc-metric-box highlight">
@@ -257,7 +260,7 @@ export default function CalcWindTCVN2737() {
                 <strong className="calc-metric-value" style={{ color: 'var(--green)' }}>
                   {result.Wd} <small>kN/m²</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>γ_f = {gammaF} (≈ {(result.Wd * 100).toFixed(1)} daN/m²)</small>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>γ_f = {gammaF} (≈ {(result.Wd * 100).toFixed(1)} daN/m²)</small>
               </div>
             </div>
           </div>
@@ -270,15 +273,15 @@ export default function CalcWindTCVN2737() {
               borderColor: result.utilization.border,
             }}
           >
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng &eta; = W_d / W_d,allow
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {result.utilization.icon} &eta; = {result.utilization.eta.toFixed(3)} ({(result.utilization.eta * 100).toFixed(1)}%) —{' '}
-                <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 {result.Wd} / {Number(allowableWd).toFixed(2)} kN/m²
               </span>
             </div>
@@ -307,7 +310,7 @@ export default function CalcWindTCVN2737() {
                   <Lightbulb size={16} />
                   <span>💡 Khuyến nghị Tối ưu Value Engineering (Cost_Estimator):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Hệ số sử dụng tải gió &eta; = {result.utilization.eta.toFixed(2)} &le; 0.70 cho thấy kết cấu bao che/xà gồ đang dư nhiều khả năng chịu lực. Có thể xem xét tăng nhịp xà gồ hoặc giảm chiều dày tôn bao che/tấm ốp mặt tiền để tiết kiệm chi phí vật tư CAPEX.
                 </div>
               </div>
@@ -327,7 +330,7 @@ export default function CalcWindTCVN2737() {
                   <ShieldAlert size={16} />
                   <span>⚠️ Cảnh báo An toàn &amp; Khắc phục (Policy Engine):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Áp lực gió tính toán <var>W<sub>d</sub></var> = {result.Wd} kN/m² vượt quá sức chịu tải cho phép của kết cấu bao che ({Number(allowableWd).toFixed(2)} kN/m²). Nguy cơ tốc mái hoặc phá hoại tấm ốp. Cần tăng cường xà gồ, thu hẹp khoảng cách điểm tựa hoặc tăng khả năng chịu tải của liên kết vít/bu lông neo.
                 </div>
               </div>
@@ -362,7 +365,7 @@ export default function CalcWindTCVN2737() {
                   }}
                 >
                   <Bot size={15} />
-                  <span>Xuất Handoff JSON</span>
+                  <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopyReport}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -389,7 +392,7 @@ export default function CalcWindTCVN2737() {
             {showSummaryModal && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Hạng mục kiểm toán</th>
@@ -423,7 +426,7 @@ export default function CalcWindTCVN2737() {
                         <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{result.Wd} kN/m²</td>
                         <td style={{ textAlign: 'right' }}>≤ {Number(allowableWd).toFixed(2)} kN/m²</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.utilization.eta.toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.utilization.color, fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: statusTextColor(result.utilization), fontWeight: 700 }}>
                           {result.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>

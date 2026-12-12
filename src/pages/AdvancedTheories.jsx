@@ -1,6 +1,6 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -14,7 +14,7 @@ const chapterSections = [
 ];
 
 export default function AdvancedTheories() {
-  const [activeTab, setActiveTab] = useState('fem');
+  const [activeTab, setActiveTab] = useReadingSection('fem', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -80,6 +80,7 @@ export default function AdvancedTheories() {
               </h4>
               <p className="worked-example-text">
                 Dầm chuyển b<sub>w</sub> = 600 mm, nhịp L = 5,6 m đỡ cột giữa P<sub>u</sub> = 3.600 kN (f'<sub>c</sub> = 32 MPa, f<sub>y</sub> = 400 MPa), jd = 1.400 mm, nhịp cắt a = 2.800 mm:<br />
+                • Hai gối đối xứng, tải đặt giữa nhịp. Mỗi gối nhận Pᵤ/2 = 1.800 kN. Cân bằng lực tại nút gối để tìm lực thanh.<br />
                 • Góc nghiêng: θ = arctan(1.400 / 2.800) = <strong>26,57° ≥ 25°</strong> (ĐẠT).<br />
                 • Lực nén thanh chống: F<sub>us</sub> = 1.800 / sin(26,57°) = <strong>4.024,9 kN</strong>; với thanh chống hình chai β<sub>s</sub> = 0,75 → f<sub>ce,s</sub> = 20,40 MPa → bề rộng yêu cầu w<sub>s,yc</sub> = <strong>438,4 mm</strong>.<br />
                 • Lực kéo thanh giằng dưới: F<sub>ut</sub> = 1.800 / tan(26,57°) = <strong>3.600,0 kN</strong> → A<sub>s,yc</sub> = 3.600×10³ / (0,75×400) = <strong>12.000 mm²</strong> (chọn 16φ32 neo đủ qua nút CCT).
@@ -89,7 +90,8 @@ export default function AdvancedTheories() {
 
           <CollapsibleSection title="4. Sàn Dự ứng lực (PT) & Kết cấu Liên hợp Thép–Bê tông (CFT / Shear Studs)" icon={Layers} defaultOpen={true}>
             <div className="formula-card">
-              <div className="formula-line">Cân bằng tải PT: w<sub>b</sub> = 8·P<sub>e</sub>·e / L² &nbsp;|&nbsp; Chọc thủng sàn PT: v<sub>c</sub> = (β<sub>p</sub>λ√f'<sub>c</sub> + 0,3 f<sub>pc</sub>) + V<sub>p</sub>/(b<sub>0</sub>d)</div>
+              <div className="formula-line">Cáp parabol, lực hiệu quả toàn dải P<sub>e</sub> (kN). Tải đường q<sub>b</sub> = 8·P<sub>e</sub>·e/L² (kN/m). Tải diện w<sub>b</sub> = q<sub>b</sub>/b (kN/m²). Máy ô vuông lấy b = L, với e, L và b tính bằng mét.</div>
+              <div className="formula-line">Chọc thủng sàn PT: v<sub>c</sub> = (β<sub>p</sub>λ√f'<sub>c</sub> + 0,3 f<sub>pc</sub>) + V<sub>p</sub>/(b<sub>0</sub>d)</div>
               <div className="formula-line space-before-small">Đinh neo AISC 360-22: Q<sub>n</sub> = 0,5·A<sub>sa</sub>·√(f'<sub>c</sub>·E<sub>c</sub>) ≤ R<sub>g</sub>·R<sub>p</sub>·A<sub>sa</sub>·F<sub>u</sub> &nbsp;|&nbsp; Cột CFT: P<sub>no</sub> = F<sub>y</sub>A<sub>s</sub> + C<sub>2</sub>f'<sub>c</sub>A<sub>c</sub> (C<sub>2</sub> = 0,85 hộp; 0,95 tròn)</div>
             </div>
           </CollapsibleSection>
@@ -103,6 +105,7 @@ export default function AdvancedTheories() {
           <CollapsibleSection title="5. Kỹ thuật Kết cấu Chịu lửa (ISO 834, QCVN 06:2022/BXD SĐ 1:2023)" icon={Flame} defaultOpen={true}>
             <div className="formula-card">
               <div className="formula-line">Đường cong nhiệt độ tiêu chuẩn ISO 834: T<sub>g</sub>(t) = 20 + 345·log<sub>10</sub>(8t + 1) (°C, t tính bằng phút)</div>
+              <p>Tại thời điểm đang xét, đường cong cho nhiệt độ khí. Mô hình truyền nhiệt qua lớp bảo vệ cho nhiệt độ thép. So nhiệt độ thép với nhiệt độ tới hạn ứng với mức sử dụng của cấu kiện.</p>
             </div>
             <ul className="bullet-list reading-list content-spacing">
               <li><strong>Giới hạn chịu lửa nhà bậc I:</strong> Cột R120/R150; Sàn tầng REI60; Vách lõi thang máy/thoát nạn REI120/REI150.</li>

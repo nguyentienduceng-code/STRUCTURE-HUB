@@ -297,9 +297,10 @@
 
 
 .page-title {
-  font-size: clamp(1.5rem, 3.5vw, 3rem);
-  font-weight: 900;
-  margin-bottom: 24px;
+  font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+  font-weight: 750;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  text-wrap: balance;
   color: var(--text-primary);
   line-height: 1.2;
 }
@@ -473,10 +474,6 @@
   overflow-x: auto;
   }
 
-  .page-title {
-    font-size: clamp(1.3rem, 5vw, 1.8rem);
-    margin-bottom: 16px;
-  }
 }
 
 /* ─── PREMIUM UTILITY CLASSES FOR TABLES & FORMULAS ───────────────── */
@@ -599,7 +596,7 @@
 }
 
 .formula-desc {
-  font-size: 0.88rem;
+  font-size: var(--font-detail);
   color: var(--text-secondary);
   margin-top: 8px;
   text-align: center;
@@ -681,6 +678,8 @@ sub sub, sup sup, sub sup, sup sub {
 
 /* Collapsible Section Styles */
 .collapsible-card {
+  --section-inline: clamp(.875rem, 2vw, 1.5rem);
+  --section-block: clamp(.875rem, 1.5vw, 1.375rem);
   background: var(--bg-card);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-md);
@@ -699,7 +698,9 @@ sub sub, sup sup, sub sup, sup sub {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
+  padding: var(--section-block) var(--section-inline);
+  font: inherit;
+  gap: .75rem;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -724,8 +725,9 @@ sub sub, sup sup, sub sup, sup sub {
 
 .collapsible-title h3 {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: clamp(1.0625rem, 1rem + .25vw, 1.1875rem);
+  line-height: 1.35;
+  font-weight: 650;
   color: var(--text-primary);
 }
 .collapsible-icon {
@@ -770,7 +772,15 @@ sub sub, sup sup, sub sup, sup sub {
 
 .collapsible-content-inner {
   overflow: hidden;
+  min-width: 0;
 }
+
+.collapsible-content-inner > .card-content {
+  padding: var(--section-block) var(--section-inline);
+}
+
+.collapsible-content-inner > .card-content > :first-child { margin-block-start: 0; }
+.collapsible-content-inner > .card-content > :last-child { margin-block-end: 0; }
 
 
 .tab-nav {
@@ -824,9 +834,8 @@ sub sub, sup sup, sub sup, sup sub {
 @media (max-width: 768px) {
   .tab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tab-btn { justify-content: flex-start; text-align: left; font-size: 0.9rem; }
-  .collapsible-header { padding: 14px 12px; gap: 8px; }
+  .collapsible-header { gap: 8px; }
   .collapsible-title { gap: 8px; }
-  .collapsible-title h3 { font-size: 1rem; }
   .chevron-container { width: 28px; height: 28px; }
 }
 
@@ -924,7 +933,7 @@ sub sub, sup sup, sub sup, sup sub {
 .calc-field-label {
   display: block;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--font-control);
   margin-bottom: 6px;
 }
 .geo-field-grid .calc-input { width: 100%; }
@@ -1126,7 +1135,7 @@ sub sub, sup sup, sub sup, sup sub {
 }
 
 .calc-tier-title {
-  font-size: 0.85rem;
+  font-size: var(--font-control);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1168,7 +1177,7 @@ sub sub, sup sup, sub sup, sup sub {
 }
 
 .calc-hint {
-  font-size: 0.76rem;
+  font-size: var(--font-detail);
   color: var(--text-muted);
 }
 
@@ -1189,7 +1198,7 @@ sub sub, sup sup, sub sup, sup sub {
 }
 
 .calc-metric-label {
-  font-size: 0.8rem;
+  font-size: var(--font-control);
   color: var(--text-secondary);
 }
 
@@ -1236,7 +1245,7 @@ sub sub, sup sup, sub sup, sup sub {
   border-left: 3px solid var(--accent-primary);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-size: 0.90rem;
+  font-size: var(--font-detail);
   line-height: 1.65;
   font-family: var(--font-doc);
 }
@@ -1269,7 +1278,7 @@ sub sub, sup sup, sub sup, sup sub {
   border: 1px solid var(--border-glass);
   border-radius: 6px;
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--font-control);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1294,14 +1303,8 @@ sub sub, sup sup, sub sup, sup sub {
 /* ─── SHARED ENGINEERING CONTENT UTILITIES ─────────────────────── */
 .grid-half, .sub-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-@media (max-width: 900px) {
-  .grid-half, .sub-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
 
 .highlight-text {
@@ -1316,7 +1319,7 @@ sub sub, sup sup, sub sup, sup sub {
   color: var(--accent-primary);
   padding: 3px 10px;
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: var(--font-detail);
   font-weight: 600;
   border: 1px solid rgba(102, 126, 234, 0.25);
   letter-spacing: 0.02em;
@@ -2169,7 +2172,7 @@ sub sub, sup sup, sub sup, sup sub {
     gap: 4px !important;
   }
   .calc-field label {
-    font-size: 0.82rem !important;
+    font-size: var(--font-control) !important;
   }
   .calc-input,
   .calc-select {
@@ -2181,7 +2184,7 @@ sub sub, sup sup, sub sup, sup sub {
     padding: 12px 14px !important;
   }
   .calc-tier-title {
-    font-size: 0.8rem !important;
+    font-size: var(--font-control) !important;
     margin-bottom: 10px !important;
   }
   .calc-results-grid {
@@ -2195,17 +2198,17 @@ sub sub, sup sup, sub sup, sup sub {
   }
   .calc-action-btn {
     padding: 8px 14px !important;
-    font-size: 0.82rem !important;
+    font-size: var(--font-control) !important;
     min-height: 44px !important;
   }
   .calc-steps-list li {
     padding: 10px 12px 10px 38px !important;
-    font-size: 0.86rem !important;
+    font-size: var(--font-detail) !important;
   }
   .calc-steps-list li::before {
     width: 20px !important;
     height: 20px !important;
-    font-size: 0.7rem !important;
+    font-size: var(--font-detail) !important;
     left: 10px !important;
     top: 10px !important;
   }
@@ -2309,10 +2312,10 @@ sub sub, sup sup, sub sup, sup sub {
 .directory-groups section { padding: 1rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 12px; }
 .directory-groups h3 { margin: 0 0 .6rem; font-size: 1.04rem; }
 .directory-groups section > a + a { border-top: 1px solid var(--border-glass); }
-.directory-code { flex: none; min-width: 1.6rem; font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: .86rem; }
+.directory-code { flex: none; min-width: 1.6rem; font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: var(--font-detail); }
 .directory-author { margin-top: 2rem; }
 .hub-nav { gap: .15rem; }
-.hub-nav section h2 { font-size: .8rem; margin: .9rem .65rem .2rem; color: var(--text-muted); }
+.hub-nav section h2 { font-size: var(--font-detail); margin: .9rem .65rem .2rem; color: var(--text-muted); }
 .hub-nav .nav-link { padding: .55rem .7rem; min-height: 40px; line-height: 1.35; }
 .hub-nav .nav-link[aria-current=page] { background: var(--accent-formula); color: var(--accent-primary); }
 .brand-name { font-weight: 700; }
@@ -2325,7 +2328,7 @@ sub sub, sup sup, sub sup, sup sub {
 .directory-module:hover, .directory-groups a:hover, .directory-tools:hover { background: var(--overlay-hover); }
 .chapter-select { display: none; }
 @media (max-width: 767px) {
-  .chapter-select { display: grid; gap: .3rem; margin: .5rem 0 1rem; font-size: .85rem; color: var(--text-secondary); }
+  .chapter-select { display: grid; gap: .3rem; margin: .5rem 0 1rem; font-size: var(--font-detail); color: var(--text-secondary); }
   .chapter-select select { width: 100%; min-height: 44px; font: inherit; font-size: 1rem; padding: .45rem; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-glass); border-radius: 8px; }
   .chapter-select + .tab-nav { display: none; }
   .brand-name { display: none; }
@@ -2390,7 +2393,13 @@ sub sub, sup sup, sub sup, sup sub {
   .formula-card:has(> .formula-copy-button), .formula-block:has(> .formula-copy-button) { padding-top: 1rem !important; }
 }
 
-.card-content :is(p, li), .phase2-research :is(p, li) { max-inline-size: 78ch; line-height: 1.65; }
+.chapter-content, .phase2-research {
+  font-size: clamp(1rem, .96rem + .2vw, 1.0625rem);
+}
+.card-content :is(p, li) { max-inline-size: 72ch; line-height: 1.65; }
+.chapter-content :is(.chapter-card-title, .worked-example-title) { line-height: 1.4; }
+:is(.spec-table, .param-table) :is(th, td) { font-size: max(.9rem, 1em); }
+.tech-figure figcaption { font-size: .9375rem; line-height: 1.6; }
 .spec-table, .param-table, .calc-metric-value, .phase2-result-list { font-variant-numeric: tabular-nums; }
 .tech-figure img, .tech-figure .tech-figure-mobile img {
   width: auto; max-width: 100%; height: auto; max-height: clamp(320px,60vh,560px);
@@ -2400,3 +2409,94 @@ sub sub, sup sup, sub sup, sup sub {
 .formula-line, .formula-block, .formula-card { font-size: clamp(.98rem,1.35vw,1.12rem); }
 .spec-table td.numeric, .param-table td.numeric { text-align: right; white-space: nowrap; }
 .spec-table th.unit, .param-table th.unit { white-space: nowrap; }
+
+/* Data entry and result status */
+.calc-input-group { min-width: 0; margin-top: 1rem; padding: .85rem; border: 1px solid var(--border-glass); border-radius: var(--radius-sm); }
+.calc-input-group legend { padding-inline: .35rem; font-weight: 600; }
+.calc-input-group > .calc-input-grid { margin-top: .85rem; }
+.calc-input-error { display: block; color: var(--text-danger); line-height: 1.45; }
+.calc-input-error:empty { display: none; }
+.page-content [aria-invalid=true] { border-color: var(--text-danger); }
+.calc-input-summary, .calc-result-status { border: 1px solid var(--border-glass); border-inline-start: 4px solid currentColor; background: var(--bg-formula); border-radius: var(--radius-sm); padding: .8rem 1rem; margin-block: .75rem; }
+.calc-input-summary, .calc-result-status.pending { color: var(--text-warning); }
+.calc-result-status.passed { color: var(--text-success); }
+.calc-result-status.failed { color: var(--text-danger); }
+.calc-input-summary p, .calc-result-status p { margin: .35rem 0; }
+.calc-input-summary button { margin-top: .45rem; }
+.calc-detail summary { min-height: 44px; display: list-item; padding-block: .75rem; cursor: pointer; }
+.dead-load-table td { vertical-align: top; padding: .35rem; }
+.dead-load-table .calc-input-error { max-width: 15ch; }
+.calc-module-meta { color: var(--text-secondary); margin-block: .45rem .75rem; }
+.calc-module-intro { max-width: 78ch; line-height: 1.65; }
+.directory-module-text { min-width: 0; }
+.directory-module-text small { display: block; color: var(--text-secondary); margin-block-start: .2rem; }
+.phase2-summary p { margin: 0; width: 100%; }
+.page-content :is(button, a, input, select, summary, [tabindex="0"]):focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+.figure-dialog {
+  width: min(94vw, 76rem); max-height: 92dvh; overflow: auto;
+  padding: 1rem; border: 1px solid var(--border-glass); border-radius: var(--radius);
+  background: var(--bg-secondary); color: var(--text-primary);
+}
+.figure-dialog::backdrop { background: rgb(8 15 27 / .75); }
+.figure-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.figure-dialog-actions .calc-action-btn { min-height: 44px; }
+.figure-dialog-image { overflow: auto; max-height: 70dvh; background: var(--figure-paper); }
+.tech-figure .figure-dialog-image img { max-width: 100%; max-height: none; }
+.tech-figure .figure-dialog-image.zoomed img { width: 170%; max-width: none; margin-inline: 0; }
+.figure-error { padding: .75rem; color: var(--text-danger); }
+
+@media (max-width: 640px) {
+  .calc-module-card .calc-input, .calc-module-card .calc-select, .phase2-field input:not([type="checkbox"]), .phase2-field select { font-size: 1rem; min-height: 44px; }
+  .calc-input-grid { grid-template-columns: minmax(0, 1fr); }
+  .calc-module-card .calc-action-btn { min-height: 44px; }
+}
+@media print {
+  .figure-dialog, .figure-error, .tech-figure-open { display: none !important; }
+  .tech-figure { break-inside: avoid; }
+}
+
+/* Form, result and navigation typography */
+.page-content button, .sidebar button, .header button { font-family: inherit; }
+.page-content small, .calc-metric-box small { font-size: var(--font-detail); line-height: 1.5; }
+.calc-field label, .calc-field-label, .calc-input-group > label { font-size: var(--font-control); line-height: 1.45; }
+.calc-tier-title { line-height: 1.4; letter-spacing: .015em; text-transform: none; }
+.calc-steps-list li { line-height: 1.55; }
+.calc-header :is(.calc-action-btn, .spec-badge) { line-height: 1.4; }
+.calc-module-card :is(button, select, input[type="number"], input[type="text"]),
+.phase2-calculator :is(button, select, input[type="number"], input[type="text"]) { font-family: inherit; }
+.calc-module-card button:not(.spec-badge), .phase2-calculator button { font-size: var(--font-control); line-height: 1.4; }
+.calc-module-card :is(td, th), .phase2-calculator :is(td, th) { font-size: var(--font-detail); line-height: 1.5; }
+.calc-module-card select, .phase2-calculator select { min-width: 0; font-size: 1rem; }
+.calc-module-card label, .phase2-calculator label { overflow-wrap: anywhere; }
+
+@media screen {
+  .calc-dialog-toolbar { min-width: 0; flex-wrap: wrap; gap: .75rem; overflow-wrap: anywhere; }
+  .calc-dialog-toolbar > div, .calc-dialog-toolbar h3 { min-width: 0; }
+  .calc-dialog-toolbar h3 svg { flex: none; }
+  .calc-dialog-actions { min-width: 0; flex-wrap: wrap; }
+  .calc-dialog-toolbar button { font-size: var(--font-control); min-height: 44px; }
+  .phuluc-sheet-viewport, .calc-handoff-body { min-height: 0; overflow-wrap: anywhere; }
+  .phuluc-a4-page { min-width: 0; }
+  .phuluc-a4-page {
+    --text-success: #047857;
+    --text-warning: #854d0e;
+    --text-danger: #b91c1c;
+    --text-secondary: #475569;
+  }
+}
+@media screen and (max-width: 640px) {
+  .phuluc-modal-window, .calc-handoff-dialog {
+    display: block !important;
+    height: auto !important;
+    max-height: calc(100dvh - 2rem) !important;
+    overflow: auto !important;
+    margin-block-end: 0;
+  }
+  .phuluc-modal-window .calc-dialog-toolbar, .calc-handoff-dialog .calc-dialog-toolbar { padding: .75rem !important; }
+  .phuluc-sheet-viewport, .calc-handoff-body { padding: .65rem !important; overflow: visible !important; }
+  .phuluc-a4-page { padding: .8rem !important; }
+  .phuluc-approval-box { grid-template-columns: minmax(0, 1fr) !important; }
+  .phuluc-approval-box > div { border-inline-end: 0 !important; }
+  .phuluc-approval-box > div + div { border-block-start: 1px solid #e2e8f0; }
+}

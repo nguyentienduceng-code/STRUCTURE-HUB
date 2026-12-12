@@ -136,7 +136,7 @@ export default function CalcRCColumn() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 2.3: Thiết kế Cột BTCT Nén Lệch tâm xiên (Công thức Bresler &amp; TCVN 5574:2018)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Trích dẫn pháp lý: <strong>TCVN 5574:2018 — Mục 8.1.4, Phụ lục E, Điều 10.3.1 (khoảng hở &ge; 50mm) &amp; Xấp xỉ Bresler</strong>
             </span>
           </div>
@@ -157,7 +157,7 @@ export default function CalcRCColumn() {
             className="calc-action-btn handoff-btn"
             onClick={() => setIsHandoffOpen(true)}
             disabled={!result.valid}
-            title="Xuất Handoff JSON chuẩn SKILL_BRIDGE"
+            title="Xuất dữ liệu kiểm tra (.json) chuẩn SKILL_BRIDGE"
           >
             <Bot size={16} />
             <span>Handoff JSON</span>
@@ -179,7 +179,7 @@ export default function CalcRCColumn() {
         {/* Tier 1: Tiết diện & Chiều dài */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>1. Kích thước Cột &amp; Chiều dài tính toán</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: 'var(--font-detail)' }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-b">Bề rộng b (mm):</label>
               <input id="CalcRCColumn-b" name="b" type="number" step="50" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
@@ -202,7 +202,7 @@ export default function CalcRCColumn() {
         {/* Tier 2: Vật liệu & Bố trí cốt thép */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>2. Cấp bền Bê tông &amp; Thép bố trí</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: 'var(--font-detail)' }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '3px' }} htmlFor="CalcRCColumn-concrete">Bê tông:</label>
               <select id="CalcRCColumn-concrete" name="concrete" value={concrete} onChange={(e) => setConcrete(e.target.value)} style={{ width: '100%', padding: '5px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }}>
@@ -245,7 +245,7 @@ export default function CalcRCColumn() {
         {/* Tier 3: Nội lực ULS */}
         <div className="calc-subcard" style={{ padding: '14px', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.92rem', color: 'var(--accent-primary)' }}>3. Nội lực tính toán ULS</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '0.82rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: 'var(--font-detail)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <label htmlFor="CalcRCColumn-Ned" style={{ color: 'var(--text-muted)' }}>Lực nén N (kN):</label>
               <input id="CalcRCColumn-Ned" name="Ned" type="number" step="50" value={Ned} onChange={(e) => setNed(Number(e.target.value))} style={{ width: '110px', padding: '4px 8px', background: 'var(--bg-input, #1e293b)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
@@ -267,41 +267,41 @@ export default function CalcRCColumn() {
           {/* STATS TILES */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Sức kháng Bresler N_Rd</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Sức kháng Bresler N_Rd</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-primary)', marginTop: '4px' }}>
-                {result.NRdBresler} <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>kN</span>
+                {result.NRdBresler} <span style={{ fontSize: 'var(--font-detail)', fontWeight: 400 }}>kN</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 N_Ed = {result.Ned} kN
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Hệ số sử dụng η</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Hệ số sử dụng η</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.utilization.badgeColor || 'var(--text-primary)', marginTop: '4px' }}>
                 η = {result.utilization.eta}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 {result.utilization.icon} {result.utilization.label}
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Hàm lượng thép μ</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Hàm lượng thép μ</div>
               <div style={{ fontSize: '1.25rem', fontWeight: 700, color: result.mu >= 0.8 && result.mu <= 2.5 ? 'var(--accent-green)' : 'var(--text-warning, #f97316)', marginTop: '4px' }}>
                 {result.mu}%
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 {result.rebarCount}Ø{result.rebarDia} (As = {result.AsTot} mm²)
               </div>
             </div>
 
             <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Khoảng hở cốt thép Điều 10.3.1</div>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>Khoảng hở cốt thép Điều 10.3.1</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 700, color: result.columnClearance?.clearOk ? 'var(--accent-green)' : 'var(--text-danger)', marginTop: '4px' }}>
                 s<sub>min</sub> = {result.columnClearance?.minClear} mm
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 {result.columnClearance?.clearOk ? 'ĐẠT (≥ 50mm đổ đứng)' : 'QUÁ CHẬT (< 50mm)'}
               </div>
             </div>
@@ -326,7 +326,7 @@ export default function CalcRCColumn() {
                       style={{
                         cursor: 'pointer',
                         padding: '6px 12px',
-                        fontSize: '0.82rem',
+                        fontSize: 'var(--font-detail)',
                         background: isActive ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.06)',
                         color: isActive ? '#fff' : 'var(--text-primary)',
                         borderColor: 'var(--accent-primary)',
@@ -337,13 +337,13 @@ export default function CalcRCColumn() {
                     >
                       <strong>{sug.label}</strong>
                       <span>(μ = {sug.mu}%, η = {sug.eta})</span>
-                      <span style={{ fontSize: '0.72rem', opacity: 0.85 }}>[{sug.tag}]</span>
+                      <span style={{ fontSize: 'var(--font-detail)', opacity: 0.85 }}>[{sug.tag}]</span>
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
                 Chưa tìm thấy phương án tối ưu chuẩn trong dải đường kính thông thường. Hãy tăng kích thước tiết diện b x h.
               </div>
             )}
@@ -352,11 +352,11 @@ export default function CalcRCColumn() {
           {/* NHẬN XÉT KỸ THUẬT & KHẢ NĂNG THI CÔNG CỘT */}
           {result.remarks && result.remarks.length > 0 && (
             <div style={{ marginBottom: '14px', padding: '12px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid #10b981' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-success)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <div style={{ fontWeight: 700, fontSize: 'var(--font-detail)', color: 'var(--text-success)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                 <CheckCircle size={16} />
                 <span>Nhận xét Kỹ thuật &amp; Cấu tạo Cốt thép Cột (TCVN 5574:2018):</span>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+              <ul style={{ margin: 0, paddingLeft: '18px', fontSize: 'var(--font-detail)', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
                 {result.remarks.map((rem, idx) => (
                   <li key={idx}>{rem}</li>
                 ))}
@@ -369,7 +369,7 @@ export default function CalcRCColumn() {
             </div>
           )}
 
-          <div style={{ fontSize: '0.82rem', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
+          <div style={{ fontSize: 'var(--font-detail)', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
             <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
               Trình tự tính toán &amp; kiểm chứng kỹ thuật:
             </div>

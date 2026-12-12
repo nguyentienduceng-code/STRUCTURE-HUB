@@ -1,5 +1,5 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
-import { useState } from 'react';
 import IllustrationSet from '../components/IllustrationSet';
 import PageHeader from '../components/PageHeader';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -18,7 +18,7 @@ const chapterSections = [
 ];
 
 export default function EngineeringFoundations() {
-  const [activeTab, setActiveTab] = useState('properties');
+  const [activeTab, setActiveTab] = useReadingSection('properties', chapterSections.map(([id]) => id));
 
   return (
     <div>
@@ -319,7 +319,7 @@ export default function EngineeringFoundations() {
                   <div className="formula-line">Đạo hàm mô-men uốn:</div>
                   d<var>M</var><sub><var>x</var></sub>(<var>z</var>) / d<var>z</var> = <var>Q</var><sub><var>y</var></sub>(<var>z</var>)
                   <div className="formula-desc">
-                    Đạo hàm bậc nhất của mô-men uốn bằng lực cắt. Biểu đồ mô-men đạt cực trị (M<sub>max</sub>) tại vị trí Q<sub>y</sub> = 0.
+                    Đạo hàm bậc nhất của mô-men uốn bằng lực cắt. Trong đoạn trơn, xét điểm lực cắt bằng 0 và đổi dấu. Để tìm mô men bất lợi trên cả dầm, so thêm hai đầu đoạn và hai phía của điểm gián đoạn.
                   </div>
                 </div>
               </div>
@@ -534,7 +534,7 @@ export default function EngineeringFoundations() {
                 Chiều dài tính toán l<sub>0</sub> = &mu; &middot; l. Hệ số &mu; phụ thuộc vào điều kiện liên kết biên ở hai đầu cột, phản ánh hình dạng oằn cong thực tế:
               </p>
               <div className="spec-table-container">
-                <table className="spec-table" style={{ fontSize: '0.85rem' }}>
+                <table className="spec-table" style={{ fontSize: 'var(--font-detail)' }}>
                   <thead>
                     <tr>
                       <th>Liên kết biên</th>

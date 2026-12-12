@@ -1,3 +1,4 @@
+import { useReadingSection } from '../utils/useReadingSection';
 import ChapterSections from '../components/ChapterSections';
 import Phase2Research from '../components/Phase2Research';
 import { useState } from 'react';
@@ -16,7 +17,7 @@ const chapterSections = [
 ];
 
 export default function GeotechnicalFoundations() {
-  const [activeTab, setActiveTab] = useState('uls');
+  const [activeTab, setActiveTab] = useReadingSection('uls', chapterSections.map(([id]) => id));
 
   // 1: Unit Converter & bearing capacities
   const [qUlt, setQUlt] = useState(350);
@@ -132,7 +133,7 @@ export default function GeotechnicalFoundations() {
               </p>
               
               <div className="spec-table-container">
-                <table className="spec-table" style={{ fontSize: '0.85rem' }}>
+                <table className="spec-table" style={{ fontSize: 'var(--font-detail)' }}>
                   <thead>
                     <tr>
                       <th>Lý thuyết</th>
@@ -198,6 +199,7 @@ export default function GeotechnicalFoundations() {
                 <div className="formula-desc">Đơn vị: kPa (hoặc kN/m²); <var>b</var>: chiều rộng móng (m); <var>h</var>: chiều sâu chôn móng (m)</div>
               </div>
 
+              <p className="phase2-note">[UNVERIFIED] Cần đối chiếu điều, bảng hệ số và trang trong bản đầy đủ TCVN 9362:2026 trước khi dùng biểu thức R cho hồ sơ.</p>
               <h4 className="content-subtitle">Ý nghĩa các hệ số:</h4>
               <ul className="params-list content-detail">
                 <li><span className="bullet-purple">»</span> <strong><var>m</var><sub>1</sub>, <var>m</var><sub>2</sub>:</strong> Hệ số điều kiện làm việc của đất nền và hệ số quy mô công trình (tra bảng theo loại đất).</li>
@@ -211,7 +213,7 @@ export default function GeotechnicalFoundations() {
             <CollapsibleSection title="7.2.2. Ảnh hưởng của Nước ngầm & Kiểm tra chọc thủng đài móng">
               <h4 className="content-subtitle">1. Sự suy giảm sức chịu tải do mực nước ngầm:</h4>
               <p className="content-detail">
-                Khi mực nước ngầm dâng cao lên trên đáy móng, lực đẩy nổi Archimedes làm giảm trọng lượng riêng hữu hiệu của đất (<var>&gamma;</var><sub>sub</sub> &asymp; <var>&gamma;</var><sub>sat</sub> - 10 kN/m³). Trọng lượng riêng giảm gần 50% sẽ trực tiếp làm giảm sức chịu tải của nền đất tới 30% - 50%. Do đó, thiết kế bắt buộc phải dùng trị số <var>&gamma;</var><sub>nổi</sub> cho phần đất ngập nước dưới đáy móng.
+                Khi mực nước ngầm dâng cao lên trên đáy móng, lực đẩy nổi Archimedes làm giảm trọng lượng riêng hữu hiệu của đất (<var>&gamma;</var><sub>sub</sub> &asymp; <var>&gamma;</var><sub>sat</sub> - 10 kN/m³). Mức thay đổi phụ thuộc địa tầng, cao độ mực nước và các thành phần trong biểu thức R. Tính lại ở từng mực nước để so sánh trên cùng mặt cắt. Do đó, thiết kế bắt buộc phải dùng trị số <var>&gamma;</var><sub>nổi</sub> cho phần đất ngập nước dưới đáy móng.
               </p>
 
               <h4 className="content-subtitle content-spacing">2. Kiểm tra chọc thủng móng đơn và móng bè (TCVN 5574:2018):</h4>
@@ -419,7 +421,7 @@ export default function GeotechnicalFoundations() {
               </div>
 
               <div style={{ background: 'rgba(139, 92, 246, 0.1)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>Kết quả phân tích áp suất đáy móng:</div>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', marginBottom: '6px' }}>Kết quả phân tích áp suất đáy móng:</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.9rem' }}>
                   <div>
                     <span style={{ color: 'var(--text-secondary)' }}>Cực hạn tịnh <var>q</var><sub>net(u)</sub>:</span>
@@ -498,7 +500,7 @@ export default function GeotechnicalFoundations() {
               </div>
 
               <div style={{ background: 'rgba(102, 126, 234, 0.1)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(102, 126, 234, 0.2)' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.82rem', marginBottom: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: 'var(--font-detail)', marginBottom: '8px' }}>
                   <div>
                     <span style={{ color: 'var(--text-secondary)' }}>Sức kháng bên <var>Q</var><sub>s</sub>:</span>
                     <strong style={{ display: 'block', color: 'var(--text-primary)' }}>{Qs} kN</strong>
@@ -510,7 +512,7 @@ export default function GeotechnicalFoundations() {
                 </div>
                 <div style={{ borderTop: '1px solid var(--overlay-light)', paddingTop: '8px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Cực hạn <var>R</var><sub>u</sub>: <strong>{Ru} kN</strong></span>
+                    <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)' }}>Cực hạn <var>R</var><sub>u</sub>: <strong>{Ru} kN</strong></span>
                     <span style={{ fontSize: '0.88rem', color: 'var(--accent-secondary)' }}>Thiết kế sơ bộ <var>R</var><sub>design</sub>:</span>
                   </div>
                   <strong style={{ display: 'block', color: 'var(--accent-primary)', fontSize: '1.15rem', textAlign: 'right', marginTop: '2px' }}>
@@ -560,7 +562,7 @@ export default function GeotechnicalFoundations() {
                 <div style={{ fontSize: '1.15rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '4px' }}>
                   Tối thiểu {minTests} cọc
                 </div>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
                   {testNote}
                 </p>
               </div>
@@ -570,7 +572,7 @@ export default function GeotechnicalFoundations() {
                   <HelpCircle size={16} />
                   <span>Hệ số tầm quan trọng & Cấu tạo cọc</span>
                 </h4>
-                <ul className="params-list" style={{ fontSize: '0.82rem', margin: 0 }}>
+                <ul className="params-list" style={{ fontSize: 'var(--font-detail)', margin: 0 }}>
                   <li>
                     <span style={{ color: 'var(--accent-secondary)', fontWeight: '600' }}>Hệ số tầm quan trọng:</span>
                     <span className="spec-badge"><var>&gamma;</var><sub>n</sub> = {consequenceFactor}</span>

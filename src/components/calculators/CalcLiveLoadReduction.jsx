@@ -1,3 +1,5 @@
+import { statusTextColor } from '../../utils/resultDisplay';
+import { liveLoadAreaMax } from '../../config/calculatorInputs';
 import { useState } from 'react';
 import {
   Layers,
@@ -100,7 +102,7 @@ export default function CalcLiveLoadReduction() {
             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
               Mô-đun 2: Chiết giảm Hoạt tải theo Diện tích (<var>&alpha;<sub>A</sub></var>) &amp; Số tầng (<var>&alpha;<sub>n</sub></var>)
             </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-muted)' }}>
               Căn cứ pháp lý: <strong>TCVN 2737:2023 — Điều 8.3 &amp; Bảng 4</strong>
             </span>
           </div>
@@ -111,7 +113,7 @@ export default function CalcLiveLoadReduction() {
             type="button"
             className="calc-action-btn phuluc-btn"
             onClick={() => setIsPhuLucOpen(true)}
-            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+            style={{ padding: '4px 10px', fontSize: 'var(--font-detail)' }}
           >
             <FileText size={14} /> <span>Xem Phụ lục A4</span>
           </button>
@@ -134,12 +136,13 @@ export default function CalcLiveLoadReduction() {
           </div>
 
           <div className="calc-field">
-            <label htmlFor="CalcLiveLoadReduction-area">Diện tích truyền tải của bản sàn / dầm <var>A</var> (m²) [1 – 1000]</label>
+            <label htmlFor="CalcLiveLoadReduction-area">Diện tích truyền tải của bản sàn / dầm (m²)</label>
+            <small id="area-scope">Phạm vi phần mềm: 0 &lt; A ≤ {liveLoadAreaMax} m².</small>
             <input id="CalcLiveLoadReduction-area" name="area"
               type="number"
-              min="1"
-              max="1000"
-              step="1"
+              required aria-describedby="area-scope" aria-invalid={!(area > 0 && area <= liveLoadAreaMax)}
+              max={liveLoadAreaMax}
+              step="any"
               value={area}
               onChange={(e) => setArea(e.target.value)}
               className="calc-input"
@@ -179,7 +182,7 @@ export default function CalcLiveLoadReduction() {
                 checked={clampLowerBound}
                 onChange={(e) => setClampLowerBound(e.target.checked)}
               />
-              <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+              <span style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)' }}>
                 Áp dụng ngưỡng sàn tối thiểu (Cắt chặn &alpha;<sub>A1</sub> &ge; 0.60; &alpha;<sub>A2</sub> &ge; 0.50 theo TCVN 2737:2023)
               </span>
             </label>
@@ -202,12 +205,12 @@ export default function CalcLiveLoadReduction() {
         <>
           {/* TẦNG 2: KẾT QUẢ TÍNH TOÁN THUẦN */}
           <div className="calc-tier">
-            <div className="calc-tier-title">2. Tầng Tính toán Thuần (Deterministic Math Engine)</div>
+            <div className="calc-tier-title">2. Kết quả tính</div>
             <div className="calc-results-grid">
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Hệ số giảm diện tích <var>&alpha;<sub>A</sub></var></span>
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>{result.alphaA}</strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   {result.reductionPercentArea > 0 ? `Giảm ${result.reductionPercentArea}% (A = ${area} m²)` : 'Không đủ điều kiện giảm'}
                 </small>
               </div>
@@ -215,7 +218,7 @@ export default function CalcLiveLoadReduction() {
               <div className="calc-metric-box">
                 <span className="calc-metric-label">Hệ số giảm số tầng <var>&alpha;<sub>n</sub></var></span>
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-primary)' }}>{result.alphaN}</strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   {result.reductionPercentColumn > 0 ? `Giảm ${result.reductionPercentColumn}% (n = ${floors} tầng)` : 'Không đủ điều kiện giảm'}
                 </small>
               </div>
@@ -225,7 +228,7 @@ export default function CalcLiveLoadReduction() {
                 <strong className="calc-metric-value" style={{ color: 'var(--accent-gold)' }}>
                   {result.pdReducedArea} <small>kN/m²</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   Gốc: {result.pdUnreduced} kN/m² (&gamma;<sub>f</sub> = {result.gammaF})
                 </small>
               </div>
@@ -235,7 +238,7 @@ export default function CalcLiveLoadReduction() {
                 <strong className="calc-metric-value" style={{ color: 'var(--green)' }}>
                   {result.pdReducedColumn} <small>kN/m²</small>
                 </strong>
-                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                <small style={{ color: 'var(--text-muted)', fontSize: 'var(--font-detail)' }}>
                   Gốc: {result.pdUnreduced} kN/m² (&gamma;<sub>f</sub> = {result.gammaF})
                 </small>
               </div>
@@ -250,15 +253,15 @@ export default function CalcLiveLoadReduction() {
               borderColor: result.utilization.border,
             }}
           >
-            <div className="calc-tier-title" style={{ color: result.utilization.color }}>
+            <div className="calc-tier-title" style={{ color: statusTextColor(result.utilization) }}>
               3. Tầng Đánh giá Hệ số Sử dụng &eta; = p_d,red(A) / p_d,allow
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {result.utilization.icon} &eta; = {result.utilization.eta.toFixed(3)} ({(result.utilization.eta * 100).toFixed(1)}%) —{' '}
-                <span style={{ color: result.utilization.color }}>{result.utilization.label}</span>
+                <span style={{ color: statusTextColor(result.utilization) }}>{result.utilization.label}</span>
               </div>
-              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: result.utilization.color }}>
+              <span className="spec-badge" style={{ borderColor: result.utilization.color, color: statusTextColor(result.utilization) }}>
                 {result.pdReducedArea} / {Number(designCapacityPd).toFixed(2)} kN/m²
               </span>
             </div>
@@ -287,7 +290,7 @@ export default function CalcLiveLoadReduction() {
                   <Lightbulb size={16} />
                   <span>💡 Khuyến nghị Tối ưu Value Engineering (Cost_Estimator):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Hoạt tải sàn sau chiết giảm &eta; = {result.utilization.eta.toFixed(2)} &le; 0.70 cho thấy kết cấu sàn chịu lực có độ dự trữ cao. Chiết giảm {result.reductionPercentArea}% hoạt tải sàn và {result.reductionPercentColumn}% hoạt tải truyền cột cho phép tối ưu tiết diện cột, giảm tải móng cọc từ 10–25%, mang lại hiệu quả kinh tế lớn cho toàn dự án.
                 </div>
               </div>
@@ -307,7 +310,7 @@ export default function CalcLiveLoadReduction() {
                   <ShieldAlert size={16} />
                   <span>⚠️ Cảnh báo An toàn &amp; Khắc phục (Policy Engine):</span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 'var(--font-detail)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Hoạt tải sau chiết giảm <var>p<sub>d,red</sub></var> = {result.pdReducedArea} kN/m² vượt khả năng chịu tải cho phép ({Number(designCapacityPd).toFixed(2)} kN/m²). Cần gia cường sàn hoặc nâng cao khả năng chịu uốn của dầm phụ/bản sàn.
                 </div>
               </div>
@@ -342,7 +345,7 @@ export default function CalcLiveLoadReduction() {
                   }}
                 >
                   <Bot size={15} />
-                  <span>Xuất Handoff JSON</span>
+                  <span>Xuất dữ liệu kiểm tra (.json)</span>
                 </button>
                 <button type="button" className="calc-action-btn copy-btn" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -365,7 +368,7 @@ export default function CalcLiveLoadReduction() {
             {showSummary && (
               <div style={{ marginTop: '16px' }}>
                 <div className="spec-table-container">
-                  <table className="spec-table" style={{ fontSize: '0.84rem', width: '100%' }}>
+                  <table className="spec-table" style={{ fontSize: 'var(--font-detail)', width: '100%' }}>
                     <thead>
                       <tr style={{ background: '#002060', color: '#fff' }}>
                         <th>Hạng mục kiểm toán</th>
@@ -399,7 +402,7 @@ export default function CalcLiveLoadReduction() {
                         <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-gold)' }}>{result.pdReducedArea} kN/m²</td>
                         <td style={{ textAlign: 'right' }}>≤ {Number(designCapacityPd).toFixed(2)} kN/m²</td>
                         <td style={{ textAlign: 'center', fontWeight: 700 }}>{result.utilization.eta.toFixed(3)}</td>
-                        <td style={{ textAlign: 'center', color: result.utilization.color, fontWeight: 700 }}>
+                        <td style={{ textAlign: 'center', color: statusTextColor(result.utilization), fontWeight: 700 }}>
                           {result.utilization.passed ? 'ĐẠT' : 'KHÔNG ĐẠT'}
                         </td>
                       </tr>
